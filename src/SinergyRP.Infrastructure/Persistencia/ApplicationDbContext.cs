@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using SinergyRP.Domain.Entidades.Administrativo.Cxc;
+using SinergyRP.Domain.Entidades.Administrativo.Cxp;
 using SinergyRP.Domain.Entidades.Seguridad;
 
 namespace SinergyRP.Infrastructure.Persistencia;
@@ -6,6 +8,25 @@ namespace SinergyRP.Infrastructure.Persistencia;
 public class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) {}
+
+    public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+    public DbSet<PagoRecurrente> PagosRecurrentes => Set<PagoRecurrente>();
+    public DbSet<OrdenCompra> OrdenesCompra => Set<OrdenCompra>();
+    public DbSet<OrdenCompraPartida> OrdenesCompraPartidas => Set<OrdenCompraPartida>();
+    public DbSet<RecepcionCompra> RecepcionesCompra => Set<RecepcionCompra>();
+    public DbSet<RecepcionCompraPartida> RecepcionesCompraPartidas => Set<RecepcionCompraPartida>();
+    public DbSet<FacturaProveedor> FacturasProveedor => Set<FacturaProveedor>();
+    public DbSet<ProgramacionPago> ProgramacionesPago => Set<ProgramacionPago>();
+    public DbSet<ProgramacionPagoDetalle> ProgramacionesPagoDetalle => Set<ProgramacionPagoDetalle>();
+    public DbSet<PagoProveedor> PagosProveedor => Set<PagoProveedor>();
+    public DbSet<AplicacionPagoProveedor> AplicacionesPagoProveedor => Set<AplicacionPagoProveedor>();
+
+    public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<DocumentoCobro> DocumentosCobro => Set<DocumentoCobro>();
+    public DbSet<ProgramacionCobro> ProgramacionesCobro => Set<ProgramacionCobro>();
+    public DbSet<ProgramacionCobroDetalle> ProgramacionesCobroDetalle => Set<ProgramacionCobroDetalle>();
+    public DbSet<CobroCliente> CobrosCliente => Set<CobroCliente>();
+    public DbSet<AplicacionCobroCliente> AplicacionesCobroCliente => Set<AplicacionCobroCliente>();
 
     public DbSet<Organizacion> Organizaciones => Set<Organizacion>();
     public DbSet<Permiso> Permisos => Set<Permiso>();
@@ -15,6 +36,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<UsuarioOrganizacion> OrganizacionesUsuario => Set<UsuarioOrganizacion>();
     public DbSet<UsuarioOrganizacionPermiso> PermisosUsuarioOrganizacion => Set<UsuarioOrganizacionPermiso>();
     public DbSet<UsuarioOrganizacionRol> RolesUsuarioOrganizacion => Set<UsuarioOrganizacionRol>();
+    public DbSet<TokenRenovacion> TokensRenovacion => Set<TokenRenovacion>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -1,10 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using RfidTraceability.Infrastructure.Security;
+using SinergyRP.Infrastructure.Security;
 using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Seguridad;
 using SinergyRP.Infrastructure.Persistencia;
+using SinergyRP.Infrastructure.Persistencia.Repositorios;
+using SinergyRP.Application.Administrativo.Cxc;
+using SinergyRP.Application.Administrativo.Cxp;
+using SinergyRP.Application.Autenticacion;
 
 namespace SinergyRP.Infrastructure;
 
@@ -20,7 +24,13 @@ public static class InjeccionDependencias
         services.AddScoped<IGeneradorJWT, GeneradorJWT>();
         services.AddScoped<IGeneradorTokensRenovacion, GeneradorTokensRenovacion>();
         services.AddScoped<IHasheadorDeContrasenas, HasheadorDeContrasenas>();
-        
+        services.AddScoped<IRepositorioAutenticacion, RepositorioAutenticacion>();
+        services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
+        services.AddScoped<IRepositorioCxp, RepositorioCxp>();
+        services.AddScoped<IServicioCxp, ServicioCxp>();
+        services.AddScoped<IRepositorioCxc, RepositorioCxc>();
+        services.AddScoped<IServicioCxc, ServicioCxc>();    
+
         return services;
     }
 }

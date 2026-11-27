@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using SinergyRP.Infrastructure.Persistencia;
 
-namespace RfidTraceability.Infrastructure.Persistence;
+namespace SinergyRP.Infrastructure.Persistence;
 
 public class AppDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
 {

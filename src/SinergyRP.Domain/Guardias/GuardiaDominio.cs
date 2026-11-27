@@ -2,23 +2,17 @@ namespace SinergyRP.Domain.Guardias;
 
 public static class GuardiaDominio
 {
-    public static string NoEsNullOVacio(string valor, string nombreParametro)
+    public static string NoEsNullOVacio(string? valor, string nombreParametro)
     {
-        valor = valor.Trim();
         if (string.IsNullOrWhiteSpace(valor))
-        {
             throw new ArgumentException($"La propiedad {nombreParametro} es requerida.", nombreParametro);
-        }
-        return valor;
+
+        return valor.Trim();
     }
 
     public static string? NormalizarString(string? valor, string nombreParametro)
     {
-        if (!string.IsNullOrWhiteSpace(valor))
-        {
-            valor = valor.Trim();
-        }
-        return valor ?? null;
+        return string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
     }
 
     public static DateOnly? NormalizarDateOnly(DateOnly? valor, string nombreParametro)

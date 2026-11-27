@@ -23,5 +23,16 @@ public class Usuario : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
         PasswordHash = GuardiaDominio.NoEsNullOVacio(passwordHash, nameof(passwordHash));
         CreadoPorId = GuardiaDominio.IdNumerico(creadoPorId, nameof(creadoPorId));
         FechaCreacion = DateTime.UtcNow;
+        Activo = true;
+    }
+
+    public void RegistrarAcceso() => UltimoAcceso = DateTime.UtcNow;
+
+    public void CambiarPassword(string nuevoHash, int actualizadoPorId)
+    {
+        PasswordHash = GuardiaDominio.NoEsNullOVacio(nuevoHash, nameof(nuevoHash));
+        DebeCambiarPassword = false;
+        ActualizadoPorId = actualizadoPorId;
+        FechaActualizacion = DateTime.UtcNow;
     }
 }

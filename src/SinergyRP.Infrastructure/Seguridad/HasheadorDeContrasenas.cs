@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using SinergyRP.Application.Seguridad;
 
-namespace RfidTraceability.Infrastructure.Security;
+namespace SinergyRP.Infrastructure.Security;
 
 public class HasheadorDeContrasenas : IHasheadorDeContrasenas
 {

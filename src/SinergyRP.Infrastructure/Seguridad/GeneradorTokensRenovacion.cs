@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using SinergyRP.Application.Seguridad;
 
-namespace RfidTraceability.Infrastructure.Security;
+namespace SinergyRP.Infrastructure.Security;
 
 public sealed class GeneradorTokensRenovacion : IGeneradorTokensRenovacion
 {

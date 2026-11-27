@@ -5,13 +5,13 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SinergyRP.Application.Seguridad;
 
-namespace RfidTraceability.Infrastructure.Security;
+namespace SinergyRP.Infrastructure.Security;
 
 public sealed class GeneradorJWT(IOptions<OpcionesJWT> opciones) : IGeneradorJWT
 {
     public JwtResultado Generate(
-        Guid UsuarioId,
-        Guid OrganizacionId,
+        int UsuarioId,
+        int OrganizacionId,
         string Username,
         IEnumerable<string> roles)
     {

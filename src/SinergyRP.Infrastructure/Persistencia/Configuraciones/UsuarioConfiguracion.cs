@@ -43,9 +43,7 @@ public class UsuarioConfiguracion : IEntityTypeConfiguration<Usuario>
         .Property(x => x.FechaCreacion)
         .IsRequired();
 
-        builder
-        .Property(x => x.FechaActualizacion)
-        .IsRequired();
+        
         
         builder
         .Property(x => x.CreadoPorId);
