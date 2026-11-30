@@ -7,11 +7,7 @@ using SinergyRP.Application.Seguridad;
 using SinergyRP.Infrastructure.Persistencia;
 using SinergyRP.Infrastructure.Persistencia.Repositorios;
 using SinergyRP.Infrastructure.Persistencia.Semillas;
-using SinergyRP.Application.Administrativo.Cxc;
-using SinergyRP.Application.Administrativo.Cxp;
-using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Application.Autenticacion;
-using SinergyRP.Infrastructure.Persistencia.Repositorios.Administracion.Tesoreria;
 using System.Reflection;
 using SinergyRP.Infrastructure.Repositorios;
 
@@ -32,17 +28,16 @@ public static class InjeccionDependencias
         services.AddScoped<IHasheadorDeContrasenas, HasheadorDeContrasenas>();
         services.AddScoped<IRepositorioAutenticacion, RepositorioAutenticacion>();
         services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
-        services.AddScoped<IRepositorioCxp, RepositorioCxp>();
-        services.AddScoped<IServicioCxp, ServicioCxp>();
-        services.AddScoped<IRepositorioCxc, RepositorioCxc>();
-        services.AddScoped<IServicioCxc, ServicioCxc>();
-        // Agregar servicios separados para mayor escalabilidad y mejor visualización del código
-        services.AddScoped<IMonedaRepositorio, RepositorioMoneda>();
-        services.AddScoped<ITipoCambioRepositorio, TipoCambioRepositorio>();
 
+        Assembly assembly = typeof(InjeccionDependencias).Assembly;
+
+        // Un registro por interfaz de repositorio (moneda, CXP y CXC). Cada clase solo implementa su entidad.
+        services.Scan(scan => scan.FromAssemblies(assembly)
+            .AddClasses(classes => classes.AssignableTo(typeof(IRepositorio<>)))
+            .AsImplementedInterfaces()
+            .WithScopedLifetime());
 
         // Seeders
-        Assembly assembly = typeof(InjeccionDependencias).Assembly;
         services.Scan(
             scan => scan.FromAssemblies(assembly)
                         .AddClasses(classes => classes.AssignableTo<ISemilla>())

@@ -124,14 +124,27 @@ Programación: los mismos cinco estados que en pagos.
 | `GET /api/cxc/reportes/antiguedad` | `corte` | Mismos rangos que CXP |
 | `GET /api/cxc/reportes/estado-cuenta/{clienteId}` | — | Documentos y `saldoTotal` |
 
+## Aislamiento
+
+El módulo sigue el mismo corte que el catálogo de monedas.
+
+| Pieza | Responsabilidad |
+| --- | --- |
+| Entidad | Reglas de su propio estado (saldo, cierre de orden, contrarrecibo). |
+| `IXxxRepositorio` | Persistencia de una sola entidad. Las partidas viven en el repositorio del agregado (orden, recepción, programación, pago o cobro) porque no existen solas. |
+| Manejador | Un caso de uso. Si necesita otra entidad, recibe el repositorio de esa entidad; no consulta sus tablas. |
+| Controlador | Solo arma el comando o la consulta y lo envía a `IMediador`. |
+| `IMediador` | Localiza el manejador. Scrutor los registra todos; no hay un servicio CXP ni CXC. |
+
 ## Dónde está el código
 
 | Capa | Ubicación |
 | --- | --- |
 | Reglas de estado, saldos y cantidades | `src/SinergyRP.Domain/Entidades/Administrativo` |
-| Casos de uso y contratos | `src/SinergyRP.Application/Administrativo` |
-| Consultas EF | `src/SinergyRP.Infrastructure/Persistencia/Repositorios/RepositorioCxp.cs` y `RepositorioCxc.cs` |
-| HTTP | `src/SinergyRP.Api/Controladores/CuentasPorPagarControlador.cs` y `CuentasPorCobrarControlador.cs` |
+| Un caso de uso por carpeta | `src/SinergyRP.Application/Administrativo/Cxp/CasosUsos` y `.../Cxc/CasosUsos` |
+| Contratos de repositorio | `src/SinergyRP.Application/Administrativo/Cxp/Repositorios` y `.../Cxc/Repositorios` |
+| Consultas EF | `src/SinergyRP.Infrastructure/Persistencia/Repositorios/Administracion/Cxp` y `.../Cxc` |
+| HTTP | `src/SinergyRP.Api/Controladores/Administracion/Cxp` y `.../Cxc` |
 
 Los comentarios XML de los controladores se publican en OpenAPI (`/openapi/v1.json`) y en Scalar, en entorno de desarrollo.
 

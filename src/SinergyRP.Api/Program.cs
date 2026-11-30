@@ -12,6 +12,22 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddOpenApi(opciones =>
+{
+    opciones.AddDocumentTransformer((documento, _, _) =>
+    {
+        documento.Info.Title = "SinergyRP";
+        documento.Info.Version = "v1";
+        documento.Info.Description =
+            """
+            API del ERP. La organización sale del JWT (claim organizacionId).
+            CXP: proveedor, orden, recepción parcial, factura con validación 3-tripartita, programación y pago.
+            CXC: cliente, documentos de cobro, proyección y cobro con complemento de pago.
+            Rol TESORERIA prepara y ejecuta. Rol DIRECCION autoriza o rechaza.
+            """;
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -70,7 +86,7 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(opciones => opciones.WithTitle("SinergyRP"));
 }
 
 app.UseHttpsRedirection();
