@@ -3,9 +3,8 @@ using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
-public sealed class Moneda : IEliminacionLogica, ICreacionActualizacion, ICreacionActualizacionPor
+public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualizacion, ICreacionActualizacionPor
 {
-    public Guid Id { get; private set; }
     public int IdOrganizacion { get; private set; }
     public string Codigo { get; private set; } = string.Empty;
     public string Nombre { get; private set; } = string.Empty;
@@ -21,7 +20,6 @@ public sealed class Moneda : IEliminacionLogica, ICreacionActualizacion, ICreaci
 
     public Moneda(int idOrganizacion, string codigo, string nombre, int decimales, int? creadoPorId)
     {
-        Id = Guid.NewGuid();
         IdOrganizacion = GuardiaDominio.MayorACero(idOrganizacion, nameof(idOrganizacion));
         Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
         Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));

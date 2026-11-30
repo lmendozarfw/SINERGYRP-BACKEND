@@ -10,6 +10,7 @@ public sealed class MonedaConfiguracion : IEntityTypeConfiguration<Moneda>
     {
         builder.ToTable("monedas");
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
         builder.Property(x => x.IdOrganizacion).IsRequired();
         builder.Property(x => x.Codigo).IsRequired();
         builder.Property(x => x.Nombre).IsRequired();
