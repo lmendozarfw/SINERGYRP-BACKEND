@@ -1172,6 +1172,66 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("recepciones_compra_partidas", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<int?>("ActualizadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actualizado_por_id");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("codigo");
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("creado_por_id");
+
+                    b.Property<int>("Decimales")
+                        .HasColumnType("integer")
+                        .HasColumnName("decimales");
+
+                    b.Property<DateTime?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("OrganizacionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("organizacion_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_monedas");
+
+                    b.HasIndex("OrganizacionId", "Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_monedas_organizacion_id_codigo");
+
+                    b.ToTable("monedas", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.Organizacion", b =>
                 {
                     b.Property<int>("Id")
@@ -1892,6 +1952,18 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("OrdenCompraPartida");
 
                     b.Navigation("RecepcionCompra");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
+                        .WithMany()
+                        .HasForeignKey("OrganizacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_monedas_organizaciones_organizacion_id");
+
+                    b.Navigation("Organizacion");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RolPermiso", b =>

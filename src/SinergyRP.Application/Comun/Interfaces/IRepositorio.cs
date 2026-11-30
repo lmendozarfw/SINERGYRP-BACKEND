@@ -1,0 +1,16 @@
+/*
+Interface en comun para los repositorios. 
+Casi todos los reposiorios, sino es que realmente
+todos trabajaran para hacer operaciones CRUD solo diferenciandose por la entidad. 
+Por eso esta interface ayuda a reutilizar codigo de la defincion de los metodos comunes, 
+para no escribirlos en el resto de repositorios.
+*/
+public interface IRepositorio<TEntidad> where TEntidad : class
+{
+    Task AgregarAsync(TEntidad entidad, CancellationToken cancellationToken);
+    Task<TEntidad?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken);
+    Task<IReadOnlyList<TEntidad>> ObtenerAsync(CancellationToken cancellationToken);
+    Task<bool> ExistePorIdAsync(Guid id, CancellationToken cancellationToken);
+    Task ActualizarAsync(TEntidad entidad, CancellationToken cancellationToken);
+    Task EliminarAsync(TEntidad entidad, CancellationToken cancellationToken);
+}

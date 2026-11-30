@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SinergyRP.Domain.Entidades.Administrativo.Cxc;
 using SinergyRP.Domain.Entidades.Administrativo.Cxp;
+using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 using SinergyRP.Domain.Entidades.Seguridad;
 
 namespace SinergyRP.Infrastructure.Persistencia;
@@ -27,6 +28,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<ProgramacionCobroDetalle> ProgramacionesCobroDetalle => Set<ProgramacionCobroDetalle>();
     public DbSet<CobroCliente> CobrosCliente => Set<CobroCliente>();
     public DbSet<AplicacionCobroCliente> AplicacionesCobroCliente => Set<AplicacionCobroCliente>();
+
+    public DbSet<Moneda> Monedas => Set<Moneda>();
 
     public DbSet<Organizacion> Organizaciones => Set<Organizacion>();
     public DbSet<Permiso> Permisos => Set<Permiso>();

@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SinergyRP.Domain.Entidades.Seguridad;
 
-namespace SinergyRP.Infrastructure.Persistencia.Configuraciones;
+namespace SinergyRP.Infrastructure.Persistencia.Configuraciones.Seguridad;
 
 public class TokenRenovacionConfiguracion : IEntityTypeConfiguration<TokenRenovacion>
 {

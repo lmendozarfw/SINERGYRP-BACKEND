@@ -5,4 +5,5 @@
     <Project Path="src/SinergyRP.Domain/SinergyRP.Domain.csproj" />
     <Project Path="src/SinergyRP.Infrastructure/SinergyRP.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/" />
 </Solution>

@@ -2,27 +2,24 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SinergyRP.Domain.Entidades.Seguridad;
 
-namespace SinergyRP.Infrastructure.Persistencia.Configuraciones;
+namespace SinergyRP.Infrastructure.Persistencia.Configuraciones.Seguridad;
 
-public class PermisoConfiguracion : IEntityTypeConfiguration<Permiso>
+public class RolConfiguracion : IEntityTypeConfiguration<Rol>
 {
-    public void Configure(EntityTypeBuilder<Permiso> builder)
+    public void Configure(EntityTypeBuilder<Rol> builder)
     {
-        builder.ToTable("permisos");
+        builder.ToTable("roles");
 
-        builder.HasKey(x => x.Id);
+        builder
+        .HasKey(x => x.Id);
+        
         builder
         .Property(x => x.Id)
         .ValueGeneratedOnAdd();
 
         builder
         .Property(x => x.Codigo)
-        .HasMaxLength(100)
-        .IsRequired();
-        
-        builder
-        .Property(x => x.Modulo)
-        .HasMaxLength(100)
+        .HasMaxLength(50)
         .IsRequired();
         
         builder
@@ -48,6 +45,8 @@ public class PermisoConfiguracion : IEntityTypeConfiguration<Permiso>
         builder
         .Property(x => x.ActualizadoPorId);
 
-        builder.HasIndex(x => x.Codigo).IsUnique();
+        builder
+        .HasIndex(x => x.Codigo)
+        .IsUnique();
     }
 }
