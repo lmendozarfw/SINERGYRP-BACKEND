@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
+namespace SinergyRP.Infrastructure.Persistencia.Configuraciones.Administrativo.Tesoreria;
+
 public sealed class RegimenFiscalConfiguracion : IEntityTypeConfiguration<RegimenFiscal>
 {
     public void Configure(EntityTypeBuilder<RegimenFiscal> builder)

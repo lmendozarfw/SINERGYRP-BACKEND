@@ -1,3 +1,4 @@
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -20,7 +21,7 @@ public sealed class MetodoPagoSat : EntidadBase, IEliminacionLogica
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("El método de pago ya está desactivado.");
+            throw new ExcepcionDominio("El método de pago ya está desactivado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -30,7 +31,7 @@ public sealed class MetodoPagoSat : EntidadBase, IEliminacionLogica
     {
         if (Activo)
         {
-            throw new InvalidOperationException("El método de pago ya está activado.");
+            throw new ExcepcionDominio("El método de pago ya está activado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

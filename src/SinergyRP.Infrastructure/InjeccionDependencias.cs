@@ -13,6 +13,7 @@ using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Application.Autenticacion;
 using SinergyRP.Infrastructure.Persistencia.Repositorios.Administracion.Tesoreria;
 using System.Reflection;
+using SinergyRP.Infrastructure.Repositorios;
 
 namespace SinergyRP.Infrastructure;
 
@@ -37,6 +38,7 @@ public static class InjeccionDependencias
         services.AddScoped<IServicioCxc, ServicioCxc>();
         // Agregar servicios separados para mayor escalabilidad y mejor visualización del código
         services.AddScoped<IMonedaRepositorio, RepositorioMoneda>();
+        services.AddScoped<ITipoCambioRepositorio, TipoCambioRepositorio>();
 
 
         // Seeders

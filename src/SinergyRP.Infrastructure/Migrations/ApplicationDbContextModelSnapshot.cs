@@ -22,6 +22,86 @@ namespace SinergyRP.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("FormaPagoSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.HasKey("Id")
+                        .HasName("pk_formas_pago_sat");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("ix_formas_pago_sat_id");
+
+                    b.ToTable("formas_pago_sat", (string)null);
+                });
+
+            modelBuilder.Entity("RegimenFiscal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<bool>("AplicaPersonaFisica")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_persona_fisica");
+
+                    b.Property<bool>("AplicaPersonaMoral")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_persona_moral");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.HasKey("Id")
+                        .HasName("pk_regimenes_fiscales_sat");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("ix_regimenes_fiscales_sat_id");
+
+                    b.ToTable("regimenes_fiscales_sat", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.AplicacionCobroCliente", b =>
                 {
                     b.Property<int>("Id")
@@ -1172,12 +1252,146 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("recepciones_compra_partidas", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.EmisorFiscal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<string>("CodigoPostalExpedicion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo_postal_expedicion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<int>("IdOrganizacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.Property<int>("IdRegimenFiscal")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_regimen_fiscal");
+
+                    b.Property<int?>("IdUnidadNegocio")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_unidad_negocio");
+
+                    b.Property<string>("RazonSocial")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("razon_social");
+
+                    b.Property<string>("Rfc")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rfc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_emisores_fiscales");
+
+                    b.HasIndex("IdRegimenFiscal")
+                        .HasDatabaseName("ix_emisores_fiscales_id_regimen_fiscal");
+
+                    b.HasIndex("IdUnidadNegocio")
+                        .HasDatabaseName("ix_emisores_fiscales_id_unidad_negocio");
+
+                    b.HasIndex("IdOrganizacion", "Rfc")
+                        .IsUnique()
+                        .HasDatabaseName("ix_emisores_fiscales_id_organizacion_rfc");
+
+                    b.ToTable("emisores_fiscales", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Estado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<int>("IdPais")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_pais");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_estados");
+
+                    b.HasIndex("IdPais")
+                        .HasDatabaseName("ix_estados_id_pais");
+
+                    b.HasIndex("Id", "IdPais")
+                        .HasDatabaseName("ix_estados_id_id_pais");
+
+                    b.ToTable("estados", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.MetodoPagoSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.HasKey("Id")
+                        .HasName("pk_metodos_pago_sat");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_metodos_pago_sat_codigo");
+
+                    b.ToTable("metodos_pago_sat", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
+                        .HasColumnType("integer")
                         .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<bool>("Activo")
                         .HasColumnType("boolean")
@@ -1229,6 +1443,301 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasDatabaseName("ix_monedas_id_organizacion_codigo");
 
                     b.ToTable("monedas", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Municipio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<int>("IdEstado")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_estado");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_municipios");
+
+                    b.HasIndex("IdEstado")
+                        .HasDatabaseName("ix_municipios_id_estado");
+
+                    b.HasIndex("Id", "IdEstado")
+                        .HasDatabaseName("ix_municipios_id_id_estado");
+
+                    b.ToTable("municipios", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Pais", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("CodigoMoneda")
+                        .HasColumnType("text")
+                        .HasColumnName("codigo_moneda");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_paises");
+
+                    b.HasIndex("Id")
+                        .IsUnique()
+                        .HasDatabaseName("ix_paises_id");
+
+                    b.ToTable("paises", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.ProductoServicioSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<DateOnly?>("FechaFinVigencia")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_fin_vigencia");
+
+                    b.Property<DateOnly?>("FechaInicioVigencia")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_inicio_vigencia");
+
+                    b.HasKey("Id")
+                        .HasName("pk_productos_servicios_sat");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_productos_servicios_sat_codigo");
+
+                    b.ToTable("productos_servicios_sat", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoCambio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("Fuente")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("fuente");
+
+                    b.Property<int>("IdMonedaDestino")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_moneda_destino");
+
+                    b.Property<int>("IdMonedaOrigen")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_moneda_origen");
+
+                    b.Property<int>("IdOrganizacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(19, 8)
+                        .HasColumnType("numeric(19,8)")
+                        .HasColumnName("tipo_cambio");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tipos_cambio");
+
+                    b.HasIndex("IdMonedaDestino")
+                        .HasDatabaseName("ix_tipos_cambio_id_moneda_destino");
+
+                    b.HasIndex("IdMonedaOrigen")
+                        .HasDatabaseName("ix_tipos_cambio_id_moneda_origen");
+
+                    b.HasIndex("IdOrganizacion", "IdMonedaOrigen", "IdMonedaDestino", "Fecha")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tipos_cambio_id_organizacion_id_moneda_origen_id_moneda_des");
+
+                    b.ToTable("tipos_cambio", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoRelacionCfdiSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tipos_relacion_cfdi_sat");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tipos_relacion_cfdi_sat_codigo");
+
+                    b.ToTable("tipos_relacion_cfdi_sat", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.UnidadMedidaSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<DateOnly?>("FechaFinVigencia")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_fin_vigencia");
+
+                    b.Property<DateOnly?>("FechaInicioVigencia")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha_inicio_vigencia");
+
+                    b.Property<string>("Nombre")
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_unidades_medida_sat");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unidades_medida_sat_codigo");
+
+                    b.ToTable("unidades_medida_sat", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.UsoCfdiSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<bool?>("AplicaPersonaFisica")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_persona_fisica");
+
+                    b.Property<bool?>("AplicaPersonaMoral")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_persona_moral");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.HasKey("Id")
+                        .HasName("pk_usos_cfdi_sat");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_usos_cfdi_sat_codigo");
+
+                    b.ToTable("usos_cfdi_sat", (string)null);
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.Organizacion", b =>
@@ -1627,6 +2136,63 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("usuarios_organizaciones_roles", (string)null);
                 });
 
+            modelBuilder.Entity("UnidadNegocio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<int?>("ActualizadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actualizado_por_id");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("creado_por_id");
+
+                    b.Property<DateTime?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<int>("IdOrganizacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_unidades_negocio");
+
+                    b.HasIndex("Codigo", "IdOrganizacion")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unidades_negocio_codigo_id_organizacion");
+
+                    b.ToTable("unidades_negocio", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.AplicacionCobroCliente", b =>
                 {
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Cxc.CobroCliente", "CobroCliente")
@@ -1953,6 +2519,47 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("RecepcionCompra");
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.EmisorFiscal", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
+                        .WithMany()
+                        .HasForeignKey("IdOrganizacion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_emisores_fiscales_organizaciones_id_organizacion");
+
+                    b.HasOne("RegimenFiscal", "RegimenFiscal")
+                        .WithMany()
+                        .HasForeignKey("IdRegimenFiscal")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_emisores_fiscales_regimen_fiscal_id_regimen_fiscal");
+
+                    b.HasOne("UnidadNegocio", "UnidadNegocio")
+                        .WithMany()
+                        .HasForeignKey("IdUnidadNegocio")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_emisores_fiscales_unidad_negocio_id_unidad_negocio");
+
+                    b.Navigation("Organizacion");
+
+                    b.Navigation("RegimenFiscal");
+
+                    b.Navigation("UnidadNegocio");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Estado", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Pais", "Pais")
+                        .WithMany()
+                        .HasForeignKey("IdPais")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_estados_paises_id_pais");
+
+                    b.Navigation("Pais");
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", b =>
                 {
                     b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
@@ -1961,6 +2568,48 @@ namespace SinergyRP.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_monedas_organizaciones_id_organizacion");
+
+                    b.Navigation("Organizacion");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Municipio", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Estado", "Estado")
+                        .WithMany()
+                        .HasForeignKey("IdEstado")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_municipios_estados_id_estado");
+
+                    b.Navigation("Estado");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoCambio", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", "MonedaDestino")
+                        .WithMany()
+                        .HasForeignKey("IdMonedaDestino")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tipos_cambio_monedas_id_moneda_destino");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", "MonedaOrigen")
+                        .WithMany()
+                        .HasForeignKey("IdMonedaOrigen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tipos_cambio_monedas_id_moneda_origen");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
+                        .WithMany()
+                        .HasForeignKey("IdOrganizacion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tipos_cambio_organizaciones_id_organizacion");
+
+                    b.Navigation("MonedaDestino");
+
+                    b.Navigation("MonedaOrigen");
 
                     b.Navigation("Organizacion");
                 });

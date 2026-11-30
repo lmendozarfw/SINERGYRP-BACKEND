@@ -1,3 +1,5 @@
+using SinergyRP.Domain.Excepciones;
+
 namespace SinergyRP.Domain.Guardias;
 
 public static class GuardiaDominio
@@ -5,7 +7,7 @@ public static class GuardiaDominio
     public static string NoEsNullOVacio(string? valor, string nombreParametro)
     {
         if (string.IsNullOrWhiteSpace(valor))
-            throw new ArgumentException($"La propiedad {nombreParametro} es requerida.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} es requerida.", TipoErrorDominio.Validacion, nombreParametro);
 
         return valor.Trim();
     }
@@ -23,7 +25,7 @@ public static class GuardiaDominio
         }
         if (valor.Value == DateOnly.MinValue)
         {
-            throw new ArgumentException("The date is not valid.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} no es una fecha válida.", TipoErrorDominio.Validacion, nombreParametro);
         }
 
         return valor.Value;
@@ -33,7 +35,7 @@ public static class GuardiaDominio
     {
         if (valor == DateOnly.MinValue)
         {
-            throw new ArgumentException("The date is not valid.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} no es una fecha válida.", TipoErrorDominio.Validacion, nombreParametro);
         }
 
         return valor;
@@ -43,7 +45,7 @@ public static class GuardiaDominio
     {
         if (valor <= 0)
         {
-            throw new ArgumentException($"La propiedad {nombreParametro} debe ser mayor a cero.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} debe ser mayor a cero.", TipoErrorDominio.Validacion, nombreParametro);
         }
         return valor;
     }
@@ -52,7 +54,7 @@ public static class GuardiaDominio
     {
         if (valor <= 0)
         {
-            throw new ArgumentException($"La propiedad {nombreParametro} debe ser mayor a cero.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} debe ser mayor a cero.", TipoErrorDominio.Validacion, nombreParametro);
         }
         return valor;
     }
@@ -61,7 +63,7 @@ public static class GuardiaDominio
     {
         if (valor < 0)
         {
-            throw new ArgumentException($"La propiedad {nombreParametro} debe ser un identificador válido.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} debe ser un identificador válido.", TipoErrorDominio.Validacion, nombreParametro);
         }
         return valor;
     }
@@ -74,7 +76,7 @@ public static class GuardiaDominio
         }
         if (valor < 0)
         {
-            throw new ArgumentException($"La propiedad {nombreParametro} debe ser un identificador válido.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} debe ser un identificador válido.", TipoErrorDominio.Validacion, nombreParametro);
         }
         return valor;
     }
@@ -84,7 +86,7 @@ public static class GuardiaDominio
         var isValid = Enum.IsDefined(typeof(TEnum), valor);
         if (!isValid)
         {
-            throw new ArgumentException($"La propiedad {nombreParametro} no es un valor aceptado.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} no es un valor aceptado.", TipoErrorDominio.Validacion, nombreParametro);
         }
         return valor;
     }
@@ -93,7 +95,7 @@ public static class GuardiaDominio
     {
         if (valor == default)
         {
-            throw new ArgumentException($"La propiedad {nombreParametro} es requerida.", nombreParametro);
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} es requerida.", TipoErrorDominio.Validacion, nombreParametro);
         }
         return valor;
     }

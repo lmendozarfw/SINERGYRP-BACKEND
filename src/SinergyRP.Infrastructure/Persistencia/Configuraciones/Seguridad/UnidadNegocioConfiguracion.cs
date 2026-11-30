@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
+namespace SinergyRP.Infrastructure.Persistencia.Configuraciones.Seguridad;
+
 public sealed class UnidadNegocioConfiguracion : IEntityTypeConfiguration<UnidadNegocio>
 {
     public void Configure(EntityTypeBuilder<UnidadNegocio> builder)

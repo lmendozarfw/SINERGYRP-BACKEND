@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using SinergyRP.Domain.Entidades.Seguridad;
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -28,7 +29,7 @@ public sealed class EmisorFiscal : EntidadBase, IEliminacionLogica
     {
         IdOrganizacion = GuardiaDominio.MayorACero(idOrganizacion, nameof(idOrganizacion));
         IdUnidadNegocio = GuardiaDominio.IdNumerico(idUnidadNegocio, nameof(idUnidadNegocio));
-        Rfc = EsRfcValido(rfc) ? rfc : throw new ArgumentException($"El RFC debe ser valido");
+        Rfc = EsRfcValido(rfc) ? rfc : throw new ExcepcionDominio("El RFC debe ser válido.", TipoErrorDominio.Validacion, nameof(rfc));
         RazonSocial = GuardiaDominio.NoEsNullOVacio(razonSocial, nameof(razonSocial));
         IdRegimenFiscal = GuardiaDominio.MayorACero(idRegimenFiscal, nameof(idRegimenFiscal));
         CodigoPostalExpedicion = GuardiaDominio.NoEsNullOVacio(codigoPostalExpedicion, nameof(codigoPostalExpedicion));
@@ -45,7 +46,7 @@ public sealed class EmisorFiscal : EntidadBase, IEliminacionLogica
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("El emisor fiscal ya está desactivado.");
+            throw new ExcepcionDominio("El emisor fiscal ya está desactivado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -55,7 +56,7 @@ public sealed class EmisorFiscal : EntidadBase, IEliminacionLogica
     {
         if (Activo)
         {
-            throw new InvalidOperationException("El emisor fiscal ya está activado.");
+            throw new ExcepcionDominio("El emisor fiscal ya está activado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

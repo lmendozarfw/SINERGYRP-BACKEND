@@ -1,3 +1,4 @@
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -24,7 +25,7 @@ public sealed class ProductoServicioSat : EntidadBase, IEliminacionLogica
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("El producto o servicio ya está desactivado.");
+            throw new ExcepcionDominio("El producto o servicio ya está desactivado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -34,7 +35,7 @@ public sealed class ProductoServicioSat : EntidadBase, IEliminacionLogica
     {
         if (Activo)
         {
-            throw new InvalidOperationException("El producto o servicio ya está activado.");
+            throw new ExcepcionDominio("El producto o servicio ya está activado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

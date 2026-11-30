@@ -1,0 +1,6 @@
+using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
+
+public interface ITipoCambioRepositorio : IRepositorio<TipoCambio>
+{
+    Task<bool> ExistePorMonedaIdOrigenIdDestino(int idOrganizacion, int idOrigen, int idDestino);
+}

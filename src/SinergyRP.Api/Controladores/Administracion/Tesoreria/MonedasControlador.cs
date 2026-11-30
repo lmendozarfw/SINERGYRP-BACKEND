@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Monedas;
 using SinergyRP.Application.Mediador;
 
-namespace SinergyRP.Api.Controladores;
+namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
 
 [Route("api/monedas")]
 public sealed class MonedasControlador(IMediador mediador) : ControladorAdministrativo

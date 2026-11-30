@@ -1,4 +1,5 @@
 using SinergyRP.Domain.Entidades;
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 public class FormaPagoSat : EntidadBase, IEliminacionLogica
@@ -19,7 +20,7 @@ public class FormaPagoSat : EntidadBase, IEliminacionLogica
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("La moneda ya está desactivada.");
+            throw new ExcepcionDominio("La forma de pago ya está desactivada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -29,7 +30,7 @@ public class FormaPagoSat : EntidadBase, IEliminacionLogica
     {
         if (Activo)
         {
-            throw new InvalidOperationException("La moneda ya está activada.");
+            throw new ExcepcionDominio("La forma de pago ya está activada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
+namespace SinergyRP.Infrastructure.Persistencia.Configuraciones.Administrativo.Tesoreria;
+
 public sealed class MunicipioConfiguracion : IEntityTypeConfiguration<Municipio>
 {
     public void Configure(EntityTypeBuilder<Municipio> builder)

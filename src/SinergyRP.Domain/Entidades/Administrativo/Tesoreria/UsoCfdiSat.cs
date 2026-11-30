@@ -1,3 +1,4 @@
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -24,7 +25,7 @@ public sealed class UsoCfdiSat : EntidadBase, IEliminacionLogica
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("El uso de CFDI ya está desactivado.");
+            throw new ExcepcionDominio("El uso de CFDI ya está desactivado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -34,7 +35,7 @@ public sealed class UsoCfdiSat : EntidadBase, IEliminacionLogica
     {
         if (Activo)
         {
-            throw new InvalidOperationException("El uso de CFDI ya está activado.");
+            throw new ExcepcionDominio("El uso de CFDI ya está activado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

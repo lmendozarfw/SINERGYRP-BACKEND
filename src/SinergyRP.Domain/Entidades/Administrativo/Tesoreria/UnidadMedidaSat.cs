@@ -1,3 +1,4 @@
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -26,7 +27,7 @@ public sealed class UnidadMedidaSat : EntidadBase, IEliminacionLogica
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("La unidad de medida ya está desactivada.");
+            throw new ExcepcionDominio("La unidad de medida ya está desactivada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -36,7 +37,7 @@ public sealed class UnidadMedidaSat : EntidadBase, IEliminacionLogica
     {
         if (Activo)
         {
-            throw new InvalidOperationException("La unidad de medida ya está activada.");
+            throw new ExcepcionDominio("La unidad de medida ya está activada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

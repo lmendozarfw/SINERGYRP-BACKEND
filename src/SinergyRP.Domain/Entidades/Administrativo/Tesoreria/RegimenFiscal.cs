@@ -1,4 +1,5 @@
 using SinergyRP.Domain.Entidades;
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 public class RegimenFiscal : EntidadBase, IEliminacionLogica
@@ -21,7 +22,7 @@ public class RegimenFiscal : EntidadBase, IEliminacionLogica
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("La moneda ya está desactivada.");
+            throw new ExcepcionDominio("El régimen fiscal ya está desactivado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -31,7 +32,7 @@ public class RegimenFiscal : EntidadBase, IEliminacionLogica
     {
         if (Activo)
         {
-            throw new InvalidOperationException("La moneda ya está activada.");
+            throw new ExcepcionDominio("El régimen fiscal ya está activado.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

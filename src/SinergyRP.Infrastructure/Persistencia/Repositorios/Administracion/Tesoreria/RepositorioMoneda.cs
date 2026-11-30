@@ -10,7 +10,9 @@ public sealed class RepositorioMoneda(ApplicationDbContext db) : IMonedaReposito
 
     public Task<bool> ExistePorCodigoAsync(int idOrganizacion, string codigo, CancellationToken cancellationToken)
     {
-        return db.Monedas.AnyAsync(m => m.IdOrganizacion == idOrganizacion && m.Codigo == codigo, cancellationToken);
+        return db.Monedas.AnyAsync(
+            m => m.IdOrganizacion == idOrganizacion && m.Codigo == codigo && m.FechaEliminacion == null,
+            cancellationToken);
     }
 
     public Task<Moneda?> ObtenerPorIdAsync(int id, int idOrganizacion, CancellationToken cancellationToken)
@@ -28,38 +30,40 @@ public sealed class RepositorioMoneda(ApplicationDbContext db) : IMonedaReposito
             .ToListAsync(cancellationToken);
     }
 
-    public Task<Moneda?> ObtenerPorIdAsync(Guid id, int organizacionId, CancellationToken cancellationToken)
+    public async Task AgregarAsync(Moneda entidad, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
-    }
-
-    public Task AgregarAsync(Moneda entidad, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
+        await db.Monedas.AddAsync(entidad, cancellationToken);
     }
 
     public Task<Moneda?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return db.Monedas.FirstOrDefaultAsync(
+            m => m.Id == id && m.FechaEliminacion == null,
+            cancellationToken);
     }
 
-    public Task<IReadOnlyList<Moneda>> ObtenerAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Moneda>> ObtenerAsync(CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await db.Monedas.AsNoTracking()
+            .Where(m => m.Activo && m.FechaEliminacion == null)
+            .OrderBy(m => m.Codigo)
+            .ToListAsync(cancellationToken);
     }
 
-    public Task<bool> ExistePorIdAsync(Guid id, CancellationToken cancellationToken)
+    public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return db.Monedas.AnyAsync(m => m.Id == id && m.FechaEliminacion == null, cancellationToken);
     }
 
     public Task ActualizarAsync(Moneda entidad, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        db.Monedas.Update(entidad);
+        return Task.CompletedTask;
     }
 
     public Task EliminarAsync(Moneda entidad, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        db.Monedas.Remove(entidad);
+        return Task.CompletedTask;
     }
 }

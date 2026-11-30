@@ -20,24 +20,17 @@ public sealed class CrearMonedaManejador(IMonedaRepositorio repositorio, IUnitOf
         {
             return ResultadoOperacion<MonedaRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una moneda con ese código.");
         }
-        try
-        {
-            var moneda = new Moneda(
+        var moneda = new Moneda(
                 ctx.OrganizacionId,
                 codigo,
                 solicitud.Solicitud.Nombre,
                 solicitud.Solicitud.Decimales,
                 ctx.UsuarioId
-            );
-            repositorio.Agregar(moneda);
-            await unitOfWork.SaveChangesAsync(ct);
-            return ResultadoOperacion<MonedaRespuesta>.Ok(Mapa(moneda));
-        }
-        catch (ArgumentException ex)
-        {
-            return ResultadoOperacion<MonedaRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
-        }
+        );
+        repositorio.Agregar(moneda);
+        await unitOfWork.SaveChangesAsync(ct);
+        return ResultadoOperacion<MonedaRespuesta>.Ok(Mapa(moneda));
     }
 
-    internal static MonedaRespuesta Mapa(Moneda moneda) => new(moneda.Id, moneda.Codigo, moneda.Nombre, moneda.Decimales, moneda.Activo);
+    internal static MonedaRespuesta Mapa(Moneda moneda) => new(moneda.Id, moneda.IdOrganizacion, moneda.Codigo, moneda.Nombre, moneda.Decimales, moneda.Activo);
 }

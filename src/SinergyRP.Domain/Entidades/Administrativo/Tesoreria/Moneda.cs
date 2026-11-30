@@ -1,4 +1,5 @@
 using SinergyRP.Domain.Entidades.Seguridad;
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -33,7 +34,7 @@ public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualiza
     {
         if (!Activo)
         {
-            throw new InvalidOperationException("La moneda ya está desactivada.");
+            throw new ExcepcionDominio("La moneda ya está desactivada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -44,7 +45,7 @@ public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualiza
     {
         if (Activo)
         {
-            throw new InvalidOperationException("La moneda ya está activada.");
+            throw new ExcepcionDominio("La moneda ya está activada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;

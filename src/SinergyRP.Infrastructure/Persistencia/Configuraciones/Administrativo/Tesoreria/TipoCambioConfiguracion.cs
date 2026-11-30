@@ -13,11 +13,12 @@ public sealed class TipoCambioConfiguracion : IEntityTypeConfiguration<TipoCambi
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
         builder.Property(x => x.IdMonedaOrigen).IsRequired();
         builder.Property(x => x.IdMonedaDestino).IsRequired();
+        builder.Property(x => x.IdOrganizacion).IsRequired();
         builder.Property(x => x.Fecha).IsRequired();
         builder.Property(x => x.Valor).HasColumnName("tipo_cambio").HasPrecision(19, 8).IsRequired();
         builder.Property(x => x.Fuente).HasMaxLength(100);
 
-        builder.HasIndex(x => new { x.IdMonedaOrigen, x.IdMonedaDestino, x.Fecha }).IsUnique();
+        builder.HasIndex(x => new { x.IdOrganizacion, x.IdMonedaOrigen, x.IdMonedaDestino, x.Fecha }).IsUnique();
 
         builder.HasOne(x => x.MonedaOrigen)
             .WithMany()
@@ -28,5 +29,10 @@ public sealed class TipoCambioConfiguracion : IEntityTypeConfiguration<TipoCambi
             .WithMany()
             .HasForeignKey(x => x.IdMonedaDestino)
             .OnDelete(DeleteBehavior.Restrict);
+        
+        builder.HasOne(x => x.Organizacion)
+        .WithMany()
+        .HasForeignKey(x => x.IdOrganizacion)
+        .OnDelete(DeleteBehavior.Restrict);
     }
 }
