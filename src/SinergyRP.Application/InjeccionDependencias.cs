@@ -10,8 +10,9 @@ namespace SinergyRP.Application;
 
 public static class InjeccionDependencias
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services, Assembly assembly)
+    public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        Assembly assembly = typeof(InjeccionDependencias).Assembly;
         services.AddScoped<IMediador, MediadorConcreto>();
 
         // Scrutor extiende IServiceCollection para agregar funcionalidades,
