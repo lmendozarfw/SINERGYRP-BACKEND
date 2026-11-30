@@ -4,6 +4,8 @@ using Scalar.AspNetCore;
 using SinergyRP.Application;
 using SinergyRP.Application.Seguridad;
 using SinergyRP.Infrastructure;
+using SinergyRP.Infrastructure.Persistencia.Semillas;
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,8 +21,11 @@ builder.Services.Configure<OpcionesJWT>(builder.Configuration.GetSection(Opcione
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
+        o.MapInboundClaims = false;
         o.TokenValidationParameters = new TokenValidationParameters
         {
+            NameClaimType = JwtRegisteredClaimNames.UniqueName,
+            RoleClaimType = "role",
             ValidateIssuer = true,
             ValidIssuer = jwt.Emisor,
             ValidateAudience = true,
@@ -50,6 +55,12 @@ builder.WebHost.UseSentry(o =>
 // Configuración de Sentry
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<SemillaBase>().SembrarAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

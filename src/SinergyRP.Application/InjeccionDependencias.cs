@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Monedas;
 using SinergyRP.Application.Mediador;
 using MediadorConcreto = SinergyRP.Application.Mediador.Mediador;
-using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
 

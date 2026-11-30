@@ -6,11 +6,13 @@ using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Seguridad;
 using SinergyRP.Infrastructure.Persistencia;
 using SinergyRP.Infrastructure.Persistencia.Repositorios;
+using SinergyRP.Infrastructure.Persistencia.Semillas;
 using SinergyRP.Application.Administrativo.Cxc;
 using SinergyRP.Application.Administrativo.Cxp;
 using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Application.Autenticacion;
 using SinergyRP.Infrastructure.Persistencia.Repositorios.Administracion.Tesoreria;
+using System.Reflection;
 
 namespace SinergyRP.Infrastructure;
 
@@ -21,7 +23,8 @@ public static class InjeccionDependencias
         var connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 
         services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
-        
+        services.Configure<OpcionesSemilla>(configuration.GetSection(OpcionesSemilla.CON_NOMBRE_SECCION));
+
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IGeneradorJWT, GeneradorJWT>();
         services.AddScoped<IGeneradorTokensRenovacion, GeneradorTokensRenovacion>();
@@ -35,6 +38,16 @@ public static class InjeccionDependencias
         // Agregar servicios separados para mayor escalabilidad y mejor visualización del código
         services.AddScoped<IMonedaRepositorio, RepositorioMoneda>();
 
+
+        // Seeders
+        Assembly assembly = typeof(InjeccionDependencias).Assembly;
+        services.Scan(
+            scan => scan.FromAssemblies(assembly)
+                        .AddClasses(classes => classes.AssignableTo<ISemilla>())
+            .AsImplementedInterfaces()
+            .WithScopedLifetime()
+        );
+        services.AddScoped<SemillaBase>();
         return services;
     }
 }
