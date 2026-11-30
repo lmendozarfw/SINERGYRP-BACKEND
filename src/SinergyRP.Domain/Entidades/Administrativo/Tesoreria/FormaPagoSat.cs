@@ -12,6 +12,7 @@ public class FormaPagoSat : EntidadBase, IEliminacionLogica
     {
         Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
         Descripcion = GuardiaDominio.NoEsNullOVacio(descripcion, nameof(descripcion));
+        Activo = true;
     }
 
     public void Desactivar(int actualizadoPorId)

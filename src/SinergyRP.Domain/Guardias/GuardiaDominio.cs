@@ -48,6 +48,15 @@ public static class GuardiaDominio
         return valor;
     }
 
+    public static decimal MayorACero(decimal valor, string nombreParametro)
+    {
+        if (valor <= 0)
+        {
+            throw new ArgumentException($"La propiedad {nombreParametro} debe ser mayor a cero.", nombreParametro);
+        }
+        return valor;
+    }
+
     public static int IdNumerico(int valor, string nombreParametro)
     {
         if (valor < 0)
