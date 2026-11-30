@@ -17,6 +17,15 @@ public static class GuardiaDominio
         return string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
     }
 
+    public static int? NormalizarIdOpcional(int? valor, string nombreParametro)
+    {
+        if (valor is null or <= 0)
+        {
+            return null;
+        }
+        return IdNumerico(valor, nombreParametro);
+    }
+
     public static DateOnly? NormalizarDateOnly(DateOnly? valor, string nombreParametro)
     {
         if (valor is null)
