@@ -37,4 +37,9 @@ public abstract class RepositorioBase<TEntidad>(ApplicationDbContext db) : IRepo
         Conjunto.Remove(entidad);
         return Task.CompletedTask;
     }
+
+    public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
 }
