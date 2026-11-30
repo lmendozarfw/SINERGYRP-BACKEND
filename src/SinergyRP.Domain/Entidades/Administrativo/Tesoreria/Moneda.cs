@@ -19,10 +19,10 @@ public sealed class Moneda : IEliminacionLogica, ICreacionActualizacion, ICreaci
 
     public Organizacion Organizacion { get; private set; } = null!;
 
-    public Moneda(int organizacionId, string codigo, string nombre, int decimales, int? creadoPorId)
+    public Moneda(int idOrganizacion, string codigo, string nombre, int decimales, int? creadoPorId)
     {
         Id = Guid.NewGuid();
-        IdOrganizacion = GuardiaDominio.MayorACero(organizacionId, nameof(organizacionId));
+        IdOrganizacion = GuardiaDominio.MayorACero(idOrganizacion, nameof(idOrganizacion));
         Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
         Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));
         Decimales = GuardiaDominio.MayorACero(decimales, nameof(decimales));
