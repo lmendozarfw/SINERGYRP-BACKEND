@@ -102,6 +102,59 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("regimenes_fiscales_sat", (string)null);
                 });
 
+            modelBuilder.Entity("RestriccionAcceso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ActualizadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actualizado_por_id");
+
+                    b.Property<int>("Alcance")
+                        .HasColumnType("integer")
+                        .HasColumnName("alcance");
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("creado_por_id");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("integer")
+                        .HasColumnName("estado");
+
+                    b.Property<DateTime>("Fin")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fin");
+
+                    b.Property<int>("IdOrganizacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.Property<DateTime>("Inicio")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("inicio");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("mensaje");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_restriccion_acceso");
+
+                    b.ToTable("restriccion_acceso", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.AplicacionCobroCliente", b =>
                 {
                     b.Property<int>("Id")
@@ -1857,6 +1910,66 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("permisos", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RestriccionAccesoExcepcion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("RestriccionAccesoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restriccion_acceso_id");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer")
+                        .HasColumnName("usuario_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_restricciones_acceso_excepciones");
+
+                    b.HasIndex("UsuarioId")
+                        .HasDatabaseName("ix_restricciones_acceso_excepciones_usuario_id");
+
+                    b.HasIndex("RestriccionAccesoId", "UsuarioId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_restricciones_acceso_excepciones_restriccion_acceso_id_usua");
+
+                    b.ToTable("restricciones_acceso_excepciones", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RestriccionAccesoUsuario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("RestriccionAccesoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restriccion_acceso_id");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer")
+                        .HasColumnName("usuario_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_restricciones_acceso_usuarios");
+
+                    b.HasIndex("UsuarioId")
+                        .HasDatabaseName("ix_restricciones_acceso_usuarios_usuario_id");
+
+                    b.HasIndex("RestriccionAccesoId", "UsuarioId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_restricciones_acceso_usuarios_restriccion_acceso_id_usuario");
+
+                    b.ToTable("restricciones_acceso_usuarios", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.Rol", b =>
                 {
                     b.Property<int>("Id")
@@ -2612,6 +2725,48 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("MonedaOrigen");
 
                     b.Navigation("Organizacion");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RestriccionAccesoExcepcion", b =>
+                {
+                    b.HasOne("RestriccionAcceso", "RestriccionAcceso")
+                        .WithMany()
+                        .HasForeignKey("RestriccionAccesoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_restricciones_acceso_excepciones_restriccion_acceso_restric");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_restricciones_acceso_excepciones_usuarios_usuario_id");
+
+                    b.Navigation("RestriccionAcceso");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RestriccionAccesoUsuario", b =>
+                {
+                    b.HasOne("RestriccionAcceso", "RestriccionAcceso")
+                        .WithMany()
+                        .HasForeignKey("RestriccionAccesoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_restricciones_acceso_usuarios_restriccion_acceso_restriccio");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_restricciones_acceso_usuarios_usuarios_usuario_id");
+
+                    b.Navigation("RestriccionAcceso");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RolPermiso", b =>
