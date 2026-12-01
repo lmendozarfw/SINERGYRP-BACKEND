@@ -23,6 +23,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<AplicacionPagoProveedor> AplicacionesPagoProveedor => Set<AplicacionPagoProveedor>();
 
     public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<ClienteUnidadNegocio> ClientesUnidadesNegocio => Set<ClienteUnidadNegocio>();
+    public DbSet<DomicilioCliente> DomiciliosCliente => Set<DomicilioCliente>();
+    public DbSet<ContactoCliente> ContactosCliente => Set<ContactoCliente>();
+    public DbSet<CuentaBancariaCliente> CuentasBancariasCliente => Set<CuentaBancariaCliente>();
     public DbSet<DocumentoCobro> DocumentosCobro => Set<DocumentoCobro>();
     public DbSet<ProgramacionCobro> ProgramacionesCobro => Set<ProgramacionCobro>();
     public DbSet<ProgramacionCobroDetalle> ProgramacionesCobroDetalle => Set<ProgramacionCobroDetalle>();
