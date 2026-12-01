@@ -72,6 +72,19 @@ builder.WebHost.UseSentry(o =>
 });
 // Configuración de Sentry
 
+// Configuración de OCRS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("all", policy =>
+    {
+        policy.AllowAnyHeader();
+        policy.AllowAnyMethod();
+        policy.AllowCredentials();
+        policy.WithOrigins("http://localhost:4200");
+    });
+});
+// Configuración de OCRS
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -81,7 +94,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
-
+app.UseCors("all");
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
