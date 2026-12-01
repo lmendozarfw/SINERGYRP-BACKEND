@@ -5,6 +5,9 @@ todos trabajaran para hacer operaciones CRUD solo diferenciandose por la entidad
 Por eso esta interface ayuda a reutilizar codigo de la defincion de los metodos comunes, 
 para no escribirlos en el resto de repositorios.
 */
+
+namespace SinergyRP.Application.Comun.Interfaces;
+
 public interface IRepositorio<TEntidad> where TEntidad : class
 {
     Task AgregarAsync(TEntidad entidad, CancellationToken cancellationToken);

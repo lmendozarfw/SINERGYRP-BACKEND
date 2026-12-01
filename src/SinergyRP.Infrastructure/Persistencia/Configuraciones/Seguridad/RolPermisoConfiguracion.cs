@@ -13,11 +13,11 @@ public class RolPermisoConfiguracion : IEntityTypeConfiguration<RolPermiso>
         builder.HasKey(x => new { x.RolId, x.PermisoId });
 
         builder.HasOne<Rol>()
-            .WithMany()
+            .WithMany(x => x.Permisos)
             .HasForeignKey(x => x.RolId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Permiso>()
+        builder.HasOne(x => x.Permiso)
             .WithMany()
             .HasForeignKey(x => x.PermisoId)
             .OnDelete(DeleteBehavior.Cascade);

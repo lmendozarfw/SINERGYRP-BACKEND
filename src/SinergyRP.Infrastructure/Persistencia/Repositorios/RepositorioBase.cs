@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SinergyRP.Application.Comun.Interfaces;
 
 namespace SinergyRP.Infrastructure.Persistencia.Repositorios;
 

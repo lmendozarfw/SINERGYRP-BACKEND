@@ -2771,7 +2771,7 @@ namespace SinergyRP.Infrastructure.Migrations
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RolPermiso", b =>
                 {
-                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Permiso", null)
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Permiso", "Permiso")
                         .WithMany()
                         .HasForeignKey("PermisoId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2779,11 +2779,13 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasConstraintName("fk_roles_permisos_permisos_permiso_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Rol", null)
-                        .WithMany()
+                        .WithMany("Permisos")
                         .HasForeignKey("RolId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_roles_permisos_roles_rol_id");
+
+                    b.Navigation("Permiso");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.TokenRenovacion", b =>
@@ -2890,6 +2892,11 @@ namespace SinergyRP.Infrastructure.Migrations
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxp.RecepcionCompra", b =>
                 {
                     b.Navigation("Partidas");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.Rol", b =>
+                {
+                    b.Navigation("Permisos");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.UsuarioOrganizacion", b =>
