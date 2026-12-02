@@ -15,7 +15,7 @@ public static class PaginacionMetodoExtension
             .ToListAsync(ct);
         
         var totalRegistros = await solicitud.CountAsync();
-        var totalPaginas = (int)Math.Ceiling((decimal)(totalRegistros / paginacion.NumeroRegistros));
+        var totalPaginas = (int)Math.Ceiling((decimal)totalRegistros / paginacion.NumeroRegistros);
 
         return new ResultadoPaginado<T>(
             elementos,

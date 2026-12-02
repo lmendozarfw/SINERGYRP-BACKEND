@@ -8,7 +8,7 @@ public class ResultadoPaginado<T> : IResultadoPaginado<T>
     public int TotalRegistros { get; set; }
     public int TotalPaginas { get; set; }
     public bool TienePaginaAnterior => PaginaActual > 1;
-    public bool TienePaginasSiguientes => PaginaActual < TotalPaginas;
+    public bool TienePaginaSiguiente => PaginaActual < TotalPaginas;
     public ResultadoPaginado(ICollection<T> elementos, int paginaActual, int numeroRegistros, int totalRegistros, int totalPaginas)
     {
         Elementos = elementos;
