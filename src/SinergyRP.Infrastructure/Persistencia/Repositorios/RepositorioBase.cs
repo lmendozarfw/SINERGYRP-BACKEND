@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Comun.Interfaces;
 
 namespace SinergyRP.Infrastructure.Persistencia.Repositorios;
@@ -40,6 +41,11 @@ public abstract class RepositorioBase<TEntidad>(ApplicationDbContext db) : IRepo
     }
 
     public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IResultadoPaginado<TEntidad>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

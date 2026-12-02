@@ -3,13 +3,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SinergyRP.Infrastructure.Security;
 using SinergyRP.Application.Comun.Interfaces;
+using SinergyRP.Application.Comun.Paginacion;
 using SinergyRP.Application.Seguridad;
 using SinergyRP.Infrastructure.Persistencia;
 using SinergyRP.Infrastructure.Persistencia.Repositorios;
 using SinergyRP.Infrastructure.Persistencia.Semillas;
 using SinergyRP.Application.Autenticacion;
 using System.Reflection;
-using SinergyRP.Infrastructure.Repositorios;
 using SinergyRP.Application.Decoradores.Seguridad;
 
 namespace SinergyRP.Infrastructure;
@@ -31,6 +31,12 @@ public static class InjeccionDependencias
         services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
         services.AddScoped<IUsuarioActual, UsuarioActual>();
         services.AddScoped<IAutorizacionServicio, AutorizacionServicio>();
+
+        // Paginacion
+        services.AddScoped(
+            typeof(IResultadoPaginado<>),
+            typeof(ResultadoPaginado<>)
+        );
 
         Assembly assembly = typeof(InjeccionDependencias).Assembly;
 

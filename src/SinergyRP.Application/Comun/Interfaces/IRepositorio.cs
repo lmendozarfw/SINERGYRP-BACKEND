@@ -12,7 +12,7 @@ public interface IRepositorio<TEntidad> where TEntidad : class
 {
     Task AgregarAsync(TEntidad entidad, CancellationToken cancellationToken);
     Task<TEntidad?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken);
-    Task<IReadOnlyList<TEntidad>> ObtenerAsync(CancellationToken cancellationToken);
+    Task<IResultadoPaginado<TEntidad>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken);
     Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken);
     Task ActualizarAsync(TEntidad entidad, CancellationToken cancellationToken);
     Task EliminarAsync(TEntidad entidad, CancellationToken cancellationToken);

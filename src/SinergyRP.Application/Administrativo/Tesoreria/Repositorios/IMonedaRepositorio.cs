@@ -13,5 +13,4 @@ public interface IMonedaRepositorio : IRepositorio<Moneda>
     void Agregar(Moneda moneda);
     Task<bool> ExistePorCodigoAsync(int organizacionId, string codigo, CancellationToken cancellationToken);
     Task<Moneda?> ObtenerPorIdAsync(int id, int organizacionId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<Moneda>> ListarAsync(int organizacionId, CancellationToken cancellationToken);
 }

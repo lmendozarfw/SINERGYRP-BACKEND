@@ -1,4 +1,4 @@
-public record TipoCambioRespuesta(
+public record TipoCambioDto(
     int Id, 
     int IdMonedaOrigen, 
     int IdMonedaDestino, 
