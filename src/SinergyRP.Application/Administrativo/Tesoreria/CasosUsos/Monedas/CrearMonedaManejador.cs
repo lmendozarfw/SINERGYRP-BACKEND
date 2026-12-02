@@ -9,18 +9,18 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Monedas;
 [RequierePermisos("clientes.leer")]
 public sealed record CrearMonedaComando(
     ContextoOperacion Contexto,
-    CrearMonedaSolicitud Solicitud) : ISolicitud<ResultadoOperacion<MonedaRespuesta>>;
+    CrearMonedaSolicitud Solicitud) : ISolicitud<ResultadoOperacion<int>>;
 
 
-public sealed class CrearMonedaManejador(IMonedaRepositorio repositorio, IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearMonedaComando, ResultadoOperacion<MonedaRespuesta>>
+public sealed class CrearMonedaManejador(IMonedaRepositorio repositorio, IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearMonedaComando, ResultadoOperacion<int>>
 {
-    public async Task<ResultadoOperacion<MonedaRespuesta>> Ejecutar(CrearMonedaComando solicitud, CancellationToken ct)
+    public async Task<ResultadoOperacion<int>> Ejecutar(CrearMonedaComando solicitud, CancellationToken ct)
     {
         var ctx = solicitud.Contexto;
         var codigo = solicitud.Solicitud.Codigo.Trim().ToUpperInvariant();
         if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, ct))
         {
-            return ResultadoOperacion<MonedaRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una moneda con ese código.");
+            return ResultadoOperacion<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una moneda con ese código.");
         }
         var moneda = new Moneda(
                 ctx.OrganizacionId,
@@ -31,8 +31,6 @@ public sealed class CrearMonedaManejador(IMonedaRepositorio repositorio, IUnitOf
         );
         repositorio.Agregar(moneda);
         await unitOfWork.SaveChangesAsync(ct);
-        return ResultadoOperacion<MonedaRespuesta>.Ok(Mapa(moneda));
+        return ResultadoOperacion<int>.Ok(moneda.Id);
     }
-
-    internal static MonedaRespuesta Mapa(Moneda moneda) => new(moneda.Id, moneda.IdOrganizacion, moneda.Codigo, moneda.Nombre, moneda.Decimales, moneda.Activo);
 }

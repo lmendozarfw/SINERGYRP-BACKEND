@@ -18,6 +18,7 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAdminist
     public async Task<IActionResult> ListarMonedas(CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Ok(await mediador.Enviar(new ListarMonedasConsulta(ctx), ct));
+        var paginacion = new PaginacionDto(1, 20);
+        return Ok(await mediador.Enviar(new ListarMonedasConsulta(ctx, paginacion), ct));
     }
 }

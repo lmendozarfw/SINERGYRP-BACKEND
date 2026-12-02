@@ -1,8 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using SinergyRP.Application.Administrativo;
+using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
+using SinergyRP.Infrastructure.Paginacion;
+using SinergyRP.Infrastructure.Persistencia;
 
 namespace SinergyRP.Infrastructure.Repositorios;
 
-public class TipoCambioRepositorio : ITipoCambioRepositorio
+public class TipoCambioRepositorio(ApplicationDbContext context) : ITipoCambioRepositorio
 {
     public Task ActualizarAsync(TipoCambio entidad, CancellationToken cancellationToken)
     {
@@ -29,9 +34,15 @@ public class TipoCambioRepositorio : ITipoCambioRepositorio
         throw new NotImplementedException();
     }
 
-    public Task<IReadOnlyList<TipoCambio>> ObtenerAsync(CancellationToken cancellationToken)
+    public async Task<IResultadoPaginado<TipoCambio>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var idOrganizacion = contexto.OrganizacionId;
+        return await context.TipoCambios
+            .AsNoTracking()
+            .Include(tc => tc.MonedaOrigen)
+            .Include(tc => tc.MonedaDestino)
+            .Where(tc => tc.IdOrganizacion == idOrganizacion)
+            .Paginar(paginacion, cancellationToken);
     }
 
     public Task<TipoCambio?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
