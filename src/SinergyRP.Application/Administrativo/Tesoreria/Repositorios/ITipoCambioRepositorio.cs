@@ -1,3 +1,4 @@
+using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
 public interface ITipoCambioRepositorio : IRepositorio<TipoCambio>

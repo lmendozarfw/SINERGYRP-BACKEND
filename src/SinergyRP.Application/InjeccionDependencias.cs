@@ -3,6 +3,8 @@ using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Monedas;
 using SinergyRP.Application.Mediador;
 using MediadorConcreto = SinergyRP.Application.Mediador.Mediador;
 using System.Reflection;
+using SinergyRP.Application.Comun.Interfaces;
+using SinergyRP.Application.Decoradores.Seguridad;
 
 
 namespace SinergyRP.Application;
@@ -13,6 +15,11 @@ public static class InjeccionDependencias
     {
         Assembly assembly = typeof(InjeccionDependencias).Assembly;
         services.AddScoped<IMediador, MediadorConcreto>();
+        // Registra el comportamiento genérico para cualquier solicitud y respuesta
+        services.AddScoped(
+            typeof(IComportamientoSolicitud<,>),
+            typeof(AutorizacionBehavior<,>)
+        );
 
         // Scrutor extiende IServiceCollection para agregar funcionalidades,
         // ene ste caso nos sirve para poder buscar y registrar automaticamente todas las clases

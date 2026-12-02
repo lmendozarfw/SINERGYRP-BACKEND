@@ -10,6 +10,7 @@ using SinergyRP.Infrastructure.Persistencia.Semillas;
 using SinergyRP.Application.Autenticacion;
 using System.Reflection;
 using SinergyRP.Infrastructure.Repositorios;
+using SinergyRP.Application.Decoradores.Seguridad;
 
 namespace SinergyRP.Infrastructure;
 
@@ -28,6 +29,8 @@ public static class InjeccionDependencias
         services.AddScoped<IHasheadorDeContrasenas, HasheadorDeContrasenas>();
         services.AddScoped<IRepositorioAutenticacion, RepositorioAutenticacion>();
         services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
+        services.AddScoped<IUsuarioActual, UsuarioActual>();
+        services.AddScoped<IAutorizacionServicio, AutorizacionServicio>();
 
         Assembly assembly = typeof(InjeccionDependencias).Assembly;
 

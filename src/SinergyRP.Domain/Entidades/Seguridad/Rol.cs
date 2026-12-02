@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using SinergyRP.Domain.Entidades;
 using SinergyRP.Domain.Guardias;
 
@@ -14,6 +15,9 @@ public class Rol : EntidadBase, IEliminacionLogica, ICreacionActualizacion, ICre
     public DateTime? FechaActualizacion {get; private set;}
     public int? CreadoPorId {get; private set;}
     public int? ActualizadoPorId {get; private set;}
+
+    private readonly Collection<RolPermiso> _permisos = new();
+    public IReadOnlyCollection<RolPermiso> Permisos => _permisos;
 
     public Rol(string codigo, string nombre, string? descripcion, int? creadoPorId)
     {

@@ -1,3 +1,4 @@
+using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Domain.Entidades.Administrativo.Cxp;
 
 namespace SinergyRP.Application.Administrativo.Cxp.Repositorios;

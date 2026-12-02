@@ -45,7 +45,7 @@ public sealed class GlobalExceptionMiddleware(
             ExcepcionDominio ex => ((int)ex.Tipo, ex.Message),
             ArgumentException => (StatusCodes.Status400BadRequest, "Solicitud inválida."),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Recurso no encontrado."),
-            UnauthorizedAccessException => (StatusCodes.Status403Forbidden, "No autorizado."),
+            UnauthorizedAccessException ex => (StatusCodes.Status403Forbidden, ex.Message ?? "No autorizado."),
             InvalidOperationException => (StatusCodes.Status409Conflict, "La operación no es válida en el estado actual."),
             _ => (StatusCodes.Status500InternalServerError, "Ocurrió un error interno en el servidor.")
         };
