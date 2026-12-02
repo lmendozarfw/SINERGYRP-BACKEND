@@ -34,7 +34,7 @@ public sealed class RegistrarPagoProveedorManejador(
         var proveedor = await proveedores.ObtenerPorIdAsync(datos.ProveedorId, ctx.OrganizacionId, cancellationToken);
         if (proveedor is null)
             return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Proveedor no encontrado.");
-        if (proveedor.RequiereContrarrecibo && !datos.ContrarreciboLiberado)
+        if (proveedor.EsPagoContrarrecibo && !datos.ContrarreciboLiberado)
             return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "El proveedor exige contrarrecibo liberado para pagar.");
         if (await pagos.ExistePorFolioAsync(ctx.OrganizacionId, datos.Folio.Trim(), cancellationToken))
             return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un pago con ese folio.");

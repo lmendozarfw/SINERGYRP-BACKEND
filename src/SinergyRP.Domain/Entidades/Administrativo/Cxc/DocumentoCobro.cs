@@ -19,6 +19,19 @@ public class DocumentoCobro : EntidadBase, ICreacionActualizacion, ICreacionActu
     public decimal Total { get; private set; }
     public decimal SaldoPendiente { get; private set; }
     public string Moneda { get; private set; } = "MXN";
+    public int? UnidadNegocioId { get; private set; }
+    public int? EmisorFiscalId { get; private set; }
+    public int? MonedaId { get; private set; }
+    public decimal Descuento { get; private set; }
+    public decimal ImpuestosTrasladados { get; private set; }
+    public decimal ImpuestosRetenidos { get; private set; }
+    public decimal? TotalMonedaBase { get; private set; }
+    public int? FormaPagoSatId { get; private set; }
+    public int? MetodoPagoSatId { get; private set; }
+    public int? UsoCfdiSatId { get; private set; }
+    public string Exportacion { get; private set; } = "01";
+    public string? LugarExpedicion { get; private set; }
+    public string? Origen { get; private set; }
     public EstadoDocumentoCobro Estado { get; private set; }
     public string? RutaArchivoPdf { get; private set; }
     public string? RutaArchivoXml { get; private set; }
@@ -66,6 +79,25 @@ public class DocumentoCobro : EntidadBase, ICreacionActualizacion, ICreacionActu
         FechaVencimiento = GuardiaDominio.NormalizarDateOnly(fechaVencimiento, nameof(fechaVencimiento));
         RutaArchivoPdf = GuardiaDominio.NormalizarString(rutaPdf, nameof(rutaPdf));
         RutaArchivoXml = GuardiaDominio.NormalizarString(rutaXml, nameof(rutaXml));
+    }
+
+    public void CompletarFiscal(
+        int? unidadNegocioId, int? emisorFiscalId, int? monedaId, decimal descuento,
+        decimal impuestosTrasladados, decimal impuestosRetenidos, decimal? totalMonedaBase,
+        int? formaPagoSatId, int? metodoPagoSatId, int? usoCfdiSatId, string? lugarExpedicion, string? origen)
+    {
+        UnidadNegocioId = GuardiaDominio.NormalizarIdOpcional(unidadNegocioId, nameof(unidadNegocioId));
+        EmisorFiscalId = GuardiaDominio.NormalizarIdOpcional(emisorFiscalId, nameof(emisorFiscalId));
+        MonedaId = GuardiaDominio.NormalizarIdOpcional(monedaId, nameof(monedaId));
+        Descuento = descuento;
+        ImpuestosTrasladados = impuestosTrasladados;
+        ImpuestosRetenidos = impuestosRetenidos;
+        TotalMonedaBase = totalMonedaBase;
+        FormaPagoSatId = GuardiaDominio.NormalizarIdOpcional(formaPagoSatId, nameof(formaPagoSatId));
+        MetodoPagoSatId = GuardiaDominio.NormalizarIdOpcional(metodoPagoSatId, nameof(metodoPagoSatId));
+        UsoCfdiSatId = GuardiaDominio.NormalizarIdOpcional(usoCfdiSatId, nameof(usoCfdiSatId));
+        LugarExpedicion = GuardiaDominio.NormalizarString(lugarExpedicion, nameof(lugarExpedicion));
+        Origen = GuardiaDominio.NormalizarString(origen, nameof(origen));
     }
 
     /// <summary>Aplica un cobro o una nota de crédito contra el saldo del documento.</summary>

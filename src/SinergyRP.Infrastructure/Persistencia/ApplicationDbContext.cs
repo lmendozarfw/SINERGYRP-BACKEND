@@ -11,6 +11,10 @@ public class ApplicationDbContext : DbContext
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) {}
 
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+    public DbSet<ProveedorUnidadNegocio> ProveedoresUnidadesNegocio => Set<ProveedorUnidadNegocio>();
+    public DbSet<DomicilioProveedor> DomiciliosProveedor => Set<DomicilioProveedor>();
+    public DbSet<ContactoProveedor> ContactosProveedor => Set<ContactoProveedor>();
+    public DbSet<CuentaBancariaProveedor> CuentasBancariasProveedor => Set<CuentaBancariaProveedor>();
     public DbSet<PagoRecurrente> PagosRecurrentes => Set<PagoRecurrente>();
     public DbSet<OrdenCompra> OrdenesCompra => Set<OrdenCompra>();
     public DbSet<OrdenCompraPartida> OrdenesCompraPartidas => Set<OrdenCompraPartida>();
