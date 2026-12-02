@@ -27,6 +27,17 @@ public class FacturaProveedor : EntidadBase, ICreacionActualizacion, ICreacionAc
     public DateOnly? FechaTentativaPago { get; private set; }
     public DateOnly? FechaRealPago { get; private set; }
     public string? FolioValeRecepcionParcial { get; private set; }
+    public int? UnidadNegocioId { get; private set; }
+    public int? MonedaId { get; private set; }
+    public decimal Descuento { get; private set; }
+    public decimal ImpuestosRetenidos { get; private set; }
+    public decimal? TotalMonedaBase { get; private set; }
+    public string? ReferenciaProveedor { get; private set; }
+    public DateOnly? FechaRecepcion { get; private set; }
+    public string? RfcEmisorCfdi { get; private set; }
+    public string? RfcReceptorCfdi { get; private set; }
+    public string? EstadoValidacionCfdi { get; private set; }
+    public string? Origen { get; private set; }
     public DateTime FechaCreacion { get; private set; }
     public DateTime? FechaActualizacion { get; private set; }
     public int? CreadoPorId { get; private set; }
@@ -82,6 +93,24 @@ public class FacturaProveedor : EntidadBase, ICreacionActualizacion, ICreacionAc
         RutaArchivoPdf = GuardiaDominio.NormalizarString(rutaPdf, nameof(rutaPdf));
         RutaArchivoXml = GuardiaDominio.NormalizarString(rutaXml, nameof(rutaXml));
         FolioValeRecepcionParcial = GuardiaDominio.NormalizarString(folioVale, nameof(folioVale));
+    }
+
+    public void CompletarFiscal(
+        int? unidadNegocioId, int? monedaId, decimal descuento, decimal impuestosRetenidos,
+        decimal? totalMonedaBase, string? referenciaProveedor, DateOnly? fechaRecepcion,
+        string? rfcEmisor, string? rfcReceptor, string? estadoValidacion, string? origen)
+    {
+        UnidadNegocioId = GuardiaDominio.NormalizarIdOpcional(unidadNegocioId, nameof(unidadNegocioId));
+        MonedaId = GuardiaDominio.NormalizarIdOpcional(monedaId, nameof(monedaId));
+        Descuento = descuento;
+        ImpuestosRetenidos = impuestosRetenidos;
+        TotalMonedaBase = totalMonedaBase;
+        ReferenciaProveedor = GuardiaDominio.NormalizarString(referenciaProveedor, nameof(referenciaProveedor));
+        FechaRecepcion = GuardiaDominio.NormalizarDateOnly(fechaRecepcion, nameof(fechaRecepcion));
+        RfcEmisorCfdi = GuardiaDominio.NormalizarString(rfcEmisor, nameof(rfcEmisor));
+        RfcReceptorCfdi = GuardiaDominio.NormalizarString(rfcReceptor, nameof(rfcReceptor));
+        EstadoValidacionCfdi = GuardiaDominio.NormalizarString(estadoValidacion, nameof(estadoValidacion));
+        Origen = GuardiaDominio.NormalizarString(origen, nameof(origen));
     }
 
     public void MarcarValidada(int actualizadoPorId) => CambiarEstado(EstadoFacturaProveedor.Validada, actualizadoPorId);

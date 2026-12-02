@@ -25,6 +25,16 @@ public class FacturaProveedorConfiguracion : IEntityTypeConfiguration<FacturaPro
         builder.Property(x => x.RutaArchivoXml).HasMaxLength(500);
         builder.Property(x => x.Estado).HasConversion<int>();
         builder.Property(x => x.FolioValeRecepcionParcial).HasMaxLength(50);
+        builder.Property(x => x.UnidadNegocioId).HasColumnName("id_unidad_negocio");
+        builder.Property(x => x.MonedaId).HasColumnName("id_moneda");
+        builder.Property(x => x.Descuento).HasPrecision(19, 4);
+        builder.Property(x => x.ImpuestosRetenidos).HasPrecision(19, 4);
+        builder.Property(x => x.TotalMonedaBase).HasPrecision(19, 4);
+        builder.Property(x => x.ReferenciaProveedor).HasMaxLength(100);
+        builder.Property(x => x.RfcEmisorCfdi).HasMaxLength(13);
+        builder.Property(x => x.RfcReceptorCfdi).HasMaxLength(13);
+        builder.Property(x => x.EstadoValidacionCfdi).HasMaxLength(30);
+        builder.Property(x => x.Origen).HasMaxLength(30);
         builder.Property(x => x.FechaCreacion).IsRequired();
 
         builder.HasIndex(x => new { x.OrganizacionId, x.Uuid }).IsUnique();
