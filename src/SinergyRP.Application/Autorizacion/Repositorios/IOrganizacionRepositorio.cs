@@ -1,0 +1,9 @@
+using SinergyRP.Application.Comun.Interfaces;
+using SinergyRP.Domain.Entidades.Seguridad;
+
+namespace SinergyRP.Application.Autorizacion.Repositorios;
+
+public interface IOrganizacionRepositorio : IRepositorio<Organizacion>
+{
+    Task<ICollection<Organizacion>> ObtenerParaSelectorAsync(CancellationToken cancellationToken);
+}
