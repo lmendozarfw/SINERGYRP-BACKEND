@@ -8,5 +8,6 @@ public interface IGeneradorJWT
         int UsuarioId,
         int OrganizacionId,
         string Username,
-        IEnumerable<string> roles);
+        IEnumerable<string>? roles = null
+    );
 }

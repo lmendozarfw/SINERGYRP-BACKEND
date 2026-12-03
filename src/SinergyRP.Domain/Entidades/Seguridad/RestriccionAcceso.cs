@@ -1,6 +1,9 @@
 using SinergyRP.Domain.Entidades;
+using SinergyRP.Domain.Enumeraciones.Seguridad;
 using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
+
+namespace SinergyRP.Domain.Entidades.Seguridad;
 
 public class RestriccionAcceso : EntidadBase, ICreacionActualizacionPor
 {

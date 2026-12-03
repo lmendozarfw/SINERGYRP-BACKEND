@@ -1,4 +1,3 @@
-using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Comun.Paginacion;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;

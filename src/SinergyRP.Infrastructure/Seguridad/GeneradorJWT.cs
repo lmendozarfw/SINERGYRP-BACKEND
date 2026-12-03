@@ -13,7 +13,7 @@ public sealed class GeneradorJWT(IOptions<OpcionesJWT> opciones) : IGeneradorJWT
         int UsuarioId,
         int OrganizacionId,
         string Username,
-        IEnumerable<string> roles)
+        IEnumerable<string>? roles = null)
     {
         var jwt = opciones.Value;
         var ahora = DateTime.UtcNow;
@@ -27,7 +27,7 @@ public sealed class GeneradorJWT(IOptions<OpcionesJWT> opciones) : IGeneradorJWT
             new("organizacionId", OrganizacionId.ToString()),
         };
 
-        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        claims.AddRange((roles ?? []).Select(role => new Claim(ClaimTypes.Role, role)));
 
         var clave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.ClaveSecreta));
         var credenciales = new SigningCredentials(clave, SecurityAlgorithms.HmacSha256);
