@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Programación de pago. Tesorería prepara y envía; Dirección autoriza o rechaza.</summary>
+/// <summary>ProgramaciÃ³n de pago. TesorerÃ­a prepara y envÃ­a; DirecciÃ³n autoriza o rechaza.</summary>
 [Route("api/cxp/programaciones")]
-public sealed class ProgramacionesPagoControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class ProgramacionesPagoControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Crear(CrearProgramacionPagoSolicitud solicitud, CancellationToken ct)

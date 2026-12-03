@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Antigüedad de saldos y estado de cuenta de clientes.</summary>
+/// <summary>AntigÃ¼edad de saldos y estado de cuenta de clientes.</summary>
 [Route("api/cxc/reportes")]
-public sealed class ReportesCxcControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class ReportesCxcControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpGet("antiguedad")]
     public async Task<IActionResult> Antiguedad([FromQuery] DateOnly? corte, CancellationToken ct)

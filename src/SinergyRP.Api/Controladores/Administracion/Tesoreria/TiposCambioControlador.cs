@@ -4,7 +4,7 @@ using SinergyRP.Application.Mediador;
 namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
 
 [Route("api/tipos-cambio")]
-public sealed class TiposCambioControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class TiposCambioControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> CrearTipoCambio(CrearTipoCambioSolicitud solicitud, CancellationToken ct)

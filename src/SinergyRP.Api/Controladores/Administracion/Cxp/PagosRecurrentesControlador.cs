@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Catálogo de pagos recurrentes. El día solo puede ser 15 o 30.</summary>
+/// <summary>CatÃ¡logo de pagos recurrentes. El dÃ­a solo puede ser 15 o 30.</summary>
 [Route("api/cxp/pagos-recurrentes")]
-public sealed class PagosRecurrentesControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class PagosRecurrentesControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Crear(CrearPagoRecurrenteSolicitud solicitud, CancellationToken ct)

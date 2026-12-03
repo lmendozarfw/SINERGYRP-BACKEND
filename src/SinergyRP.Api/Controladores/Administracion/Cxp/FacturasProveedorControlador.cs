@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Facturas de proveedor con validación 3-tripartita y UUID único.</summary>
+/// <summary>Facturas de proveedor con validaciÃ³n 3-tripartita y UUID Ãºnico.</summary>
 [Route("api/cxp/facturas")]
-public sealed class FacturasProveedorControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class FacturasProveedorControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Registrar(RegistrarFacturaProveedorSolicitud solicitud, CancellationToken ct)

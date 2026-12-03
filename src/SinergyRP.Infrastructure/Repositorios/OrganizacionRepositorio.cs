@@ -44,4 +44,13 @@ public class OrganizacionRepositorio(ApplicationDbContext context) : IOrganizaci
     {
         throw new NotImplementedException();
     }
+
+    public async Task<ICollection<Organizacion>> ObtenerPorUsuario(int idUsuario, CancellationToken cancellationToken)
+    {
+        return await context.OrganizacionesUsuario
+        .Include(ou => ou.Organizacion)
+        .Where(ou => ou.UsuarioId == idUsuario)
+        .Select(ou => ou.Organizacion)
+        .ToListAsync(cancellationToken);
+    }
 }

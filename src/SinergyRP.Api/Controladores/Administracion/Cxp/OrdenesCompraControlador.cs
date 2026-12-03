@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Órdenes de compra y el avance recibido de cada partida.</summary>
+/// <summary>Ã“rdenes de compra y el avance recibido de cada partida.</summary>
 [Route("api/cxp/ordenes-compra")]
-public sealed class OrdenesCompraControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class OrdenesCompraControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Crear(CrearOrdenCompraSolicitud solicitud, CancellationToken ct)

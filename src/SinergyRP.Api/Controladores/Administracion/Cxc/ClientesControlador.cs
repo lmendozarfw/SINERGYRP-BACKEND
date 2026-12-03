@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Catálogo de clientes de la organización del token.</summary>
+/// <summary>CatÃ¡logo de clientes de la organizaciÃ³n del token.</summary>
 [Route("api/cxc/clientes")]
-public sealed class ClientesControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class ClientesControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Crear(CrearClienteSolicitud solicitud, CancellationToken ct)

@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Recepción parcial. La orden se cierra cuando todas las partidas llegan al 100%.</summary>
+/// <summary>RecepciÃ³n parcial. La orden se cierra cuando todas las partidas llegan al 100%.</summary>
 [Route("api/cxp/recepciones")]
-public sealed class RecepcionesCompraControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class RecepcionesCompraControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Registrar(RegistrarRecepcionSolicitud solicitud, CancellationToken ct)

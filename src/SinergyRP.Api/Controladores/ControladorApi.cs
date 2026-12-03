@@ -3,12 +3,10 @@ using SinergyRP.Application.Administrativo;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Base de los controladores CXP y CXC. Lee usuario, organización y roles del JWT.</summary>
 [ApiController]
-[Microsoft.AspNetCore.Authorization.Authorize]
-public abstract class ControladorAdministrativo : ControllerBase
+public abstract class ControladorApi : ControllerBase
 {
-    /// <summary>Construye el contexto de la operación o responde 401 si el token no trae organización.</summary>
+    /// <summary>Construye el contexto de la operación o responde false si el token no trae los claims requeridos.</summary>
     protected bool TryContexto(out ContextoOperacion contexto)
     {
         contexto = null!;

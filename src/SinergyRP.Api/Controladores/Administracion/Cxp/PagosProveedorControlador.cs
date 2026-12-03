@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Aplica el pago a facturas. Si hay programación, debe estar autorizada.</summary>
+/// <summary>Aplica el pago a facturas. Si hay programaciÃ³n, debe estar autorizada.</summary>
 [Route("api/cxp/pagos")]
-public sealed class PagosProveedorControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class PagosProveedorControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Registrar(RegistrarPagoProveedorSolicitud solicitud, CancellationToken ct)

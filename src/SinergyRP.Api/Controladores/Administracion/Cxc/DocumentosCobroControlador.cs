@@ -4,9 +4,9 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
 
-/// <summary>Factura de venta, notas de cargo y notas de crédito. El UUID es único.</summary>
+/// <summary>Factura de venta, notas de cargo y notas de crÃ©dito. El UUID es Ãºnico.</summary>
 [Route("api/cxc/documentos")]
-public sealed class DocumentosCobroControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class DocumentosCobroControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> Registrar(RegistrarDocumentoCobroSolicitud solicitud, CancellationToken ct)

@@ -5,7 +5,7 @@ using SinergyRP.Application.Mediador;
 namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
 
 [Route("api/monedas")]
-public sealed class MonedasControlador(IMediador mediador) : ControladorAdministrativo
+public sealed class MonedasControlador(IMediador mediador) : ControladorAutenticado
 {
     [HttpPost]
     public async Task<IActionResult> CrearMoneda(CrearMonedaSolicitud solicitud, CancellationToken ct)
