@@ -15,10 +15,32 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAutentic
     }
 
     [HttpGet]
-    public async Task<IActionResult> ListarMonedas(CancellationToken ct)
+    public async Task<IActionResult> ListarMonedas([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        var paginacion = new PaginacionDto(1, 20);
+        var paginacion = new PaginacionDto(pagina, registros);
         return Ok(await mediador.Enviar(new ListarMonedasConsulta(ctx, paginacion), ct));
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> ObtenerMoneda(int id, CancellationToken ct)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Responder(await mediador.Enviar(new ObtenerMonedaConsulta(ctx, id), ct));
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> ActualizarMoneda(int id, ActualizarMonedaSolicitud solicitud, CancellationToken ct)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        var comando = new ActualizarMonedaComando(ctx, solicitud with { Id = id });
+        return Responder(await mediador.Enviar(comando, ct));
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> EliminarMoneda(int id, CancellationToken ct)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Responder(await mediador.Enviar(new EliminarMonedaComando(ctx, id), ct));
     }
 }

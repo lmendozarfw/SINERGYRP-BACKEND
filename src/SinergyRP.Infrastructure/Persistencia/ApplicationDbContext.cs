@@ -39,6 +39,9 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Moneda> Monedas => Set<Moneda>();
     public DbSet<TipoCambio> TipoCambios => Set<TipoCambio>();
+    public DbSet<Pais> Paises => Set<Pais>();
+    public DbSet<Estado> Estados => Set<Estado>();
+    public DbSet<Municipio> Municipios => Set<Municipio>();
 
     public DbSet<Organizacion> Organizaciones => Set<Organizacion>();
     public DbSet<Permiso> Permisos => Set<Permiso>();

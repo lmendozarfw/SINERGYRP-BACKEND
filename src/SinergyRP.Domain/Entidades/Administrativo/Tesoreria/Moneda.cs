@@ -52,6 +52,14 @@ public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualiza
         Tocar(actualizadoPorId);
     }
 
+    public void Actualizar(string codigo, string nombre, int decimales, int actualizadoPorId)
+    {
+        Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
+        Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));
+        Decimales = GuardiaDominio.MayorACero(decimales, nameof(decimales));
+        Tocar(actualizadoPorId);
+    }
+
     private void Tocar(int actualizadoPorId)
     {
         ActualizadoPorId = GuardiaDominio.MayorACero(actualizadoPorId, nameof(actualizadoPorId));

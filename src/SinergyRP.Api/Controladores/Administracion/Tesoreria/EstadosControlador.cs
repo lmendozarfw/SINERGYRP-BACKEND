@@ -1,0 +1,39 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Estados;
+using SinergyRP.Application.Mediador;
+
+namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
+
+[Route("api/estados")]
+public sealed class EstadosControlador(IMediador mediador) : ControladorAutenticado
+{
+    [HttpPost]
+    public async Task<IActionResult> Crear(CrearEstadoSolicitud solicitud, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new CrearEstadoComando(solicitud), ct));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Listar([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
+    {
+        return Ok(await mediador.Enviar(new ListarEstadosConsulta(new PaginacionDto(pagina, registros)), ct));
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Obtener(int id, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new ObtenerEstadoConsulta(id), ct));
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Actualizar(int id, ActualizarEstadoSolicitud solicitud, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new ActualizarEstadoComando(solicitud with { Id = id }), ct));
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Eliminar(int id, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new EliminarEstadoComando(id), ct));
+    }
+}

@@ -1,0 +1,39 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Municipios;
+using SinergyRP.Application.Mediador;
+
+namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
+
+[Route("api/municipios")]
+public sealed class MunicipiosControlador(IMediador mediador) : ControladorAutenticado
+{
+    [HttpPost]
+    public async Task<IActionResult> Crear(CrearMunicipioSolicitud solicitud, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new CrearMunicipioComando(solicitud), ct));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Listar([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
+    {
+        return Ok(await mediador.Enviar(new ListarMunicipiosConsulta(new PaginacionDto(pagina, registros)), ct));
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Obtener(int id, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new ObtenerMunicipioConsulta(id), ct));
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Actualizar(int id, ActualizarMunicipioSolicitud solicitud, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new ActualizarMunicipioComando(solicitud with { Id = id }), ct));
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Eliminar(int id, CancellationToken ct)
+    {
+        return Responder(await mediador.Enviar(new EliminarMunicipioComando(id), ct));
+    }
+}

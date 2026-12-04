@@ -6,7 +6,7 @@ using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
 namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Monedas;
 
-[RequierePermisos("clientes.leer")]
+// [RequierePermisos("clientes.leer")]
 public sealed record CrearMonedaComando(
     ContextoOperacion Contexto,
     CrearMonedaSolicitud Solicitud) : ISolicitud<ResultadoOperacion<int>>;
