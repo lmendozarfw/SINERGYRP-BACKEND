@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Autenticacion;
 using SinergyRP.Application.Autenticacion.Dtos;
 using SinergyRP.Application.Mediador;
@@ -29,7 +30,9 @@ public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IM
             ), ct);
 
         if (!resultado.Exito)
+        {
             return Problema(resultado.Error!.Value, resultado.Detalle);
+        }
 
         Response.Cookies.Append(
             "token_renovacion",
@@ -53,11 +56,37 @@ public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IM
     // public async Task<IActionResult> Login(SolicitudLogin s, CancellationToken ct) =>
     //     Responder(await servicio.LoginAsync(s, ct));
 
-    // [HttpPost("refresh")]
-    // [AllowAnonymous]
-    // [EnableRateLimiting("login")]
-    // public async Task<IActionResult> Renovar(SolicitudRenovacion s, CancellationToken ct) =>
-    //     Responder(await servicio.RenovarAsync(s.TokenRenovacion, ct));
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> RenovarTokenAcceso(CancellationToken ct)
+    {
+        var tokenRenovacion = HttpContext.Request.Cookies["token_renovacion"];
+        if (tokenRenovacion is null)
+        {
+            return Problema(ErrorOperacion.NoEncontrado, "No se ha podido obtener la información de la sesión del usuario.");
+        }
+        var resultado = await mediador.Enviar(new RenovarTokenAccesoSolicitud(tokenRenovacion), ct);
+        if (!resultado.Exito)
+        {
+            return Problema(resultado.Error!.Value, resultado.Detalle);
+        }
+
+        Response.Cookies.Append(
+            "token_renovacion",
+            resultado.Datos!.tokenRenovacion,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTime.UtcNow.AddDays(15),
+                Path = "/api/autenticacion"
+            }
+        );
+
+        return Ok(new { TokenAcceso = resultado.Datos!.TokenAcceso });
+    }
 
     // [HttpPost("logout")]
     // [AllowAnonymous]
@@ -89,4 +118,4 @@ public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IM
     //     ErrorAutenticacion.TokenInvalido => Problem(title: "Sesión inválida.", statusCode: 401),
     //     _ => Problem(title: "Credenciales inválidas.", statusCode: 401)
     // };
-}
+} 

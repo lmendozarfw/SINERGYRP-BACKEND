@@ -40,4 +40,9 @@ public class Sesion
     {
         FechaRevocacion = DateTime.UtcNow;
     }
+
+    public void ActualizarTokenRenovacion(string tokenRenovacionHash)
+    {
+        TokenRenovacionHash = GuardiaDominio.NoEsNullOVacio(tokenRenovacionHash, nameof(tokenRenovacionHash));
+    }
 }
