@@ -5,7 +5,9 @@ using SinergyRP.Infrastructure.Security;
 using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Comun.Paginacion;
 using SinergyRP.Application.Seguridad;
+using SinergyRP.Application.Seguridad.Repositorios;
 using SinergyRP.Infrastructure.Persistencia;
+using SinergyRP.Infrastructure.Repositorios.Seguridad;
 using SinergyRP.Infrastructure.Persistencia.Repositorios;
 using SinergyRP.Infrastructure.Persistencia.Semillas;
 using SinergyRP.Application.Autenticacion;
@@ -28,6 +30,7 @@ public static class InjeccionDependencias
         services.AddScoped<IGeneradorTokensRenovacion, GeneradorTokensRenovacion>();
         services.AddScoped<IHasheadorDeContrasenas, HasheadorDeContrasenas>();
         services.AddScoped<IRepositorioAutenticacion, RepositorioAutenticacion>();
+        services.AddScoped<ISesionRepositorio, SesionRepositorio>();
         services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
         services.AddScoped<IUsuarioActual, UsuarioActual>();
         services.AddScoped<IAutorizacionServicio, AutorizacionServicio>();

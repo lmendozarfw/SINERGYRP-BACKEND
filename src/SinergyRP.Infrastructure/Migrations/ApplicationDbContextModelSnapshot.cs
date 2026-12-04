@@ -102,6 +102,64 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("regimenes_fiscales_sat", (string)null);
                 });
 
+            modelBuilder.Entity("Sesion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("DireccionIp")
+                        .HasColumnType("text")
+                        .HasColumnName("direccion_ip");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime>("FechaExpiracion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_expiracion");
+
+                    b.Property<DateTime?>("FechaRevocacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_revocacion");
+
+                    b.Property<DateTime?>("FechaUltimaActividad")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_ultima_actividad");
+
+                    b.Property<int>("IdOrganizacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_usuario");
+
+                    b.Property<string>("NombreDispositivo")
+                        .HasColumnType("text")
+                        .HasColumnName("nombre_dispositivo");
+
+                    b.Property<string>("TokenRenovacionHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("token_renovacion_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sesiones");
+
+                    b.HasIndex("IdOrganizacion")
+                        .HasDatabaseName("ix_sesiones_id_organizacion");
+
+                    b.HasIndex("IdUsuario")
+                        .HasDatabaseName("ix_sesiones_id_usuario");
+
+                    b.HasIndex("TokenRenovacionHash")
+                        .HasDatabaseName("ix_sesiones_token_renovacion_hash");
+
+                    b.ToTable("sesiones", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.AplicacionCobroCliente", b =>
                 {
                     b.Property<int>("Id")
@@ -3079,6 +3137,27 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasDatabaseName("ix_unidades_negocio_codigo_id_organizacion");
 
                     b.ToTable("unidades_negocio", (string)null);
+                });
+
+            modelBuilder.Entity("Sesion", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
+                        .WithMany()
+                        .HasForeignKey("IdOrganizacion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sesiones_organizaciones_id_organizacion");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sesiones_usuarios_id_usuario");
+
+                    b.Navigation("Organizacion");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.AplicacionCobroCliente", b =>

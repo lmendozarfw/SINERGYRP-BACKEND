@@ -8,7 +8,7 @@ using SinergyRP.Application.Mediador;
 namespace SinergyRP.Api.Controladores;
 
 [ApiController]
-[Route("api/auth")]
+[Route("api/autenticacion")]
 public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IMediador mediador) : ControladorApi
 {
 
@@ -17,8 +17,34 @@ public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IM
     [EnableRateLimiting("inicio-sesion")]
     public async Task<IActionResult> InicioSesion(InicioSesionDto solicitud, CancellationToken ct)
     {
-        var tokenAcceso = await mediador.Enviar(new IniciarSesionSolicitud(solicitud.Codigo, solicitud.Contrasena, solicitud.IdOrganizacion), ct);
-        return Responder(tokenAcceso);
+        var direccionIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var userAgent = Request.Headers.UserAgent.ToString();
+        var resultado = await mediador.Enviar(
+            new IniciarSesionSolicitud(
+                solicitud.Codigo,
+                solicitud.Contrasena,
+                solicitud.IdOrganizacion,
+                direccionIp,
+                userAgent
+            ), ct);
+
+        if (!resultado.Exito)
+            return Problema(resultado.Error!.Value, resultado.Detalle);
+
+        Response.Cookies.Append(
+            "token_renovacion",
+            resultado.Datos!.tokenRenovacion,
+            new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTime.UtcNow.AddDays(15),
+                Path = "/api/autenticacion"
+            }
+        );
+
+        return Ok(new { TokenAcceso = resultado.Datos!.TokenAcceso });
     }
 
     // [HttpPost("login")]

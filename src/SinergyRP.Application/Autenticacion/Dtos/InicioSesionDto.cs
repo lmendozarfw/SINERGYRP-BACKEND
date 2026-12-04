@@ -7,5 +7,6 @@ public sealed record InicioSesionDto(
 );
 
 public sealed record RespuestaInicioSesionDto(
-    string TokenAcceso
+    string TokenAcceso,
+    string tokenRenovacion
 );

@@ -48,7 +48,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<UsuarioOrganizacion> OrganizacionesUsuario => Set<UsuarioOrganizacion>();
     public DbSet<UsuarioOrganizacionPermiso> PermisosUsuarioOrganizacion => Set<UsuarioOrganizacionPermiso>();
     public DbSet<UsuarioOrganizacionRol> RolesUsuarioOrganizacion => Set<UsuarioOrganizacionRol>();
-    public DbSet<TokenRenovacion> TokensRenovacion => Set<TokenRenovacion>();
+    public DbSet<TokenRenovacion> TokensRenovacion => Set<TokenRenovacion>(); // Eliminar
+    public DbSet<Sesion> Sesiones => Set<Sesion>();
     public DbSet<RestriccionAcceso> RestriccionesAcceso => Set<RestriccionAcceso>();
     public DbSet<RestriccionAccesoExcepcion> ExcepcionesRestriccionAcceso => Set<RestriccionAccesoExcepcion>();
     public DbSet<RestriccionAccesoUsuario> RestriccionesAccesoUsuarios => Set<RestriccionAccesoUsuario>();

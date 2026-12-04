@@ -1,5 +1,6 @@
 using SinergyRP.Application.Autenticacion.Dtos;
 using SinergyRP.Application.Autorizacion.Repositorios;
+using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Application.Seguridad;
 using SinergyRP.Application.Seguridad.Repositorios;
@@ -8,7 +9,9 @@ using SinergyRP.Domain.Enumeraciones.Seguridad;
 public sealed record IniciarSesionSolicitud(
     string Codigo,
     string Contrasena,
-    int IdOrganizacion
+    int IdOrganizacion,
+    string? DireccionIp,
+    string? Dispositivo
 ) : ISolicitud<ResultadoOperacion<RespuestaInicioSesionDto>>;
 
 public sealed class IniciarSesionManejador(
@@ -16,7 +19,10 @@ public sealed class IniciarSesionManejador(
     IOrganizacionRepositorio organizacionRepositorio,
     IRestriccionAccesoRepositorio restriccionAccesoRepositorio,
     IHasheadorDeContrasenas hasheador,
-    IGeneradorJWT generadorJWT
+    IGeneradorJWT generadorJWT,
+    IGeneradorTokensRenovacion generadorTokensRenovacion,
+    ISesionRepositorio sesionRepositorio,
+    IUnitOfWork unitOfWork
 ) : IManejadorSolicitud<IniciarSesionSolicitud, ResultadoOperacion<RespuestaInicioSesionDto>>
 {
     public async Task<ResultadoOperacion<RespuestaInicioSesionDto>> Ejecutar(IniciarSesionSolicitud solicitud, CancellationToken ct)
@@ -81,7 +87,22 @@ public sealed class IniciarSesionManejador(
                 }
             }
         }
-        var tokenAcceso = generadorJWT.Generate(usuario.Id, idOrganizacion, usuario.Codigo);
-        return ResultadoOperacion<RespuestaInicioSesionDto>.Ok(new RespuestaInicioSesionDto(tokenAcceso.TokenAcceso));
+        // generar la Sesion
+        var tokenRenovacion = generadorTokensRenovacion.Generar();
+        var tokenRenovacionHash = generadorTokensRenovacion.Hashear(tokenRenovacion);
+        var sesion = new Sesion(
+            usuario.Id,
+            idOrganizacion,
+            tokenRenovacionHash,
+            DateTime.UtcNow.AddDays(15),
+            solicitud.DireccionIp,
+            solicitud.Dispositivo
+        );
+        await sesionRepositorio.AgregarAsync(sesion, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        var tokenAcceso = generadorJWT.Generate(usuario.Id, idOrganizacion, usuario.Codigo, sesion.Id);
+        return ResultadoOperacion<RespuestaInicioSesionDto>.Ok(
+            new RespuestaInicioSesionDto(tokenAcceso.TokenAcceso, tokenRenovacion)
+        );
     }
 }

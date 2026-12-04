@@ -10,9 +10,10 @@ namespace SinergyRP.Infrastructure.Security;
 public sealed class GeneradorJWT(IOptions<OpcionesJWT> opciones) : IGeneradorJWT
 {
     public JwtResultado Generate(
-        int UsuarioId,
-        int OrganizacionId,
-        string Username,
+        int usuarioId,
+        int organizacionId,
+        string username,
+        Guid? idSesion = null,
         IEnumerable<string>? roles = null)
     {
         var jwt = opciones.Value;
@@ -21,11 +22,14 @@ public sealed class GeneradorJWT(IOptions<OpcionesJWT> opciones) : IGeneradorJWT
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, UsuarioId.ToString()),
+            new(JwtRegisteredClaimNames.Sub, usuarioId.ToString()),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new(JwtRegisteredClaimNames.UniqueName, Username),
-            new("organizacionId", OrganizacionId.ToString()),
+            new(JwtRegisteredClaimNames.UniqueName, username),
+            new("organizacionId", organizacionId.ToString())
         };
+
+        if (idSesion is Guid sesion)
+            claims.Add(new Claim("sesionId", sesion.ToString()));
 
         claims.AddRange((roles ?? []).Select(role => new Claim(ClaimTypes.Role, role)));
 

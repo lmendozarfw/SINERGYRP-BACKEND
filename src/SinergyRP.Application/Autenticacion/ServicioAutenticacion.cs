@@ -110,7 +110,7 @@ public sealed class ServicioAutenticacion(
 
     private RespuestaAutenticacion EmitirSesion(Usuario u, MembresiaOrganizacion m)
     {
-        var acceso = jwt.Generate(u.Id, m.OrganizacionId, u.Codigo, m.Roles);
+        var acceso = jwt.Generate(u.Id, m.OrganizacionId, u.Codigo, roles: m.Roles);
         var plano = tokens.Generar();
         var expira = DateTime.UtcNow.AddDays(opciones.Value.DiasExpiracionTokenRenovacion);
         repo.AgregarToken(new TokenRenovacion(u.Id, m.OrganizacionId, tokens.Hashear(plano), expira));
