@@ -10,7 +10,7 @@ namespace SinergyRP.Api.Controladores;
 
 [ApiController]
 [Route("api/autenticacion")]
-public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IMediador mediador) : ControladorApi
+public sealed class AutenticacionControlador(IMediador mediador) : ControladorApi
 {
 
     [HttpPost("inicio-sesion")]
@@ -50,15 +50,9 @@ public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IM
         return Ok(new { TokenAcceso = resultado.Datos!.TokenAcceso });
     }
 
-    // [HttpPost("login")]
-    // [AllowAnonymous]
-    // [EnableRateLimiting("login")]
-    // public async Task<IActionResult> Login(SolicitudLogin s, CancellationToken ct) =>
-    //     Responder(await servicio.LoginAsync(s, ct));
-
-    [HttpPost("refresh")]
+    [HttpPost("renovar-acceso")]
     [AllowAnonymous]
-    [EnableRateLimiting("login")]
+    [EnableRateLimiting("renovar-acceso")]
     public async Task<IActionResult> RenovarTokenAcceso(CancellationToken ct)
     {
         var tokenRenovacion = HttpContext.Request.Cookies["token_renovacion"];
@@ -88,34 +82,21 @@ public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IM
         return Ok(new { TokenAcceso = resultado.Datos!.TokenAcceso });
     }
 
-    // [HttpPost("logout")]
-    // [AllowAnonymous]
-    // public async Task<IActionResult> Logout(SolicitudRenovacion s, CancellationToken ct)
-    // {
-    //     await servicio.LogoutAsync(s.TokenRenovacion, ct);
-    //     return NoContent();
-    // }
+    [HttpPost("cerrar-sesion")]
+    [AllowAnonymous]
+    public async Task<IActionResult> CerrarSesion(SolicitudRenovacion s, CancellationToken ct)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        var resultado = await mediador.Enviar(new CerrarSesionSolicitud(ctx), ct);
+        return Responder(resultado);
+    }
 
     [HttpGet("yo")]
     [Authorize]
     public async Task<IActionResult> Yo()
     {
-        //if (!TryContexto(out var ctx)) return Unauthorized();
         if (!TryContexto(out var ctx)) return Unauthorized();
         var informacion = await mediador.Enviar(new ObtenerInformacionUsuario(ctx));
         return Responder(informacion);
     }
-
-    // private IActionResult Responder<T>(ResultadoAuth<T> r) =>
-    //     r.Exito ? Ok(r.Datos) : Problema(r.Error!.Value);
-
-    // private IActionResult Problema(ErrorAutenticacion e) => e switch
-    // {
-    //     ErrorAutenticacion.OrganizacionRequerida => Problem(
-    //         title: "Debe indicar la organización.", statusCode: 400),
-    //     ErrorAutenticacion.ContrasenaInvalida => Problem(
-    //         title: "La contraseña actual es incorrecta o la nueva es igual.", statusCode: 400),
-    //     ErrorAutenticacion.TokenInvalido => Problem(title: "Sesión inválida.", statusCode: 401),
-    //     _ => Problem(title: "Credenciales inválidas.", statusCode: 401)
-    // };
 } 
