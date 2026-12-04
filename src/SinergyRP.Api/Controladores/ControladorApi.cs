@@ -14,8 +14,10 @@ public abstract class ControladorApi : ControllerBase
             return false;
         if (!int.TryParse(User.FindFirst("organizacionId")?.Value, out var organizacionId))
             return false;
+        if (!Guid.TryParse(User.FindFirst("sesionId")?.Value, out var sesionId))
+            return false;
         var roles = User.FindAll("role").Select(c => c.Value).ToList();
-        contexto = new ContextoOperacion(usuarioId, organizacionId, roles);
+        contexto = new ContextoOperacion(usuarioId, organizacionId, sesionId, roles);
         return true;
     }
 

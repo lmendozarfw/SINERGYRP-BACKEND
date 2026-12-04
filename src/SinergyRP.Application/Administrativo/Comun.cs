@@ -14,7 +14,7 @@ public static class RolesFlujoTesoreria
 }
 
 /// <summary>Usuario y organización tomados del token de acceso.</summary>
-public sealed record ContextoOperacion(int UsuarioId, int OrganizacionId, IReadOnlyList<string> Roles);
+public sealed record ContextoOperacion(int UsuarioId, int OrganizacionId, Guid idSesion, IReadOnlyList<string> Roles);
 
 /// <summary>Errores de negocio del módulo administrativo.</summary>
 public enum ErrorOperacion
