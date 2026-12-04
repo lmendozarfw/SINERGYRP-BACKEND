@@ -84,7 +84,7 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
 
     [HttpPost("cerrar-sesion")]
     [AllowAnonymous]
-    public async Task<IActionResult> CerrarSesion(SolicitudRenovacion s, CancellationToken ct)
+    public async Task<IActionResult> CerrarSesion(CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
         var resultado = await mediador.Enviar(new CerrarSesionSolicitud(ctx), ct);
