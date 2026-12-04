@@ -16,7 +16,8 @@ public sealed class MunicipiosControlador(IMediador mediador) : ControladorAuten
     [HttpGet]
     public async Task<IActionResult> Listar([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
     {
-        return Ok(await mediador.Enviar(new ListarMunicipiosConsulta(new PaginacionDto(pagina, registros)), ct));
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Ok(await mediador.Enviar(new ListarMunicipiosConsulta(ctx, new PaginacionDto(pagina, registros)), ct));
     }
 
     [HttpGet("{id:int}")]

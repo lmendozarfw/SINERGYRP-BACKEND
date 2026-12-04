@@ -16,7 +16,8 @@ public sealed class EstadosControlador(IMediador mediador) : ControladorAutentic
     [HttpGet]
     public async Task<IActionResult> Listar([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
     {
-        return Ok(await mediador.Enviar(new ListarEstadosConsulta(new PaginacionDto(pagina, registros)), ct));
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Ok(await mediador.Enviar(new ListarEstadosConsulta(ctx, new PaginacionDto(pagina, registros)), ct));
     }
 
     [HttpGet("{id:int}")]
