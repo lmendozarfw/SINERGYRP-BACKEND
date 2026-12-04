@@ -9,10 +9,3 @@ public sealed record InicioSesionDto(
 public sealed record RespuestaInicioSesionDto(
     string TokenAcceso
 );
-
-public sealed record RespuestaYoDto(
-    int Id,
-    string Codigo,
-    string Nombre,
-    int IdOrganizacion
-);

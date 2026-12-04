@@ -25,14 +25,16 @@ public sealed class RestriccionAccesoRepositorio(ApplicationDbContext context) :
         throw new NotImplementedException();
     }
 
-    public Task<bool> EsUsuarioExcepcion(int idRestriccionAcceso, int idUsuario, CancellationToken cancellationToken = default)
+    public async Task<bool> EsUsuarioExcepcion(int idRestriccionAcceso, int idUsuario, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var excepcion = await context.ExcepcionesRestriccionAcceso.Where(e => e.RestriccionAccesoId == idRestriccionAcceso && e.UsuarioId == idUsuario).FirstOrDefaultAsync();
+        return excepcion != null;
     }
 
-    public Task<bool> EsUsuarioRestringido(int idRestriccionAcceso, int idUsuario, CancellationToken cancellationToken = default)
+    public async Task<bool> EsUsuarioRestringido(int idRestriccionAcceso, int idUsuario, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var restriccion = await context.RestriccionesAccesoUsuarios.Where(rau => rau.RestriccionAccesoId == idRestriccionAcceso && rau.UsuarioId == idUsuario).FirstOrDefaultAsync();
+        return restriccion != null;
     }
 
     public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
