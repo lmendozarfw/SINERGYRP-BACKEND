@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Seguridad.Repositorios;
 using SinergyRP.Domain.Entidades.Seguridad;
@@ -32,9 +33,9 @@ public sealed class UsuarioRepositorio(ApplicationDbContext context) : IUsuarioR
         throw new NotImplementedException();
     }
 
-    public Task<Usuario?> ObtenerPorCodigoAsync(string codigo, CancellationToken cancellationToken)
+    public async Task<Usuario?> ObtenerPorCodigoAsync(string codigo, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await context.Usuarios.Where(u => u.Codigo == codigo).FirstOrDefaultAsync();
     }
 
     public Task<Usuario?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
@@ -42,8 +43,9 @@ public sealed class UsuarioRepositorio(ApplicationDbContext context) : IUsuarioR
         throw new NotImplementedException();
     }
 
-    public Task<bool> PerteneceAOrganizacion(int idOrganizacion, int idUsuario, CancellationToken cancellationToken)
+    public async Task<bool> PerteneceAOrganizacion(int idOrganizacion, int idUsuario, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var membresia = await context.OrganizacionesUsuario.Where(ou => ou.OrganizacionId == idOrganizacion && ou.UsuarioId == idUsuario).FirstOrDefaultAsync();
+        return membresia != null;
     }
 }

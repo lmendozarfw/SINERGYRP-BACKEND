@@ -23,9 +23,10 @@ public class OrganizacionRepositorio(ApplicationDbContext context) : IOrganizaci
         throw new NotImplementedException();
     }
 
-    public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var organizacion = await context.Organizaciones.Where(o => o.Id == id).FirstOrDefaultAsync();
+        return organizacion != null;
     }
 
     public Task<IResultadoPaginado<Organizacion>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken)

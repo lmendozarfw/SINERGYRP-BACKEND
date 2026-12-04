@@ -1,13 +1,9 @@
-using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Autenticacion.Dtos;
-using SinergyRP.Application.Autenticacion.Repositorios;
 using SinergyRP.Application.Autorizacion.Repositorios;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Application.Seguridad;
 using SinergyRP.Application.Seguridad.Repositorios;
-using SinergyRP.Domain.Entidades.Seguridad;
 using SinergyRP.Domain.Enumeraciones.Seguridad;
-using SinergyRP.Application.Administrativo;
 
 public sealed record IniciarSesionSolicitud(
     string Codigo,
@@ -60,7 +56,7 @@ public sealed class IniciarSesionManejador(
             return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales sin incorrectas.");
         }
         // falta validar que no este negado el acceso al sistema
-        var restriccionAcceso = await restriccionAccesoRepositorio.ObtenerRestriccionActivaAhora(ct);
+        var restriccionAcceso = await restriccionAccesoRepositorio.ObtenerRestriccionActivaAhora(idOrganizacion, ct);
         if (restriccionAcceso != null)
         {
             // Verificar si aplica para todos

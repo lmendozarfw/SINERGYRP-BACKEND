@@ -49,6 +49,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<UsuarioOrganizacionPermiso> PermisosUsuarioOrganizacion => Set<UsuarioOrganizacionPermiso>();
     public DbSet<UsuarioOrganizacionRol> RolesUsuarioOrganizacion => Set<UsuarioOrganizacionRol>();
     public DbSet<TokenRenovacion> TokensRenovacion => Set<TokenRenovacion>();
+    public DbSet<RestriccionAcceso> RestriccionesAcceso => Set<RestriccionAcceso>();
+    public DbSet<RestriccionAccesoExcepcion> ExcepcionesRestriccionAcceso => Set<RestriccionAccesoExcepcion>();
+    public DbSet<RestriccionAccesoUsuario> RestriccionesAccesoUsuarios => Set<RestriccionAccesoUsuario>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

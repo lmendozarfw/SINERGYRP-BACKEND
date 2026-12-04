@@ -3,6 +3,8 @@ using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Seguridad.Repositorios;
 using SinergyRP.Domain.Entidades.Seguridad;
 using SinergyRP.Infrastructure.Persistencia;
+using SinergyRP.Domain.Enumeraciones.Seguridad;
+using Microsoft.EntityFrameworkCore;
 
 namespace SinergyRP.Infrastructure.Repositorios.Seguridad;
 
@@ -48,8 +50,15 @@ public sealed class RestriccionAccesoRepositorio(ApplicationDbContext context) :
         throw new NotImplementedException();
     }
 
-    public Task<RestriccionAcceso?> ObtenerRestriccionActivaAhora(CancellationToken cancellationToken = default)
+    public async Task<RestriccionAcceso?> ObtenerRestriccionActivaAhora(int idOrganizacion, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var hoy = DateTime.UtcNow;
+        return await context.RestriccionesAcceso
+            .Where(
+                r => r.Estado == EstadoRestriccionAcceso.ACTIVO 
+                && r.Inicio >= hoy && hoy <= r.Fin
+                && r.IdOrganizacion == idOrganizacion
+                )
+            .FirstOrDefaultAsync();
     }
 }
