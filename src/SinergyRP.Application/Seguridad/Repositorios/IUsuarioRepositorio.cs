@@ -7,4 +7,7 @@ public interface IUsuarioRepositorio : IRepositorio<Usuario>
 {
     Task<Usuario?> ObtenerPorCodigoAsync(string codigo, CancellationToken cancellationToken);
     Task<bool> PerteneceAOrganizacion(int idOrganizacion, int idUsuario, CancellationToken cancellationToken);
+
+    Task<ICollection<string>> ObtenerCodigosPermisos(int idOrganizacion, int idUsuario, CancellationToken cancellationToken);
+    Task<ICollection<string>> ObtenerCodigosRoles(int idOrganizacion, int idUsuario, CancellationToken cancellationToken);
 }

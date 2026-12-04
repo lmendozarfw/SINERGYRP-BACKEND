@@ -69,13 +69,13 @@ public sealed class AutenticacionControlador(IServicioAutenticacion servicio, IM
 
     [HttpGet("yo")]
     [Authorize]
-    public IActionResult Yo() => Ok(new
+    public async Task<IActionResult> Yo()
     {
-        Id = User.FindFirst("sub")?.Value,
-        Codigo = User.Identity?.Name,
-        OrganizacionId = User.FindFirst("organizacionId")?.Value,
-        Roles = User.FindAll("role").Select(c => c.Value)
-    });
+        //if (!TryContexto(out var ctx)) return Unauthorized();
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        var informacion = await mediador.Enviar(new ObtenerInformacionUsuario(ctx));
+        return Responder(informacion);
+    }
 
     // private IActionResult Responder<T>(ResultadoAuth<T> r) =>
     //     r.Exito ? Ok(r.Datos) : Problema(r.Error!.Value);

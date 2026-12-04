@@ -33,14 +33,40 @@ public sealed class UsuarioRepositorio(ApplicationDbContext context) : IUsuarioR
         throw new NotImplementedException();
     }
 
+    public async Task<ICollection<string>> ObtenerCodigosPermisos(int idOrganizacion, int idUsuario, CancellationToken cancellationToken)
+    {
+        var usuarioOrganizacion = await context.OrganizacionesUsuario.FirstOrDefaultAsync(uo => uo.UsuarioId == idUsuario && uo.OrganizacionId == idOrganizacion, cancellationToken);
+        return await context.OrganizacionesUsuario.AsQueryable().AsNoTracking()
+            .Where(uo => uo.Id == usuarioOrganizacion!.Id)
+            .Select(uo => new
+            {
+                Concedidos = uo.Roles
+                    .SelectMany(r => r.Rol.Permisos.Select(rp => rp.Permiso.Codigo))
+                    .Concat(uo.Permisos.Where(p => p.Concedido).Select(p => p.Permiso.Codigo)),
+                Denegados = uo.Permisos.Where(p => !p.Concedido).Select(p => p.Permiso.Codigo)
+            })
+            .SelectMany(x => x.Concedidos.Except(x.Denegados))
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<ICollection<string>> ObtenerCodigosRoles(int idOrganizacion, int idUsuario, CancellationToken cancellationToken)
+    {
+        return await context.OrganizacionesUsuario.AsQueryable().AsNoTracking()
+            .Where(uo => uo.UsuarioId == idUsuario && uo.OrganizacionId == idOrganizacion)
+            .SelectMany(uo => uo.Roles.Select(r => r.Rol.Codigo))
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<Usuario?> ObtenerPorCodigoAsync(string codigo, CancellationToken cancellationToken)
     {
         return await context.Usuarios.Where(u => u.Codigo == codigo).FirstOrDefaultAsync();
     }
 
-    public Task<Usuario?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<Usuario?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return await context.Usuarios.FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
 
     public async Task<bool> PerteneceAOrganizacion(int idOrganizacion, int idUsuario, CancellationToken cancellationToken)
@@ -48,4 +74,6 @@ public sealed class UsuarioRepositorio(ApplicationDbContext context) : IUsuarioR
         var membresia = await context.OrganizacionesUsuario.Where(ou => ou.OrganizacionId == idOrganizacion && ou.UsuarioId == idUsuario).FirstOrDefaultAsync();
         return membresia != null;
     }
+
+
 }

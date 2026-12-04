@@ -43,23 +43,23 @@ public sealed class IniciarSesionManejador(
         // para no dar información especifica que pueda provocar intentos de robos de identidad.
         if (!existeOrganizacion)
         {
-            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas. 1");
+            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas.");
         }
         var usuario = await usuarioRepositorio.ObtenerPorCodigoAsync(codigo, ct);
         if (usuario is null)
         {
-            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas. 2");
+            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas.");
         }
         if (!hasheador.Verificar(contrasena, usuario.PasswordHash))
         {
-            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas. 3");
+            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas.");
         }
         // Aquí la empresa si existe, el usuario existe y su contraseña es correcta
         // falta validar que el usuario pertenezca a la empresa.
         var perteneceAOrganizacion = await usuarioRepositorio.PerteneceAOrganizacion(idOrganizacion, usuario.Id,ct);
         if (!perteneceAOrganizacion)
         {
-            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas. 4");
+            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.Validacion, "Las credenciales son incorrectas.");
         }
         // falta validar que no este negado el acceso al sistema
         var restriccionAcceso = await restriccionAccesoRepositorio.ObtenerRestriccionActivaAhora(idOrganizacion, ct);
