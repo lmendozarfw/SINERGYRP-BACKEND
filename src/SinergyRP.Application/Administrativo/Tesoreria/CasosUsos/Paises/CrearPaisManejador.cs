@@ -16,7 +16,7 @@ public sealed class CrearPaisManejador(IPaisRepositorio repositorio, IUnitOfWork
         if (await repositorio.ExistePorCodigoAsync(codigo, ct))
             return ResultadoOperacion<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un país con ese código.");
 
-        var pais = new Pais(codigo, datos.Nombre, datos.CodigoMoneda);
+        var pais = new Pais(codigo, datos.Nombre);
         repositorio.Agregar(pais);
         await unitOfWork.SaveChangesAsync(ct);
         return ResultadoOperacion<int>.Ok(pais.Id);

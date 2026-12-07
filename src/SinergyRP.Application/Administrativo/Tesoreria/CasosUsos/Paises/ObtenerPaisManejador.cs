@@ -12,6 +12,6 @@ public sealed class ObtenerPaisManejador(IPaisRepositorio repositorio) : IManeja
         var pais = await repositorio.ObtenerPorIdAsync(solicitud.Id, ct);
         return pais is null
             ? ResultadoOperacion<PaisDto>.Falla(ErrorOperacion.NoEncontrado, "País no encontrado.")
-            : ResultadoOperacion<PaisDto>.Ok(new PaisDto(pais.Id, pais.Codigo, pais.Nombre, pais.CodigoMoneda));
+            : ResultadoOperacion<PaisDto>.Ok(new PaisDto(pais.Id, pais.Codigo, pais.Nombre));
     }
 }

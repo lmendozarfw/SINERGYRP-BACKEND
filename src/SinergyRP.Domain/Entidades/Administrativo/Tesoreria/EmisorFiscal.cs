@@ -36,9 +36,28 @@ public sealed class EmisorFiscal : EntidadBase, IEliminacionLogica
         Activo = true;
     }
 
-    private bool EsRfcValido(string rfc)
+    public void Actualizar(
+        int? idUnidadNegocio,
+        string rfc,
+        string razonSocial,
+        int idRegimenFiscal,
+        string codigoPostalExpedicion)
     {
-        var regex = new Regex(@"^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$",RegexOptions.IgnoreCase);
+        IdUnidadNegocio = GuardiaDominio.IdNumerico(idUnidadNegocio, nameof(idUnidadNegocio));
+        Rfc = EsRfcValido(rfc) ? rfc : throw new ExcepcionDominio("El RFC debe ser válido.", TipoErrorDominio.Validacion, nameof(rfc));
+        RazonSocial = GuardiaDominio.NoEsNullOVacio(razonSocial, nameof(razonSocial));
+        IdRegimenFiscal = GuardiaDominio.MayorACero(idRegimenFiscal, nameof(idRegimenFiscal));
+        CodigoPostalExpedicion = GuardiaDominio.NoEsNullOVacio(codigoPostalExpedicion, nameof(codigoPostalExpedicion));
+    }
+
+    private static bool EsRfcValido(string? rfc)
+    {
+        if (string.IsNullOrWhiteSpace(rfc))
+        {
+            return false;
+        }
+
+        var regex = new Regex(@"^[A-ZÑ&]{3}\d{6}[A-Z0-9]{3}$", RegexOptions.IgnoreCase);
         return regex.IsMatch(rfc);
     }
 

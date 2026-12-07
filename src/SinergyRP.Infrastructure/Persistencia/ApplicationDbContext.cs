@@ -42,6 +42,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Pais> Paises => Set<Pais>();
     public DbSet<Estado> Estados => Set<Estado>();
     public DbSet<Municipio> Municipios => Set<Municipio>();
+    public DbSet<EmisorFiscal> EmisoresFiscales => Set<EmisorFiscal>();
 
     public DbSet<Organizacion> Organizaciones => Set<Organizacion>();
     public DbSet<UnidadNegocio> UnidadesNegocio => Set<UnidadNegocio>();

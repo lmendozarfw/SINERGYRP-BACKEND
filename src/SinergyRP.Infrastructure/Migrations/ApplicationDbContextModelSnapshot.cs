@@ -2285,10 +2285,6 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("codigo");
 
-                    b.Property<string>("CodigoMoneda")
-                        .HasColumnType("text")
-                        .HasColumnName("codigo_moneda");
-
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("text")

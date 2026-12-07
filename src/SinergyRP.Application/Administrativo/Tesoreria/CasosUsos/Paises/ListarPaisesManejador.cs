@@ -14,6 +14,6 @@ public sealed class ListarPaisesManejador(IPaisRepositorio repositorio) : IManej
     public async Task<IResultadoPaginado<PaisDto>> Ejecutar(ListarPaisesConsulta solicitud, CancellationToken ct)
     {
         var resultado = await repositorio.ObtenerAsync(solicitud.Contexto, solicitud.Paginacion, ct);
-        return resultado.Mapear(p => new PaisDto(p.Id, p.Codigo, p.Nombre, p.CodigoMoneda));
+        return resultado.Mapear(p => new PaisDto(p.Id, p.Codigo, p.Nombre));
     }
 }

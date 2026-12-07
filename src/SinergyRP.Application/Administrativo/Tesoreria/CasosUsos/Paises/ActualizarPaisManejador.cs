@@ -19,7 +19,7 @@ public sealed class ActualizarPaisManejador(IPaisRepositorio repositorio, IUnitO
         if (await repositorio.ExistePorCodigoAsync(codigo, datos.Id, ct))
             return ResultadoOperacion<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un país con ese código.");
 
-        pais.Actualizar(codigo, datos.Nombre, datos.CodigoMoneda);
+        pais.Actualizar(codigo, datos.Nombre);
         await repositorio.ActualizarAsync(pais, ct);
         await unitOfWork.SaveChangesAsync(ct);
         return ResultadoOperacion<int>.Ok(pais.Id);
