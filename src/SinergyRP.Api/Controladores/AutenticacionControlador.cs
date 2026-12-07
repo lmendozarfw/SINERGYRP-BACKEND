@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using SinergyRP.Application.Administrativo;
-using SinergyRP.Application.Autenticacion;
+using SinergyRP.Application.Autenticacion.CasosUso;
 using SinergyRP.Application.Autenticacion.Dtos;
 using SinergyRP.Application.Mediador;
 
