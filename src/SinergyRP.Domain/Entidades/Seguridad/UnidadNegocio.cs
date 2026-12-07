@@ -2,11 +2,13 @@ using SinergyRP.Domain.Entidades;
 using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
+namespace SinergyRP.Domain.Entidades.Seguridad;
+
 public class UnidadNegocio : EntidadBase, IEliminacionLogica,  ICreacionActualizacion, ICreacionActualizacionPor
 {
     public int IdOrganizacion {get; private set;}
-    public string Codigo {get; private set;}
-    public string Nombre {get; private set;}
+    public string Codigo {get; private set;} = string.Empty;
+    public string Nombre {get; private set;} = string.Empty;
     public bool Activo {get; private set;}
     public DateTime? FechaEliminacion {get; private set;}
     public DateTime FechaCreacion { get; private set; }
@@ -25,6 +27,13 @@ public class UnidadNegocio : EntidadBase, IEliminacionLogica,  ICreacionActualiz
             CreadoPorId = GuardiaDominio.IdNumerico(creadoPorId, nameof(creadoPorId));
         }
         Activo = true;
+    }
+
+    public void Actualizar(string codigo, string nombre, int actualizadoPorId)
+    {
+        Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
+        Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));
+        Tocar(actualizadoPorId);
     }
 
     public void Desactivar(int actualizadoPorId)

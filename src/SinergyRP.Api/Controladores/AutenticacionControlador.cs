@@ -14,8 +14,6 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
 {
 
     [HttpPost("inicio-sesion")]
-    [AllowAnonymous]
-    [EnableRateLimiting("inicio-sesion")]
     public async Task<IActionResult> InicioSesion(InicioSesionDto solicitud, CancellationToken ct)
     {
         var direccionIp = HttpContext.Connection.RemoteIpAddress?.ToString();
@@ -51,8 +49,6 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
     }
 
     [HttpPost("renovar-acceso")]
-    [AllowAnonymous]
-    [EnableRateLimiting("renovar-acceso")]
     public async Task<IActionResult> RenovarTokenAcceso(CancellationToken ct)
     {
         var tokenRenovacion = HttpContext.Request.Cookies["token_renovacion"];
@@ -89,6 +85,15 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
         if (!TryContexto(out var ctx)) return Unauthorized();
         var resultado = await mediador.Enviar(new CerrarSesionSolicitud(ctx), ct);
         return Responder(resultado);
+    }
+    
+    [HttpPost("cerrar-todas-las-sesiones")]
+    public async Task<IActionResult> CerrarTodasLasSesiones(CancellationToken ct)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        var resultado = await mediador.Enviar(new CerrarTodasLasSesiones(), ct);
+        return Responder<bool>(resultado);
+
     }
 
     [HttpGet("yo")]

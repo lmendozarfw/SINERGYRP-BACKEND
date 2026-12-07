@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SinergyRP.Domain.Entidades.Seguridad;
 
 namespace SinergyRP.Infrastructure.Persistencia.Configuraciones.Seguridad;
 

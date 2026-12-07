@@ -2891,6 +2891,63 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("tokens_renovacion", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<int?>("ActualizadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actualizado_por_id");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("codigo");
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("creado_por_id");
+
+                    b.Property<DateTime?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<int>("IdOrganizacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_unidades_negocio");
+
+                    b.HasIndex("Codigo", "IdOrganizacion")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unidades_negocio_codigo_id_organizacion");
+
+                    b.ToTable("unidades_negocio", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -3082,63 +3139,6 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("tipos_iva", (string)null);
                 });
 
-            modelBuilder.Entity("UnidadNegocio", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Activo")
-                        .HasColumnType("boolean")
-                        .HasColumnName("activo");
-
-                    b.Property<int?>("ActualizadoPorId")
-                        .HasColumnType("integer")
-                        .HasColumnName("actualizado_por_id");
-
-                    b.Property<string>("Codigo")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("codigo");
-
-                    b.Property<int?>("CreadoPorId")
-                        .HasColumnType("integer")
-                        .HasColumnName("creado_por_id");
-
-                    b.Property<DateTime?>("FechaActualizacion")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("fecha_actualizacion");
-
-                    b.Property<DateTime>("FechaCreacion")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("fecha_creacion");
-
-                    b.Property<DateTime?>("FechaEliminacion")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("fecha_eliminacion");
-
-                    b.Property<int>("IdOrganizacion")
-                        .HasColumnType("integer")
-                        .HasColumnName("id_organizacion");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("nombre");
-
-                    b.HasKey("Id")
-                        .HasName("pk_unidades_negocio");
-
-                    b.HasIndex("Codigo", "IdOrganizacion")
-                        .IsUnique()
-                        .HasDatabaseName("ix_unidades_negocio_codigo_id_organizacion");
-
-                    b.ToTable("unidades_negocio", (string)null);
-                });
-
             modelBuilder.Entity("Sesion", b =>
                 {
                     b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
@@ -3235,12 +3235,12 @@ namespace SinergyRP.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_clientes_unidades_negocio_clientes_cliente_id");
 
-                    b.HasOne("UnidadNegocio", "UnidadNegocio")
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", "UnidadNegocio")
                         .WithMany()
                         .HasForeignKey("UnidadNegocioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_clientes_unidades_negocio_unidad_negocio_unidad_negocio_id");
+                        .HasConstraintName("fk_clientes_unidades_negocio_unidades_negocio_unidad_negocio_id");
 
                     b.Navigation("Cliente");
 
@@ -3336,7 +3336,7 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasForeignKey("MunicipioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_domicilios_cliente_municipio_municipio_id");
+                        .HasConstraintName("fk_domicilios_cliente_municipios_municipio_id");
 
                     b.Navigation("Cliente");
 
@@ -3437,7 +3437,7 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasForeignKey("MunicipioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_domicilios_proveedor_municipio_municipio_id");
+                        .HasConstraintName("fk_domicilios_proveedor_municipios_municipio_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Cxp.Proveedor", "Proveedor")
                         .WithMany("Domicilios")
@@ -3657,12 +3657,12 @@ namespace SinergyRP.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_proveedores_unidades_negocio_proveedores_proveedor_id");
 
-                    b.HasOne("UnidadNegocio", "UnidadNegocio")
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", "UnidadNegocio")
                         .WithMany()
                         .HasForeignKey("UnidadNegocioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_proveedores_unidades_negocio_unidad_negocio_unidad_negocio_");
+                        .HasConstraintName("fk_proveedores_unidades_negocio_unidades_negocio_unidad_negoci");
 
                     b.Navigation("Proveedor");
 
@@ -3718,11 +3718,11 @@ namespace SinergyRP.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_emisores_fiscales_regimen_fiscal_id_regimen_fiscal");
 
-                    b.HasOne("UnidadNegocio", "UnidadNegocio")
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", "UnidadNegocio")
                         .WithMany()
                         .HasForeignKey("IdUnidadNegocio")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_emisores_fiscales_unidad_negocio_id_unidad_negocio");
+                        .HasConstraintName("fk_emisores_fiscales_unidades_negocio_id_unidad_negocio");
 
                     b.Navigation("Organizacion");
 

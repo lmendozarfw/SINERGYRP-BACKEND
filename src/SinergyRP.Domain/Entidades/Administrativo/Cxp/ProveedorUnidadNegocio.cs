@@ -1,3 +1,4 @@
+using SinergyRP.Domain.Entidades.Seguridad;
 using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 

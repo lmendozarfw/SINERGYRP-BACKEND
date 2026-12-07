@@ -44,6 +44,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Municipio> Municipios => Set<Municipio>();
 
     public DbSet<Organizacion> Organizaciones => Set<Organizacion>();
+    public DbSet<UnidadNegocio> UnidadesNegocio => Set<UnidadNegocio>();
     public DbSet<Permiso> Permisos => Set<Permiso>();
     public DbSet<Rol> Roles => Set<Rol>();
     public DbSet<RolPermiso> PermisosRol => Set<RolPermiso>();
