@@ -102,6 +102,50 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("regimenes_fiscales_sat", (string)null);
                 });
 
+            modelBuilder.Entity("SerieFolio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<int>("IdUnidadNegocio")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_unidad_negocio");
+
+                    b.Property<string>("Serie")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("serie");
+
+                    b.Property<int>("SiguienteFolio")
+                        .HasColumnType("integer")
+                        .HasColumnName("siguiente_folio");
+
+                    b.Property<string>("TipoDocumento")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tipo_documento");
+
+                    b.HasKey("Id")
+                        .HasName("pk_series_folios");
+
+                    b.HasIndex("IdUnidadNegocio")
+                        .HasDatabaseName("ix_series_folios_id_unidad_negocio");
+
+                    b.ToTable("series-folios", (string)null);
+                });
+
             modelBuilder.Entity("Sesion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3133,6 +3177,18 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasDatabaseName("ix_tipos_iva_codigo");
 
                     b.ToTable("tipos_iva", (string)null);
+                });
+
+            modelBuilder.Entity("SerieFolio", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", "UnidadNegocio")
+                        .WithMany()
+                        .HasForeignKey("IdUnidadNegocio")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_series_folios_unidades_negocio_id_unidad_negocio");
+
+                    b.Navigation("UnidadNegocio");
                 });
 
             modelBuilder.Entity("Sesion", b =>

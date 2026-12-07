@@ -43,7 +43,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Estado> Estados => Set<Estado>();
     public DbSet<Municipio> Municipios => Set<Municipio>();
     public DbSet<EmisorFiscal> EmisoresFiscales => Set<EmisorFiscal>();
-
+    public DbSet<SerieFolio> SeriesFolios => Set<SerieFolio>();
     public DbSet<Organizacion> Organizaciones => Set<Organizacion>();
     public DbSet<UnidadNegocio> UnidadesNegocio => Set<UnidadNegocio>();
     public DbSet<Permiso> Permisos => Set<Permiso>();
