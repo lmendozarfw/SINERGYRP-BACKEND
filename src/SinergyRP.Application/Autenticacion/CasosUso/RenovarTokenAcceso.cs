@@ -4,6 +4,8 @@ using SinergyRP.Application.Mediador;
 using SinergyRP.Application.Seguridad;
 using SinergyRP.Application.Seguridad.Repositorios;
 
+namespace SinergyRP.Application.Autenticacion.CasosUso;
+
 public sealed record RenovarTokenAccesoSolicitud(
     string TokenRenovacion
 ) : ISolicitud<ResultadoOperacion<RespuestaInicioSesionDto>>;

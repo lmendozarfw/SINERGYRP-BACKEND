@@ -1,5 +1,6 @@
 using SinergyRP.Domain.Entidades;
 using SinergyRP.Domain.Entidades.Seguridad;
+using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 public class Sesion
@@ -38,6 +39,10 @@ public class Sesion
 
     public void Revocar()
     {
+        if (FechaRevocacion != null)
+        {
+            throw new ExcepcionDominio($"La sesión ya se encuentra revocada", TipoErrorDominio.ReglaNegocio, nameof(FechaRevocacion));
+        }
         FechaRevocacion = DateTime.UtcNow;
     }
 

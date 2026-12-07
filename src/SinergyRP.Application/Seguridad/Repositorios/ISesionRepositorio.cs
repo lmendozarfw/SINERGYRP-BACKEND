@@ -9,4 +9,5 @@ public interface ISesionRepositorio
     Task ActualizarAsync(Sesion sesion, CancellationToken cancellationToken);
     Task EliminarAsync(Sesion sesion, CancellationToken cancellationToken);
     Task RevocarSesionesPorUsuarioAsync(int idUsuario, CancellationToken cancellationToken = default);
+    Task RevocarTodasAsync(CancellationToken cancellationToken = default);
 }

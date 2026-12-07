@@ -6,6 +6,8 @@ using SinergyRP.Application.Seguridad;
 using SinergyRP.Application.Seguridad.Repositorios;
 using SinergyRP.Domain.Enumeraciones.Seguridad;
 
+namespace SinergyRP.Application.Autenticacion.CasosUso;
+
 public sealed record IniciarSesionSolicitud(
     string Codigo,
     string Contrasena,

@@ -50,4 +50,10 @@ public sealed class SesionRepositorio(ApplicationDbContext context) : ISesionRep
             .Where(s => s.IdUsuario == idUsuario && s.FechaRevocacion == null)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.FechaRevocacion, ahora), cancellationToken);
     }
+
+    public async Task RevocarTodasAsync(CancellationToken cancellationToken = default)
+    {
+        var ahora = DateTime.UtcNow;
+        await context.Sesiones.ExecuteUpdateAsync(s => s.SetProperty(x => x.FechaRevocacion, ahora));
+    }
 }

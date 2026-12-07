@@ -1,6 +1,8 @@
 using SinergyRP.Application.Mediador;
 using SinergyRP.Application.Seguridad.Repositorios;
 
+namespace SinergyRP.Application.Autenticacion.CasosUso;
+
 public sealed record ObtenerInformacionUsuario(
     ContextoOperacion contexto
 ) : ISolicitud<ResultadoOperacion<RespuestaYoDto>>;

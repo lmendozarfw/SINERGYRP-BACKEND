@@ -2,6 +2,8 @@ using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Application.Seguridad.Repositorios;
 
+namespace SinergyRP.Application.Autenticacion.CasosUso;
+
 public sealed record CerrarSesionSolicitud(
     ContextoOperacion Contexto
 ) : ISolicitud<ResultadoOperacion<bool>>;
