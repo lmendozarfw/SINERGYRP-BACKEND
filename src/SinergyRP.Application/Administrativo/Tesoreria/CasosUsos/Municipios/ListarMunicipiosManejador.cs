@@ -7,13 +7,13 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Municipios;
 public sealed record ListarMunicipiosConsulta(
     ContextoOperacion Contexto,
     PaginacionDto Paginacion
-) : ISolicitud<IResultadoPaginado<MunicipioDto>>;
+) : ISolicitud<Resultado<IResultadoPaginado<MunicipioDto>>>;
 
-public sealed class ListarMunicipiosManejador(IMunicipioRepositorio repositorio) : IManejadorSolicitud<ListarMunicipiosConsulta, IResultadoPaginado<MunicipioDto>>
+public sealed class ListarMunicipiosManejador(IMunicipioRepositorio repositorio) : IManejadorSolicitud<ListarMunicipiosConsulta, Resultado<IResultadoPaginado<MunicipioDto>>>
 {
-    public async Task<IResultadoPaginado<MunicipioDto>> Ejecutar(ListarMunicipiosConsulta solicitud, CancellationToken ct)
+    public async Task<Resultado<IResultadoPaginado<MunicipioDto>>> Ejecutar(ListarMunicipiosConsulta solicitud, CancellationToken ct)
     {
         var resultado = await repositorio.ObtenerAsync(solicitud.Contexto, solicitud.Paginacion, ct);
-        return resultado.Mapear(m => new MunicipioDto(m.Id, m.Codigo, m.Nombre, m.IdEstado));
+        return Resultado<IResultadoPaginado<MunicipioDto>>.Ok(resultado.Mapear(m => new MunicipioDto(m.Id, m.Codigo, m.Nombre, m.IdEstado)));
     }
 }

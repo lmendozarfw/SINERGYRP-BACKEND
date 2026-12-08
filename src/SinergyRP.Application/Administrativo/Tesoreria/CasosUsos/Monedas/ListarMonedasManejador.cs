@@ -8,15 +8,15 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Monedas;
 public sealed record ListarMonedasConsulta(
     ContextoOperacion Contexto,
     PaginacionDto Paginacion
-) : ISolicitud<IResultadoPaginado<MonedaDto>>;
+) : ISolicitud<Resultado<IResultadoPaginado<MonedaDto>>>;
 
 
-public sealed class ListarMonedasManejador(IMonedaRepositorio repositorio) : IManejadorSolicitud<ListarMonedasConsulta, IResultadoPaginado<MonedaDto>>
+public sealed class ListarMonedasManejador(IMonedaRepositorio repositorio) : IManejadorSolicitud<ListarMonedasConsulta, Resultado<IResultadoPaginado<MonedaDto>>>
 {
-    public async Task<IResultadoPaginado<MonedaDto>> Ejecutar(ListarMonedasConsulta solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<IResultadoPaginado<MonedaDto>>> Ejecutar(ListarMonedasConsulta solicitud, CancellationToken cancellationToken)
     {
         var resultado = await repositorio.ObtenerAsync(solicitud.Contexto, solicitud.Paginacion, cancellationToken);
-        return resultado.Mapear(Map);
+        return Resultado<IResultadoPaginado<MonedaDto>>.Ok(resultado.Mapear(Map));
     }
     public static MonedaDto Map(Moneda moneda)
     {

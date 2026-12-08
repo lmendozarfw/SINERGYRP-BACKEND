@@ -20,6 +20,6 @@ public class OrganizacionesControlador(IMediador mediador) : ControladorApi
     public async Task<IActionResult> ListarOrganizacionesPorUsuario(CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Ok(await mediador.Enviar(new OrganizacionesPorUsuarioConsulta(ctx), ct));
+        return Responder(await mediador.Enviar(new OrganizacionesPorUsuarioConsulta(ctx), ct));
     }
 }

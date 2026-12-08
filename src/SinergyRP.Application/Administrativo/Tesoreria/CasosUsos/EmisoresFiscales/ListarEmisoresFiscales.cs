@@ -7,14 +7,14 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.EmisoresFisca
 public sealed record ListarEmisoresFiscalesConsulta(
     ContextoOperacion Contexto,
     PaginacionDto Paginacion
-) : ISolicitud<IResultadoPaginado<EmisorFiscalDto>>;
+) : ISolicitud<Resultado<IResultadoPaginado<EmisorFiscalDto>>>;
 
 public sealed class ListarEmisoresFiscalesManejador(
-    IEmisorFiscalRepositorio repositorio) : IManejadorSolicitud<ListarEmisoresFiscalesConsulta, IResultadoPaginado<EmisorFiscalDto>>
+    IEmisorFiscalRepositorio repositorio) : IManejadorSolicitud<ListarEmisoresFiscalesConsulta, Resultado<IResultadoPaginado<EmisorFiscalDto>>>
 {
-    public async Task<IResultadoPaginado<EmisorFiscalDto>> Ejecutar(ListarEmisoresFiscalesConsulta solicitud, CancellationToken ct)
+    public async Task<Resultado<IResultadoPaginado<EmisorFiscalDto>>> Ejecutar(ListarEmisoresFiscalesConsulta solicitud, CancellationToken ct)
     {
         var resultado = await repositorio.ObtenerAsync(solicitud.Contexto, solicitud.Paginacion, ct);
-        return resultado.Mapear(EmisorFiscalDto.Desde);
+        return Resultado<IResultadoPaginado<EmisorFiscalDto>>.Ok(resultado.Mapear(EmisorFiscalDto.Desde));
     }
 }

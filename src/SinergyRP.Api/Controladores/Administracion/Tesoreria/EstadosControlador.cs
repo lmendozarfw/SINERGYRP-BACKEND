@@ -21,14 +21,14 @@ public sealed class EstadosControlador(IMediador mediador) : ControladorAutentic
     public async Task<IActionResult> Listar([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Ok(await mediador.Enviar(new ListarEstadosConsulta(ctx, new PaginacionDto(pagina, registros)), ct));
+        return Responder(await mediador.Enviar(new ListarEstadosConsulta(ctx, new PaginacionDto(pagina, registros)), ct));
     }
 
     [HttpGet("selector")]
     public async Task<IActionResult> ListarPorSelector(CancellationToken ct = default)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Ok(await mediador.Enviar(new ListarEstadosSelectorConsulta(), ct));
+        return Responder(await mediador.Enviar(new ListarEstadosSelectorConsulta(), ct));
     }
 
     [HttpGet("{id:int}")]

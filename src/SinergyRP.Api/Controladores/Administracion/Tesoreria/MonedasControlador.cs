@@ -24,7 +24,7 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAutentic
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
         var paginacion = new PaginacionDto(pagina, registros);
-        return Ok(await mediador.Enviar(new ListarMonedasConsulta(ctx, paginacion), ct));
+        return Responder(await mediador.Enviar(new ListarMonedasConsulta(ctx, paginacion), ct));
     }
 
     [HttpGet("{id:int}")]

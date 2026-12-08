@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Paises;
-using SinergyRP.Application.Autenticacion;
 using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
@@ -23,7 +21,7 @@ public sealed class PaisesControlador(IMediador mediador) : ControladorAutentica
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
         var resultado = await mediador.Enviar(new ListarPaisesConsulta(ctx, new PaginacionDto(pagina, registros)), ct);
-        return Ok(resultado);
+        return Responder(resultado);
     }
 
     [HttpGet("selector")]
