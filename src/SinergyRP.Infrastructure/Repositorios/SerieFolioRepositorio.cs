@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo;
+using SinergyRP.Domain.Enumeraciones;
 using SinergyRP.Infrastructure.Paginacion;
 using SinergyRP.Infrastructure.Persistencia;
 
@@ -28,6 +29,12 @@ public class SerieFolioRepositorio(ApplicationDbContext contexto) : ISerieFolioR
         return serie != null;
     }
 
+    public async Task<bool> ExisteSeriePorUnidadNegocio(int idUnidadNegocio, string serie, CancellationToken cancellationToken)
+    {
+        var serieFolio = await contexto.SeriesFolios.FirstOrDefaultAsync(s => s.IdUnidadNegocio == idUnidadNegocio && s.Serie == serie);
+        return serieFolio != null;
+    }
+
     public async Task<IResultadoPaginado<SerieFolio>> ObtenerAsync(ContextoOperacion ctx, PaginacionDto paginacion, CancellationToken cancellationToken)
     {
         var idOrganizacion = ctx.OrganizacionId;
@@ -41,5 +48,10 @@ public class SerieFolioRepositorio(ApplicationDbContext contexto) : ISerieFolioR
     public async Task<SerieFolio?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
     {
         return await contexto.SeriesFolios.Where(x => x.Id == id).FirstOrDefaultAsync();
+    }
+
+    public async Task<SerieFolio?> ObtenerPorSerieYTipoDocumento(TipoDocumentoSerieFolio tipoDocumento, string serie)
+    {
+        return await contexto.SeriesFolios.FirstOrDefaultAsync(s => s.Serie == serie && s.TipoDocumento == s.TipoDocumento);
     }
 }

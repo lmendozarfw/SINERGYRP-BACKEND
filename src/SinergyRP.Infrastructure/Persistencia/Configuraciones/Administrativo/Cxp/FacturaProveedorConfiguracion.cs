@@ -23,7 +23,7 @@ public class FacturaProveedorConfiguracion : IEntityTypeConfiguration<FacturaPro
         builder.Property(x => x.TipoCambio).HasPrecision(18, 6);
         builder.Property(x => x.RutaArchivoPdf).HasMaxLength(500);
         builder.Property(x => x.RutaArchivoXml).HasMaxLength(500);
-        builder.Property(x => x.Estado).HasConversion<int>();
+        builder.Property(x => x.Estado).HasConversion<string>();
         builder.Property(x => x.FolioValeRecepcionParcial).HasMaxLength(50);
         builder.Property(x => x.UnidadNegocioId).HasColumnName("id_unidad_negocio");
         builder.Property(x => x.MonedaId).HasColumnName("id_moneda");

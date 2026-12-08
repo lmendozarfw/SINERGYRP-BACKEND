@@ -125,7 +125,8 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.Property<string>("Serie")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)")
                         .HasColumnName("serie");
 
                     b.Property<int>("SiguienteFolio")
@@ -140,8 +141,9 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_series_folios");
 
-                    b.HasIndex("IdUnidadNegocio")
-                        .HasDatabaseName("ix_series_folios_id_unidad_negocio");
+                    b.HasIndex("IdUnidadNegocio", "TipoDocumento", "Serie")
+                        .IsUnique()
+                        .HasDatabaseName("ix_series_folios_id_unidad_negocio_tipo_documento_serie");
 
                     b.ToTable("series-folios", (string)null);
                 });
@@ -632,8 +634,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id_emisor_fiscal");
 
-                    b.Property<int>("Estado")
-                        .HasColumnType("integer")
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("estado");
 
                     b.Property<string>("Exportacion")
@@ -736,8 +739,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("subtotal");
 
-                    b.Property<int>("TipoDocumento")
-                        .HasColumnType("integer")
+                    b.Property<string>("TipoDocumento")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("tipo_documento");
 
                     b.Property<decimal>("Total")
@@ -885,8 +889,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("creado_por_id");
 
-                    b.Property<int>("Estado")
-                        .HasColumnType("integer")
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("estado");
 
                     b.Property<DateTime?>("FechaActualizacion")
@@ -1247,8 +1252,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("numeric(19,4)")
                         .HasColumnName("descuento");
 
-                    b.Property<int>("Estado")
-                        .HasColumnType("integer")
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("estado");
 
                     b.Property<string>("EstadoValidacionCfdi")
@@ -1437,8 +1443,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("creado_por_id");
 
-                    b.Property<int>("Estado")
-                        .HasColumnType("integer")
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("estado");
 
                     b.Property<DateTime?>("FechaActualizacion")
@@ -1488,8 +1495,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("numeric(18,6)")
                         .HasColumnName("tipo_cambio");
 
-                    b.Property<int>("TipoCompra")
-                        .HasColumnType("integer")
+                    b.Property<string>("TipoCompra")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("tipo_compra");
 
                     b.HasKey("Id")
@@ -1726,8 +1734,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("dia_corrida");
 
-                    b.Property<int>("Estado")
-                        .HasColumnType("integer")
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("estado");
 
                     b.Property<DateTime?>("FechaActualizacion")
@@ -2701,16 +2710,18 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("actualizado_por_id");
 
-                    b.Property<int>("Alcance")
-                        .HasColumnType("integer")
+                    b.Property<string>("Alcance")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("alcance");
 
                     b.Property<int?>("CreadoPorId")
                         .HasColumnType("integer")
                         .HasColumnName("creado_por_id");
 
-                    b.Property<int>("Estado")
-                        .HasColumnType("integer")
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("estado");
 
                     b.Property<DateTime>("Fin")

@@ -17,8 +17,8 @@ public class OrdenCompraConfiguracion : IEntityTypeConfiguration<OrdenCompra>
         builder.Property(x => x.TipoCambio).HasPrecision(18, 6);
         builder.Property(x => x.MontoTotal).HasPrecision(18, 4);
         builder.Property(x => x.Observaciones).HasMaxLength(1000);
-        builder.Property(x => x.TipoCompra).HasConversion<int>();
-        builder.Property(x => x.Estado).HasConversion<int>();
+        builder.Property(x => x.TipoCompra).HasConversion<string>();
+        builder.Property(x => x.Estado).HasConversion<string>();
         builder.Property(x => x.FechaCreacion).IsRequired();
 
         builder.HasIndex(x => new { x.OrganizacionId, x.Folio }).IsUnique();

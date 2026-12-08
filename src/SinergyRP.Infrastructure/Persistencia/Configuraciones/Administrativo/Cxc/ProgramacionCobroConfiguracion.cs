@@ -13,7 +13,7 @@ public class ProgramacionCobroConfiguracion : IEntityTypeConfiguration<Programac
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
         builder.Property(x => x.Folio).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Estado).HasConversion<int>();
+        builder.Property(x => x.Estado).HasConversion<string>();
         builder.Property(x => x.MontoTotal).HasPrecision(18, 4);
         builder.Property(x => x.Observaciones).HasMaxLength(1000);
         builder.Property(x => x.FechaCreacion).IsRequired();

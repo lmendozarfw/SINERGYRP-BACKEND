@@ -12,7 +12,7 @@ public class DocumentoCobroConfiguracion : IEntityTypeConfiguration<DocumentoCob
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-        builder.Property(x => x.TipoDocumento).HasConversion<int>();
+        builder.Property(x => x.TipoDocumento).HasConversion<string>();
         builder.Property(x => x.Uuid).HasMaxLength(36).IsRequired();
         builder.Property(x => x.Serie).HasMaxLength(25);
         builder.Property(x => x.Folio).HasMaxLength(50).IsRequired();
@@ -34,7 +34,7 @@ public class DocumentoCobroConfiguracion : IEntityTypeConfiguration<DocumentoCob
         builder.Property(x => x.Exportacion).HasMaxLength(2);
         builder.Property(x => x.LugarExpedicion).HasMaxLength(5);
         builder.Property(x => x.Origen).HasMaxLength(50);
-        builder.Property(x => x.Estado).HasConversion<int>();
+        builder.Property(x => x.Estado).HasConversion<string>();
         builder.Property(x => x.RutaArchivoPdf).HasMaxLength(500);
         builder.Property(x => x.RutaArchivoXml).HasMaxLength(500);
         builder.Property(x => x.FechaCreacion).IsRequired();
