@@ -5,12 +5,12 @@ using SinergyRP.Application.Mediador;
 namespace SinergyRP.Application.Administrativo.Cxp.CasosUsos.Programaciones;
 
 public sealed record EnviarProgramacionPagoComando(ContextoOperacion Contexto, int ProgramacionId)
-    : ISolicitud<ResultadoOperacion<ProgramacionPagoRespuesta>>;
+    : ISolicitud<Resultado<ProgramacionPagoRespuesta>>;
 
 public sealed class EnviarProgramacionPagoManejador(IProgramacionPagoRepositorio repositorio, IUnitOfWork unitOfWork)
-    : IManejadorSolicitud<EnviarProgramacionPagoComando, ResultadoOperacion<ProgramacionPagoRespuesta>>
+    : IManejadorSolicitud<EnviarProgramacionPagoComando, Resultado<ProgramacionPagoRespuesta>>
 {
-    public Task<ResultadoOperacion<ProgramacionPagoRespuesta>> Ejecutar(EnviarProgramacionPagoComando solicitud, CancellationToken cancellationToken) =>
+    public Task<Resultado<ProgramacionPagoRespuesta>> Ejecutar(EnviarProgramacionPagoComando solicitud, CancellationToken cancellationToken) =>
         TransicionProgramacionPago.Ejecutar(
             repositorio, unitOfWork, solicitud.Contexto, solicitud.ProgramacionId, RolesFlujoTesoreria.Tesoreria,
             programacion => programacion.EnviarARevision(solicitud.Contexto.UsuarioId), cancellationToken);

@@ -14,22 +14,22 @@ public sealed record CrearOrdenCompraSolicitud(
     decimal TipoCambio, string? Observaciones, IReadOnlyList<CrearPartidaOrdenSolicitud> Partidas);
 
 public sealed record CrearOrdenCompraComando(ContextoOperacion Contexto, CrearOrdenCompraSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<OrdenCompraRespuesta>>;
+    : ISolicitud<Resultado<OrdenCompraRespuesta>>;
 
 public sealed class CrearOrdenCompraManejador(
     IOrdenCompraRepositorio ordenes,
     IProveedorRepositorio proveedores,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearOrdenCompraComando, ResultadoOperacion<OrdenCompraRespuesta>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearOrdenCompraComando, Resultado<OrdenCompraRespuesta>>
 {
-    public async Task<ResultadoOperacion<OrdenCompraRespuesta>> Ejecutar(CrearOrdenCompraComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<OrdenCompraRespuesta>> Ejecutar(CrearOrdenCompraComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         var datos = solicitud.Solicitud;
         var folio = datos.Folio.Trim();
         if (await proveedores.ObtenerPorIdAsync(datos.ProveedorId, ctx.OrganizacionId, cancellationToken) is null)
-            return ResultadoOperacion<OrdenCompraRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Proveedor no encontrado.");
+            return Resultado<OrdenCompraRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Proveedor no encontrado.");
         if (await ordenes.ExistePorFolioAsync(ctx.OrganizacionId, folio, cancellationToken))
-            return ResultadoOperacion<OrdenCompraRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una orden con ese folio.");
+            return Resultado<OrdenCompraRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una orden con ese folio.");
 
         try
         {
@@ -38,11 +38,11 @@ public sealed class CrearOrdenCompraManejador(
                 orden.AgregarPartida(partida.NumeroLinea, partida.Descripcion, partida.CantidadOrdenada, partida.PrecioUnitario, partida.UnidadMedida, partida.ClaveProducto);
             ordenes.Agregar(orden);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<OrdenCompraRespuesta>.Ok(Mapa(orden));
+            return Resultado<OrdenCompraRespuesta>.Ok(Mapa(orden));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return ResultadoOperacion<OrdenCompraRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<OrdenCompraRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 

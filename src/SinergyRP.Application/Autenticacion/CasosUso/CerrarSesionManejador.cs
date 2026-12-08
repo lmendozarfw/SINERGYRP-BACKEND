@@ -6,25 +6,25 @@ namespace SinergyRP.Application.Autenticacion.CasosUso;
 
 public sealed record CerrarSesionSolicitud(
     ContextoOperacion Contexto
-) : ISolicitud<ResultadoOperacion<bool>>;
+) : ISolicitud<Resultado<bool>>;
 
 public sealed class CerrarSesionManejador(
     ISesionRepositorio sesionRepositorio,
     IUnitOfWork unitOfWork
-) : IManejadorSolicitud<CerrarSesionSolicitud, ResultadoOperacion<bool>>
+) : IManejadorSolicitud<CerrarSesionSolicitud, Resultado<bool>>
 {
-    public async Task<ResultadoOperacion<bool>> Ejecutar(CerrarSesionSolicitud solicitud, CancellationToken ct)
+    public async Task<Resultado<bool>> Ejecutar(CerrarSesionSolicitud solicitud, CancellationToken ct)
     {
         // se obiene la sesion
         var idSesion = solicitud.Contexto.idSesion;
         var sesion = await sesionRepositorio.ObtenerPorIdAsync(idSesion, ct);
         if (sesion is null)
         {
-            return ResultadoOperacion<bool>.Falla(ErrorOperacion.NoEncontrado, "No se ha encontrado la sesión del usuario.");
+            return Resultado<bool>.Falla(ErrorOperacion.NoEncontrado, "No se ha encontrado la sesión del usuario.");
         }
         // caducar sesion
         sesion.Revocar();
         await unitOfWork.SaveChangesAsync(ct);
-        return ResultadoOperacion<bool>.Ok(true);
+        return Resultado<bool>.Ok(true);
     }
 }

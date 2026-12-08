@@ -11,23 +11,23 @@ public sealed record DetalleProgramacionCobroSolicitud(int DocumentoCobroId, dec
 public sealed record CrearProgramacionCobroSolicitud(string Folio, DateOnly FechaProgramacion, IReadOnlyList<DetalleProgramacionCobroSolicitud> Detalles);
 
 public sealed record CrearProgramacionCobroComando(ContextoOperacion Contexto, CrearProgramacionCobroSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<ProgramacionCobroRespuesta>>;
+    : ISolicitud<Resultado<ProgramacionCobroRespuesta>>;
 
 public sealed class CrearProgramacionCobroManejador(
     IProgramacionCobroRepositorio programaciones,
     IDocumentoCobroRepositorio documentos,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearProgramacionCobroComando, ResultadoOperacion<ProgramacionCobroRespuesta>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearProgramacionCobroComando, Resultado<ProgramacionCobroRespuesta>>
 {
-    public async Task<ResultadoOperacion<ProgramacionCobroRespuesta>> Ejecutar(CrearProgramacionCobroComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<ProgramacionCobroRespuesta>> Ejecutar(CrearProgramacionCobroComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         if (!ctx.Roles.Contains(RolesFlujoTesoreria.Tesoreria))
-            return ResultadoOperacion<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.NoAutorizado, "Se requiere el rol TESORERIA.");
+            return Resultado<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.NoAutorizado, "Se requiere el rol TESORERIA.");
 
         var datos = solicitud.Solicitud;
         var folio = datos.Folio.Trim();
         if (await programaciones.ExistePorFolioAsync(ctx.OrganizacionId, folio, cancellationToken))
-            return ResultadoOperacion<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una programación con ese folio.");
+            return Resultado<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una programación con ese folio.");
 
         try
         {
@@ -36,20 +36,20 @@ public sealed class CrearProgramacionCobroManejador(
             {
                 var documento = await documentos.ObtenerPorIdAsync(detalle.DocumentoCobroId, ctx.OrganizacionId, cancellationToken);
                 if (documento is null)
-                    return ResultadoOperacion<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Un documento de la programación no existe.");
+                    return Resultado<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Un documento de la programación no existe.");
                 if (documento.Estado is EstadoDocumentoCobro.Cancelada or EstadoDocumentoCobro.Cobrada)
-                    return ResultadoOperacion<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.EstadoInvalido, $"El documento {documento.Folio} no se puede programar.");
+                    return Resultado<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.EstadoInvalido, $"El documento {documento.Folio} no se puede programar.");
                 if (detalle.MontoProgramado > documento.SaldoPendiente)
-                    return ResultadoOperacion<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.Validacion, $"El monto del documento {documento.Folio} supera el saldo.");
+                    return Resultado<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.Validacion, $"El monto del documento {documento.Folio} supera el saldo.");
                 programacion.AgregarDetalle(documento.Id, detalle.MontoProgramado);
             }
             programaciones.Agregar(programacion);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<ProgramacionCobroRespuesta>.Ok(Mapa(programacion));
+            return Resultado<ProgramacionCobroRespuesta>.Ok(Mapa(programacion));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return ResultadoOperacion<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<ProgramacionCobroRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 

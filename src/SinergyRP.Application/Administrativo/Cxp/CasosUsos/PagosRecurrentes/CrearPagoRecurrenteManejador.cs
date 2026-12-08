@@ -8,30 +8,30 @@ namespace SinergyRP.Application.Administrativo.Cxp.CasosUsos.PagosRecurrentes;
 public sealed record CrearPagoRecurrenteSolicitud(string Concepto, decimal MontoEstimado, int DiaProgramado, int? ProveedorId);
 
 public sealed record CrearPagoRecurrenteComando(ContextoOperacion Contexto, CrearPagoRecurrenteSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<PagoRecurrenteRespuesta>>;
+    : ISolicitud<Resultado<PagoRecurrenteRespuesta>>;
 
 public sealed class CrearPagoRecurrenteManejador(
     IPagoRecurrenteRepositorio pagos,
     IProveedorRepositorio proveedores,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearPagoRecurrenteComando, ResultadoOperacion<PagoRecurrenteRespuesta>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearPagoRecurrenteComando, Resultado<PagoRecurrenteRespuesta>>
 {
-    public async Task<ResultadoOperacion<PagoRecurrenteRespuesta>> Ejecutar(CrearPagoRecurrenteComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<PagoRecurrenteRespuesta>> Ejecutar(CrearPagoRecurrenteComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         var datos = solicitud.Solicitud;
         if (datos.ProveedorId is int proveedorId && await proveedores.ObtenerPorIdAsync(proveedorId, ctx.OrganizacionId, cancellationToken) is null)
-            return ResultadoOperacion<PagoRecurrenteRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Proveedor no encontrado.");
+            return Resultado<PagoRecurrenteRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Proveedor no encontrado.");
 
         try
         {
             var pago = new PagoRecurrente(ctx.OrganizacionId, datos.Concepto, datos.MontoEstimado, datos.DiaProgramado, datos.ProveedorId, ctx.UsuarioId);
             pagos.Agregar(pago);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<PagoRecurrenteRespuesta>.Ok(Mapa(pago));
+            return Resultado<PagoRecurrenteRespuesta>.Ok(Mapa(pago));
         }
         catch (ArgumentException ex)
         {
-            return ResultadoOperacion<PagoRecurrenteRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<PagoRecurrenteRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 

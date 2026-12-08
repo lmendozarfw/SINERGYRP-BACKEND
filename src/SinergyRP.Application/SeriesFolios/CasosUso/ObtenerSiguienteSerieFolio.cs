@@ -9,24 +9,24 @@ public sealed record ObtenerSiguienteSerieFolioConsulta(
     int IdUnidadNegocio,
     TipoDocumentoSerieFolio Tipodocumento,
     string Serie
-) : ISolicitud<ResultadoOperacion<SiguienteSerieFolioDto>>;
+) : ISolicitud<Resultado<SiguienteSerieFolioDto>>;
 
 public sealed class ObtenerSiguienteSerieFolioManejador(
     ISerieFolioRepositorio repositorio,
     IUnitOfWork unitOfWork
-): IManejadorSolicitud<ObtenerSiguienteSerieFolioConsulta, ResultadoOperacion<SiguienteSerieFolioDto>>
+): IManejadorSolicitud<ObtenerSiguienteSerieFolioConsulta, Resultado<SiguienteSerieFolioDto>>
 {
-    public async Task<ResultadoOperacion<SiguienteSerieFolioDto>> Ejecutar(ObtenerSiguienteSerieFolioConsulta solicitud, CancellationToken ct)
+    public async Task<Resultado<SiguienteSerieFolioDto>> Ejecutar(ObtenerSiguienteSerieFolioConsulta solicitud, CancellationToken ct)
     {
         var seriefolio = await repositorio.ObtenerPorSerieYTipoDocumento(solicitud.Tipodocumento, solicitud.Serie);
         if (seriefolio is null)
         {
-            return ResultadoOperacion<SiguienteSerieFolioDto>.Falla(ErrorOperacion.NoEncontrado, "La serie no se ha encontrado.");
+            return Resultado<SiguienteSerieFolioDto>.Falla(ErrorOperacion.NoEncontrado, "La serie no se ha encontrado.");
         }
         var siguienteFolio = seriefolio.ObtenerFolio();
         await repositorio.ActualizarAsync(seriefolio, ct);
         await unitOfWork.SaveChangesAsync(ct);
-        return ResultadoOperacion<SiguienteSerieFolioDto>.Ok(
+        return Resultado<SiguienteSerieFolioDto>.Ok(
             new SiguienteSerieFolioDto(seriefolio.Serie, siguienteFolio)
         );
     }

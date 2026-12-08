@@ -8,7 +8,7 @@ namespace SinergyRP.Application.Autenticacion.CasosUso;
 
 public sealed record RenovarTokenAccesoSolicitud(
     string TokenRenovacion
-) : ISolicitud<ResultadoOperacion<RespuestaInicioSesionDto>>;
+) : ISolicitud<Resultado<RespuestaInicioSesionDto>>;
 
 public sealed class RenovarTokenAccesoManejador
 (
@@ -17,26 +17,26 @@ public sealed class RenovarTokenAccesoManejador
     IGeneradorJWT generadorJWT,
     IUsuarioRepositorio usuarioRepositorio,
     IUnitOfWork unitOfWork
-) : IManejadorSolicitud<RenovarTokenAccesoSolicitud, ResultadoOperacion<RespuestaInicioSesionDto>>
+) : IManejadorSolicitud<RenovarTokenAccesoSolicitud, Resultado<RespuestaInicioSesionDto>>
 {
-    public async Task<ResultadoOperacion<RespuestaInicioSesionDto>> Ejecutar(RenovarTokenAccesoSolicitud solicitud, CancellationToken ct)
+    public async Task<Resultado<RespuestaInicioSesionDto>> Ejecutar(RenovarTokenAccesoSolicitud solicitud, CancellationToken ct)
     {
         // Validar sesion desde la cookie
         var tokenRenovacionHash = generadorTokensRenovacion.Hashear(solicitud.TokenRenovacion);
         var sesion = await sesionRepositorio.ObtenerPorTokenRenovacionHashAsync(tokenRenovacionHash, ct);
         if (sesion == null)
         {
-            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.NoEncontrado, "No se ha encontrado la sesión del usuario.");
+            return Resultado<RespuestaInicioSesionDto>.Falla(ErrorOperacion.NoEncontrado, "No se ha encontrado la sesión del usuario.");
         }
         if (sesion.EstaCaducada)
         {
-            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.NoAutorizado, "La sesión del usuario ha caducado.");
+            return Resultado<RespuestaInicioSesionDto>.Falla(ErrorOperacion.NoAutorizado, "La sesión del usuario ha caducado.");
         }
         // Generar nuevo JWT
         var usuario = await usuarioRepositorio.ObtenerPorIdAsync(sesion.IdUsuario, ct);
         if (usuario == null)
         {
-            return ResultadoOperacion<RespuestaInicioSesionDto>.Falla(ErrorOperacion.NoEncontrado, "No se ha encontrado el usuario.");
+            return Resultado<RespuestaInicioSesionDto>.Falla(ErrorOperacion.NoEncontrado, "No se ha encontrado el usuario.");
         }
         var tokenAcceso = generadorJWT.Generate(sesion.IdUsuario,sesion.IdOrganizacion, usuario.Nombre, sesion.Id);
         // Generar nuevo token de renovacion
@@ -46,7 +46,7 @@ public sealed class RenovarTokenAccesoManejador
         sesion.ActualizarTokenRenovacion(nuevoTokenRenovacionHash);
         await unitOfWork.SaveChangesAsync(ct);
         // Regresar token de acceso y token de renovacion
-        return ResultadoOperacion<RespuestaInicioSesionDto>.Ok(
+        return Resultado<RespuestaInicioSesionDto>.Ok(
             new RespuestaInicioSesionDto(tokenAcceso.TokenAcceso, tokenRenovacion)
         );
     }

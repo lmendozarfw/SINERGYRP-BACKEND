@@ -5,16 +5,16 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.EmisoresFisca
 
 public sealed record ObtenerEmisorFiscalConsulta(
     ContextoOperacion Contexto,
-    int Id) : ISolicitud<ResultadoOperacion<EmisorFiscalDto>>;
+    int Id) : ISolicitud<Resultado<EmisorFiscalDto>>;
 
 public sealed class ObtenerEmisorFiscalManejador(
-    IEmisorFiscalRepositorio repositorio) : IManejadorSolicitud<ObtenerEmisorFiscalConsulta, ResultadoOperacion<EmisorFiscalDto>>
+    IEmisorFiscalRepositorio repositorio) : IManejadorSolicitud<ObtenerEmisorFiscalConsulta, Resultado<EmisorFiscalDto>>
 {
-    public async Task<ResultadoOperacion<EmisorFiscalDto>> Ejecutar(ObtenerEmisorFiscalConsulta solicitud, CancellationToken ct)
+    public async Task<Resultado<EmisorFiscalDto>> Ejecutar(ObtenerEmisorFiscalConsulta solicitud, CancellationToken ct)
     {
         var emisorFiscal = await repositorio.ObtenerPorIdAsync(solicitud.Id, solicitud.Contexto.OrganizacionId, ct);
         return emisorFiscal is null
-            ? ResultadoOperacion<EmisorFiscalDto>.Falla(ErrorOperacion.NoEncontrado, "Emisor fiscal no encontrado.")
-            : ResultadoOperacion<EmisorFiscalDto>.Ok(EmisorFiscalDto.Desde(emisorFiscal));
+            ? Resultado<EmisorFiscalDto>.Falla(ErrorOperacion.NoEncontrado, "Emisor fiscal no encontrado.")
+            : Resultado<EmisorFiscalDto>.Ok(EmisorFiscalDto.Desde(emisorFiscal));
     }
 }

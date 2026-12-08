@@ -9,19 +9,19 @@ public record CrearTipoCambiocomando(
     DateOnly Fecha,
     decimal TipoCambio,
     string? Fuente
-) : ISolicitud<ResultadoOperacion<int>>;
+) : ISolicitud<Resultado<int>>;
 
 public sealed class CrearTipoCambioManejador(
     ITipoCambioRepositorio repositorio,
     IUnitOfWork unitOfWork
-) : IManejadorSolicitud<CrearTipoCambiocomando, ResultadoOperacion<int>>
+) : IManejadorSolicitud<CrearTipoCambiocomando, Resultado<int>>
 {
-    public async Task<ResultadoOperacion<int>> Ejecutar(CrearTipoCambiocomando solicitud, CancellationToken ct)
+    public async Task<Resultado<int>> Ejecutar(CrearTipoCambiocomando solicitud, CancellationToken ct)
     {
         var ctx = solicitud.Contexto;
         if (await repositorio.ExistePorMonedaIdOrigenIdDestino(ctx.OrganizacionId, solicitud.IdMonedaOrigen, solicitud.IdMonedaDestino))
         {
-            return ResultadoOperacion<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un tipo de cambio con los mismo parámetros.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un tipo de cambio con los mismo parámetros.");
         }
         try
         {
@@ -35,10 +35,10 @@ public sealed class CrearTipoCambioManejador(
             );
             await repositorio.AgregarAsync(tipoCambio, ct);
             await unitOfWork.SaveChangesAsync(ct);
-            return ResultadoOperacion<int>.Ok(tipoCambio.Id);
+            return Resultado<int>.Ok(tipoCambio.Id);
         } catch (Exception ex)
         {
-            return ResultadoOperacion<int>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<int>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 }

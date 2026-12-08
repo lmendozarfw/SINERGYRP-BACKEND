@@ -12,37 +12,37 @@ public sealed record RegistrarFacturaProveedorSolicitud(
     string? RutaArchivoPdf, string? RutaArchivoXml, string? FolioValeRecepcionParcial);
 
 public sealed record RegistrarFacturaProveedorComando(ContextoOperacion Contexto, RegistrarFacturaProveedorSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<FacturaProveedorRespuesta>>;
+    : ISolicitud<Resultado<FacturaProveedorRespuesta>>;
 
 public sealed class RegistrarFacturaProveedorManejador(
     IFacturaProveedorRepositorio facturas,
     IOrdenCompraRepositorio ordenes,
     IRecepcionCompraRepositorio recepciones,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<RegistrarFacturaProveedorComando, ResultadoOperacion<FacturaProveedorRespuesta>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<RegistrarFacturaProveedorComando, Resultado<FacturaProveedorRespuesta>>
 {
-    public async Task<ResultadoOperacion<FacturaProveedorRespuesta>> Ejecutar(RegistrarFacturaProveedorComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<FacturaProveedorRespuesta>> Ejecutar(RegistrarFacturaProveedorComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         var datos = solicitud.Solicitud;
         var uuid = datos.Uuid.Trim();
         if (await facturas.ExistePorUuidAsync(ctx.OrganizacionId, uuid, cancellationToken))
-            return ResultadoOperacion<FacturaProveedorRespuesta>.Falla(ErrorOperacion.Duplicado, "El UUID ya está registrado.");
+            return Resultado<FacturaProveedorRespuesta>.Falla(ErrorOperacion.Duplicado, "El UUID ya está registrado.");
 
         var orden = await ordenes.ObtenerPorIdAsync(datos.OrdenCompraId, ctx.OrganizacionId, cancellationToken);
         if (orden is null)
-            return ResultadoOperacion<FacturaProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Orden de compra no encontrada.");
+            return Resultado<FacturaProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Orden de compra no encontrada.");
 
         RecepcionCompra? recepcion = null;
         if (datos.RecepcionCompraId is int recepcionId)
         {
             recepcion = await recepciones.ObtenerConPartidasAsync(recepcionId, cancellationToken);
             if (recepcion is null || recepcion.OrdenCompraId != orden.Id)
-                return ResultadoOperacion<FacturaProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Recepción no encontrada para la orden.");
+                return Resultado<FacturaProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Recepción no encontrada para la orden.");
         }
 
         var motivo = ValidacionTripartita.Evaluar(orden, recepcion, datos.ProveedorId, datos.Subtotal);
         if (motivo is not null)
-            return ResultadoOperacion<FacturaProveedorRespuesta>.Falla(ErrorOperacion.Validacion, motivo);
+            return Resultado<FacturaProveedorRespuesta>.Falla(ErrorOperacion.Validacion, motivo);
 
         try
         {
@@ -54,11 +54,11 @@ public sealed class RegistrarFacturaProveedorManejador(
             factura.MarcarValidada(ctx.UsuarioId);
             facturas.Agregar(factura);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<FacturaProveedorRespuesta>.Ok(Mapa(factura));
+            return Resultado<FacturaProveedorRespuesta>.Ok(Mapa(factura));
         }
         catch (ArgumentException ex)
         {
-            return ResultadoOperacion<FacturaProveedorRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<FacturaProveedorRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 

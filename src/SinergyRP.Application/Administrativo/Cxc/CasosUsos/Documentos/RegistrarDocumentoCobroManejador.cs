@@ -12,22 +12,22 @@ public sealed record RegistrarDocumentoCobroSolicitud(
     string Moneda, string? RutaArchivoPdf, string? RutaArchivoXml);
 
 public sealed record RegistrarDocumentoCobroComando(ContextoOperacion Contexto, RegistrarDocumentoCobroSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<DocumentoCobroRespuesta>>;
+    : ISolicitud<Resultado<DocumentoCobroRespuesta>>;
 
 public sealed class RegistrarDocumentoCobroManejador(
     IDocumentoCobroRepositorio documentos,
     IClienteRepositorio clientes,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<RegistrarDocumentoCobroComando, ResultadoOperacion<DocumentoCobroRespuesta>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<RegistrarDocumentoCobroComando, Resultado<DocumentoCobroRespuesta>>
 {
-    public async Task<ResultadoOperacion<DocumentoCobroRespuesta>> Ejecutar(RegistrarDocumentoCobroComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<DocumentoCobroRespuesta>> Ejecutar(RegistrarDocumentoCobroComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         var datos = solicitud.Solicitud;
         var uuid = datos.Uuid.Trim();
         if (await clientes.ObtenerPorIdAsync(datos.ClienteId, ctx.OrganizacionId, cancellationToken) is null)
-            return ResultadoOperacion<DocumentoCobroRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Cliente no encontrado.");
+            return Resultado<DocumentoCobroRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Cliente no encontrado.");
         if (await documentos.ExistePorUuidAsync(ctx.OrganizacionId, uuid, cancellationToken))
-            return ResultadoOperacion<DocumentoCobroRespuesta>.Falla(ErrorOperacion.Duplicado, "El UUID ya está registrado.");
+            return Resultado<DocumentoCobroRespuesta>.Falla(ErrorOperacion.Duplicado, "El UUID ya está registrado.");
 
         try
         {
@@ -37,11 +37,11 @@ public sealed class RegistrarDocumentoCobroManejador(
             documento.DefinirVencimiento(datos.FechaVencimiento, datos.RutaArchivoPdf, datos.RutaArchivoXml);
             documentos.Agregar(documento);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<DocumentoCobroRespuesta>.Ok(Mapa(documento));
+            return Resultado<DocumentoCobroRespuesta>.Ok(Mapa(documento));
         }
         catch (ArgumentException ex)
         {
-            return ResultadoOperacion<DocumentoCobroRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<DocumentoCobroRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 

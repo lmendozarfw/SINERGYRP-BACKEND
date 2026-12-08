@@ -21,7 +21,7 @@ public abstract class ControladorApi : ControllerBase
         return true;
     }
 
-    protected IActionResult Responder<T>(ResultadoOperacion<T> resultado) =>
+    protected IActionResult Responder<T>(Resultado<T> resultado) =>
         resultado.Exito ? Ok(resultado.Datos) : Problema(resultado.Error!.Value, resultado.Detalle);
 
     protected IActionResult Problema(ErrorOperacion error, string? detalle) => error switch

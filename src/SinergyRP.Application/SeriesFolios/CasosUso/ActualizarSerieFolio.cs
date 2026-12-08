@@ -14,20 +14,20 @@ public sealed record ActualizarSerieFolioSolicitud(
 public sealed record ActualizarSerieFolioComando(
     ContextoOperacion Contexto,
     ActualizarSerieFolioSolicitud Solicitud
-) : ISolicitud<ResultadoOperacion<int>>;
+) : ISolicitud<Resultado<int>>;
 
 public sealed class ActualizarSerieFolioManejador(
     ISerieFolioRepositorio repositorio,
     IUnitOfWork unitOfWork
-) : IManejadorSolicitud<ActualizarSerieFolioComando, ResultadoOperacion<int>>
+) : IManejadorSolicitud<ActualizarSerieFolioComando, Resultado<int>>
 {
-    public async Task<ResultadoOperacion<int>> Ejecutar(ActualizarSerieFolioComando solicitud, CancellationToken ct)
+    public async Task<Resultado<int>> Ejecutar(ActualizarSerieFolioComando solicitud, CancellationToken ct)
     {
         var datos = solicitud.Solicitud;
         var serieFolio = await repositorio.ObtenerPorIdAsync(datos.Id, ct);
         if (serieFolio is null)
         {
-            return ResultadoOperacion<int>.Falla(ErrorOperacion.NoEncontrado, "Serie no encontrada.");
+            return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "Serie no encontrada.");
         }
         serieFolio.Actualizar(
             datos.IdUnidadNegocio,
@@ -36,6 +36,6 @@ public sealed class ActualizarSerieFolioManejador(
         );
         await repositorio.ActualizarAsync(serieFolio, ct);
         await unitOfWork.SaveChangesAsync(ct);
-        return ResultadoOperacion<int>.Ok(serieFolio.Id);
+        return Resultado<int>.Ok(serieFolio.Id);
     }
 }

@@ -23,16 +23,16 @@ public sealed record CrearClienteSolicitud(
     string? Observaciones = null);
 
 public sealed record CrearClienteComando(ContextoOperacion Contexto, CrearClienteSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<ClienteRespuesta>>;
+    : ISolicitud<Resultado<ClienteRespuesta>>;
 
 public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnitOfWork unitOfWork)
-    : IManejadorSolicitud<CrearClienteComando, ResultadoOperacion<ClienteRespuesta>>
+    : IManejadorSolicitud<CrearClienteComando, Resultado<ClienteRespuesta>>
 {
-    public async Task<ResultadoOperacion<ClienteRespuesta>> Ejecutar(CrearClienteComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<ClienteRespuesta>> Ejecutar(CrearClienteComando solicitud, CancellationToken cancellationToken)
     {
         var codigo = solicitud.Solicitud.Codigo.Trim();
         if (await repositorio.ExistePorCodigoAsync(solicitud.Contexto.OrganizacionId, codigo, cancellationToken))
-            return ResultadoOperacion<ClienteRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese código.");
+            return Resultado<ClienteRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese código.");
 
         var cliente = new Cliente(
             solicitud.Contexto.OrganizacionId,
@@ -54,7 +54,7 @@ public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnit
             solicitud.Solicitud.Observaciones);
         repositorio.Agregar(cliente);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return ResultadoOperacion<ClienteRespuesta>.Ok(Mapa(cliente));
+        return Resultado<ClienteRespuesta>.Ok(Mapa(cliente));
     }
 
     internal static ClienteRespuesta Mapa(Cliente cliente) =>

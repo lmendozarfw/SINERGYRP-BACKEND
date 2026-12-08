@@ -6,20 +6,20 @@ namespace SinergyRP.Application.Administrativo.Cxc.CasosUsos.Reportes;
 
 public sealed record EstadoCuentaCxcRespuesta(int ClienteId, string RazonSocial, decimal SaldoTotal, IReadOnlyList<DocumentoCobroRespuesta> Documentos);
 
-public sealed record EstadoCuentaCxcConsulta(ContextoOperacion Contexto, int ClienteId) : ISolicitud<ResultadoOperacion<EstadoCuentaCxcRespuesta>>;
+public sealed record EstadoCuentaCxcConsulta(ContextoOperacion Contexto, int ClienteId) : ISolicitud<Resultado<EstadoCuentaCxcRespuesta>>;
 
 public sealed class EstadoCuentaCxcManejador(IClienteRepositorio clientes, IDocumentoCobroRepositorio documentos)
-    : IManejadorSolicitud<EstadoCuentaCxcConsulta, ResultadoOperacion<EstadoCuentaCxcRespuesta>>
+    : IManejadorSolicitud<EstadoCuentaCxcConsulta, Resultado<EstadoCuentaCxcRespuesta>>
 {
-    public async Task<ResultadoOperacion<EstadoCuentaCxcRespuesta>> Ejecutar(EstadoCuentaCxcConsulta solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<EstadoCuentaCxcRespuesta>> Ejecutar(EstadoCuentaCxcConsulta solicitud, CancellationToken cancellationToken)
     {
         var cliente = await clientes.ObtenerPorIdAsync(solicitud.ClienteId, solicitud.Contexto.OrganizacionId, cancellationToken);
         if (cliente is null)
-            return ResultadoOperacion<EstadoCuentaCxcRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Cliente no encontrado.");
+            return Resultado<EstadoCuentaCxcRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Cliente no encontrado.");
         var lista = (await documentos.ListarAsync(solicitud.Contexto.OrganizacionId, cliente.Id, false, cancellationToken))
             .Select(RegistrarDocumentoCobroManejador.Mapa)
             .ToList();
-        return ResultadoOperacion<EstadoCuentaCxcRespuesta>.Ok(
+        return Resultado<EstadoCuentaCxcRespuesta>.Ok(
             new EstadoCuentaCxcRespuesta(cliente.Id, cliente.RazonSocial, lista.Sum(d => d.SaldoPendiente), lista));
     }
 }

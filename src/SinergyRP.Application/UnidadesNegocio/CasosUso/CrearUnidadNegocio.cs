@@ -8,20 +8,20 @@ public sealed record CrearUnidadNegocioSolicitud(string Codigo, string Nombre);
 
 public sealed record CrearUnidadNegocioComando(
     ContextoOperacion Contexto,
-    CrearUnidadNegocioSolicitud Solicitud) : ISolicitud<ResultadoOperacion<int>>;
+    CrearUnidadNegocioSolicitud Solicitud) : ISolicitud<Resultado<int>>;
 
 public sealed class CrearUnidadNegocioManejador(
     IUnidadNegocioRepositorio repositorio,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearUnidadNegocioComando, ResultadoOperacion<int>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearUnidadNegocioComando, Resultado<int>>
 {
-    public async Task<ResultadoOperacion<int>> Ejecutar(CrearUnidadNegocioComando solicitud, CancellationToken ct)
+    public async Task<Resultado<int>> Ejecutar(CrearUnidadNegocioComando solicitud, CancellationToken ct)
     {
         var ctx = solicitud.Contexto;
         var codigo = solicitud.Solicitud.Codigo.Trim().ToUpperInvariant();
 
         if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, ct))
         {
-            return ResultadoOperacion<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una unidad de negocio con ese código en la organización.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una unidad de negocio con ese código en la organización.");
         }
 
         var unidadNegocio = new UnidadNegocio(
@@ -32,6 +32,6 @@ public sealed class CrearUnidadNegocioManejador(
 
         repositorio.Agregar(unidadNegocio);
         await unitOfWork.SaveChangesAsync(ct);
-        return ResultadoOperacion<int>.Ok(unidadNegocio.Id);
+        return Resultado<int>.Ok(unidadNegocio.Id);
     }
 }

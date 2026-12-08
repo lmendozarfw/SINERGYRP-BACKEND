@@ -8,4 +8,5 @@ public interface IPaisRepositorio : IRepositorio<Pais>
     void Agregar(Pais pais);
     Task<bool> ExistePorCodigoAsync(string codigo, CancellationToken cancellationToken);
     Task<bool> ExistePorCodigoAsync(string codigo, int idExcluir, CancellationToken cancellationToken);
+    Task<ICollection<Pais>> ObtenerParaSelectorAsync(CancellationToken cancellationToken);
 }

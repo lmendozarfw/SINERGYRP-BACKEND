@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Paises;
 using SinergyRP.Application.Mediador;
 
@@ -17,7 +18,15 @@ public sealed class PaisesControlador(IMediador mediador) : ControladorAutentica
     public async Task<IActionResult> Listar([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Ok(await mediador.Enviar(new ListarPaisesConsulta(ctx, new PaginacionDto(pagina, registros)), ct));
+        var resultado = await mediador.Enviar(new ListarPaisesConsulta(ctx, new PaginacionDto(pagina, registros)), ct);
+        return Ok(resultado);
+    }
+
+    [HttpGet("selector")]
+    public async Task<IActionResult> ListarPaisesSelector(CancellationToken ct)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Responder(await mediador.Enviar(new ListarPaisesSelectorSolicitud(), ct));
     }
 
     [HttpGet("{id:int}")]

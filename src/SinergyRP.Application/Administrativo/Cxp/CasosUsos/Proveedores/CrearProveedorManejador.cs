@@ -10,18 +10,18 @@ public sealed record CrearProveedorSolicitud(
     int RegimenFiscalId, int? MonedaPredeterminadaId, bool EsPagoContrarrecibo, int? MonedaCuentaId, string? Clabe, string? Banco);
 
 public sealed record CrearProveedorComando(ContextoOperacion Contexto, CrearProveedorSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<ProveedorRespuesta>>;
+    : ISolicitud<Resultado<ProveedorRespuesta>>;
 
 public sealed class CrearProveedorManejador(IProveedorRepositorio repositorio, IUnitOfWork unitOfWork)
-    : IManejadorSolicitud<CrearProveedorComando, ResultadoOperacion<ProveedorRespuesta>>
+    : IManejadorSolicitud<CrearProveedorComando, Resultado<ProveedorRespuesta>>
 {
-    public async Task<ResultadoOperacion<ProveedorRespuesta>> Ejecutar(CrearProveedorComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<ProveedorRespuesta>> Ejecutar(CrearProveedorComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         var datos = solicitud.Solicitud;
         var codigo = datos.Codigo.Trim();
         if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, cancellationToken))
-            return ResultadoOperacion<ProveedorRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un proveedor con ese código.");
+            return Resultado<ProveedorRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un proveedor con ese código.");
 
         try
         {
@@ -39,17 +39,17 @@ public sealed class CrearProveedorManejador(IProveedorRepositorio repositorio, I
             if (!string.IsNullOrWhiteSpace(datos.Banco))
             {
                 if (datos.MonedaCuentaId is not int monedaCuentaId)
-                    return ResultadoOperacion<ProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "La cuenta bancaria requiere moneda.");
+                    return Resultado<ProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "La cuenta bancaria requiere moneda.");
                 proveedor.AgregarCuentaBancaria(datos.Banco, monedaCuentaId, datos.Clabe, ctx.UsuarioId);
             }
 
             repositorio.Agregar(proveedor);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<ProveedorRespuesta>.Ok(Mapa(proveedor));
+            return Resultado<ProveedorRespuesta>.Ok(Mapa(proveedor));
         }
         catch (ArgumentException ex)
         {
-            return ResultadoOperacion<ProveedorRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<ProveedorRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 

@@ -27,11 +27,11 @@ public enum ErrorOperacion
 }
 
 /// <summary>Resultado de una operación de aplicación, con dato o detalle del fallo.</summary>
-public sealed record ResultadoOperacion<T>(T? Datos, ErrorOperacion? Error, string? Detalle)
+public sealed record Resultado<T>(T? Datos, ErrorOperacion? Error, string? Detalle)
 {
     public bool Exito => Error is null;
-    public static ResultadoOperacion<T> Ok(T datos) => new(datos, null, null);
-    public static ResultadoOperacion<T> Falla(ErrorOperacion error, string detalle) => new(default, error, detalle);
+    public static Resultado<T> Ok(T datos) => new(datos, null, null);
+    public static Resultado<T> Falla(ErrorOperacion error, string detalle) => new(default, error, detalle);
 }
 
 /// <summary>Calcula la corrida financiera del día 15 o 30 a partir de una fecha.</summary>

@@ -11,23 +11,23 @@ public sealed record DetalleProgramacionPagoSolicitud(int FacturaProveedorId, de
 public sealed record CrearProgramacionPagoSolicitud(string Folio, DateOnly FechaProgramacion, IReadOnlyList<DetalleProgramacionPagoSolicitud> Detalles);
 
 public sealed record CrearProgramacionPagoComando(ContextoOperacion Contexto, CrearProgramacionPagoSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<ProgramacionPagoRespuesta>>;
+    : ISolicitud<Resultado<ProgramacionPagoRespuesta>>;
 
 public sealed class CrearProgramacionPagoManejador(
     IProgramacionPagoRepositorio programaciones,
     IFacturaProveedorRepositorio facturas,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearProgramacionPagoComando, ResultadoOperacion<ProgramacionPagoRespuesta>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<CrearProgramacionPagoComando, Resultado<ProgramacionPagoRespuesta>>
 {
-    public async Task<ResultadoOperacion<ProgramacionPagoRespuesta>> Ejecutar(CrearProgramacionPagoComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<ProgramacionPagoRespuesta>> Ejecutar(CrearProgramacionPagoComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         if (!ctx.Roles.Contains(RolesFlujoTesoreria.Tesoreria))
-            return ResultadoOperacion<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.NoAutorizado, "Se requiere el rol TESORERIA.");
+            return Resultado<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.NoAutorizado, "Se requiere el rol TESORERIA.");
 
         var datos = solicitud.Solicitud;
         var folio = datos.Folio.Trim();
         if (await programaciones.ExistePorFolioAsync(ctx.OrganizacionId, folio, cancellationToken))
-            return ResultadoOperacion<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una programación con ese folio.");
+            return Resultado<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe una programación con ese folio.");
 
         try
         {
@@ -36,22 +36,22 @@ public sealed class CrearProgramacionPagoManejador(
             {
                 var factura = await facturas.ObtenerPorIdAsync(detalle.FacturaProveedorId, ctx.OrganizacionId, cancellationToken);
                 if (factura is null)
-                    return ResultadoOperacion<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Una factura de la programación no existe.");
+                    return Resultado<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Una factura de la programación no existe.");
                 if (factura.Estado is EstadoFacturaProveedor.Rechazada or EstadoFacturaProveedor.Cancelada or EstadoFacturaProveedor.Capturada or EstadoFacturaProveedor.Pagada)
-                    return ResultadoOperacion<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.EstadoInvalido, $"La factura {factura.Folio} no se puede programar.");
+                    return Resultado<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.EstadoInvalido, $"La factura {factura.Folio} no se puede programar.");
                 if (detalle.MontoProgramado > factura.SaldoPendiente)
-                    return ResultadoOperacion<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.Validacion, $"El monto de la factura {factura.Folio} supera el saldo.");
+                    return Resultado<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.Validacion, $"El monto de la factura {factura.Folio} supera el saldo.");
                 programacion.AgregarDetalle(factura.Id, detalle.MontoProgramado, detalle.IncluirEnPago);
                 if (detalle.IncluirEnPago)
                     factura.MarcarProgramada(datos.FechaProgramacion, ctx.UsuarioId);
             }
             programaciones.Agregar(programacion);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<ProgramacionPagoRespuesta>.Ok(Mapa(programacion));
+            return Resultado<ProgramacionPagoRespuesta>.Ok(Mapa(programacion));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return ResultadoOperacion<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
+            return Resultado<ProgramacionPagoRespuesta>.Falla(ErrorOperacion.Validacion, ex.Message);
         }
     }
 

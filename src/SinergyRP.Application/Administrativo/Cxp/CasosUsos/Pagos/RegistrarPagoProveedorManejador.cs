@@ -15,40 +15,40 @@ public sealed record RegistrarPagoProveedorSolicitud(
 public sealed record PagoProveedorRespuesta(int Id, string Folio, DateOnly FechaPago, decimal Monto, string? ReferenciaBancaria);
 
 public sealed record RegistrarPagoProveedorComando(ContextoOperacion Contexto, RegistrarPagoProveedorSolicitud Solicitud)
-    : ISolicitud<ResultadoOperacion<PagoProveedorRespuesta>>;
+    : ISolicitud<Resultado<PagoProveedorRespuesta>>;
 
 public sealed class RegistrarPagoProveedorManejador(
     IPagoProveedorRepositorio pagos,
     IProveedorRepositorio proveedores,
     IFacturaProveedorRepositorio facturas,
     IProgramacionPagoRepositorio programaciones,
-    IUnitOfWork unitOfWork) : IManejadorSolicitud<RegistrarPagoProveedorComando, ResultadoOperacion<PagoProveedorRespuesta>>
+    IUnitOfWork unitOfWork) : IManejadorSolicitud<RegistrarPagoProveedorComando, Resultado<PagoProveedorRespuesta>>
 {
-    public async Task<ResultadoOperacion<PagoProveedorRespuesta>> Ejecutar(RegistrarPagoProveedorComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<PagoProveedorRespuesta>> Ejecutar(RegistrarPagoProveedorComando solicitud, CancellationToken cancellationToken)
     {
         var ctx = solicitud.Contexto;
         var datos = solicitud.Solicitud;
         if (!ctx.Roles.Contains(RolesFlujoTesoreria.Tesoreria))
-            return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.NoAutorizado, "Se requiere el rol TESORERIA.");
+            return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.NoAutorizado, "Se requiere el rol TESORERIA.");
 
         var proveedor = await proveedores.ObtenerPorIdAsync(datos.ProveedorId, ctx.OrganizacionId, cancellationToken);
         if (proveedor is null)
-            return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Proveedor no encontrado.");
+            return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Proveedor no encontrado.");
         if (proveedor.EsPagoContrarrecibo && !datos.ContrarreciboLiberado)
-            return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "El proveedor exige contrarrecibo liberado para pagar.");
+            return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "El proveedor exige contrarrecibo liberado para pagar.");
         if (await pagos.ExistePorFolioAsync(ctx.OrganizacionId, datos.Folio.Trim(), cancellationToken))
-            return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un pago con ese folio.");
+            return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un pago con ese folio.");
         if (datos.Aplicaciones.Sum(a => a.MontoAplicado) != datos.Monto)
-            return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "La suma de aplicaciones debe ser igual al monto del pago.");
+            return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "La suma de aplicaciones debe ser igual al monto del pago.");
 
         ProgramacionPago? programacion = null;
         if (datos.ProgramacionPagoId is int programacionId)
         {
             programacion = await programaciones.ObtenerPorIdAsync(programacionId, ctx.OrganizacionId, cancellationToken);
             if (programacion is null)
-                return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Programación no encontrada.");
+                return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Programación no encontrada.");
             if (programacion.Estado != EstadoProgramacionPago.Autorizada)
-                return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.EstadoInvalido, "El pago exige una programación autorizada.");
+                return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.EstadoInvalido, "El pago exige una programación autorizada.");
         }
 
         try
@@ -59,18 +59,18 @@ public sealed class RegistrarPagoProveedorManejador(
             {
                 var factura = await facturas.ObtenerPorIdAsync(aplicacion.FacturaProveedorId, ctx.OrganizacionId, cancellationToken);
                 if (factura is null || factura.ProveedorId != proveedor.Id)
-                    return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "Una factura no pertenece al proveedor.");
+                    return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.Validacion, "Una factura no pertenece al proveedor.");
                 factura.AplicarPago(aplicacion.MontoAplicado, datos.FechaPago, ctx.UsuarioId);
                 pago.AgregarAplicacion(factura.Id, aplicacion.MontoAplicado);
             }
             programacion?.MarcarEjecutada(ctx.UsuarioId);
             pagos.Agregar(pago);
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return ResultadoOperacion<PagoProveedorRespuesta>.Ok(new PagoProveedorRespuesta(pago.Id, pago.Folio, pago.FechaPago, pago.Monto, pago.ReferenciaBancaria));
+            return Resultado<PagoProveedorRespuesta>.Ok(new PagoProveedorRespuesta(pago.Id, pago.Folio, pago.FechaPago, pago.Monto, pago.ReferenciaBancaria));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return ResultadoOperacion<PagoProveedorRespuesta>.Falla(ErrorOperacion.EstadoInvalido, ex.Message);
+            return Resultado<PagoProveedorRespuesta>.Falla(ErrorOperacion.EstadoInvalido, ex.Message);
         }
     }
 }

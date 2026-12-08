@@ -4,18 +4,18 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Paises;
 
-public sealed record EliminarPaisComando(int Id) : ISolicitud<ResultadoOperacion<int>>;
+public sealed record EliminarPaisComando(int Id) : ISolicitud<Resultado<int>>;
 
-public sealed class EliminarPaisManejador(IPaisRepositorio repositorio, IUnitOfWork unitOfWork) : IManejadorSolicitud<EliminarPaisComando, ResultadoOperacion<int>>
+public sealed class EliminarPaisManejador(IPaisRepositorio repositorio, IUnitOfWork unitOfWork) : IManejadorSolicitud<EliminarPaisComando, Resultado<int>>
 {
-    public async Task<ResultadoOperacion<int>> Ejecutar(EliminarPaisComando solicitud, CancellationToken ct)
+    public async Task<Resultado<int>> Ejecutar(EliminarPaisComando solicitud, CancellationToken ct)
     {
         var pais = await repositorio.ObtenerPorIdAsync(solicitud.Id, ct);
         if (pais is null)
-            return ResultadoOperacion<int>.Falla(ErrorOperacion.NoEncontrado, "País no encontrado.");
+            return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "País no encontrado.");
 
         await repositorio.EliminarAsync(pais, ct);
         await unitOfWork.SaveChangesAsync(ct);
-        return ResultadoOperacion<int>.Ok(pais.Id);
+        return Resultado<int>.Ok(pais.Id);
     }
 }
