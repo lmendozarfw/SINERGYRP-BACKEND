@@ -8,7 +8,9 @@ public sealed record CrearUnidadNegocioSolicitud(string Codigo, string Nombre);
 
 public sealed record CrearUnidadNegocioComando(
     ContextoOperacion Contexto,
-    CrearUnidadNegocioSolicitud Solicitud) : ISolicitud<Resultado<int>>;
+    string Codigo, 
+    string Nombre
+) : ISolicitud<Resultado<int>>;
 
 public sealed class CrearUnidadNegocioManejador(
     IUnidadNegocioRepositorio repositorio,
@@ -17,7 +19,7 @@ public sealed class CrearUnidadNegocioManejador(
     public async Task<Resultado<int>> Ejecutar(CrearUnidadNegocioComando solicitud, CancellationToken ct)
     {
         var ctx = solicitud.Contexto;
-        var codigo = solicitud.Solicitud.Codigo.Trim().ToUpperInvariant();
+        var codigo = solicitud.Codigo.Trim().ToUpperInvariant();
 
         if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, ct))
         {
@@ -27,7 +29,7 @@ public sealed class CrearUnidadNegocioManejador(
         var unidadNegocio = new UnidadNegocio(
             ctx.OrganizacionId,
             codigo,
-            solicitud.Solicitud.Nombre,
+            solicitud.Nombre,
             ctx.UsuarioId);
 
         repositorio.Agregar(unidadNegocio);

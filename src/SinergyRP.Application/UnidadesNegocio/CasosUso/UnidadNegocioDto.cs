@@ -20,3 +20,8 @@ public sealed record UnidadNegocioDto(
         unidadNegocio.FechaCreacion,
         unidadNegocio.FechaActualizacion);
 }
+
+public sealed record UnidadNegocioSelectorDto(
+    int Id,
+    string Nombre
+);

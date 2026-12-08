@@ -11,7 +11,11 @@ public sealed class UnidadesNegocioControlador(IMediador mediador) : Controlador
     public async Task<IActionResult> Crear(CrearUnidadNegocioSolicitud solicitud, CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Responder(await mediador.Enviar(new CrearUnidadNegocioComando(ctx, solicitud), ct));
+        return Responder(await mediador.Enviar(new CrearUnidadNegocioComando(
+            ctx,
+            solicitud.Codigo,
+            solicitud.Nombre
+        ), ct));
     }
 
     [HttpGet]
@@ -32,7 +36,12 @@ public sealed class UnidadesNegocioControlador(IMediador mediador) : Controlador
     public async Task<IActionResult> Actualizar(int id, ActualizarUnidadNegocioSolicitud solicitud, CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Responder(await mediador.Enviar(new ActualizarUnidadNegocioComando(ctx, solicitud with { Id = id }), ct));
+        return Responder(await mediador.Enviar(new ActualizarUnidadNegocioComando(
+            ctx,
+            id,
+            solicitud.Codigo,
+            solicitud.Nombre
+        ), ct));
     }
 
     [HttpDelete("{id:int}")]

@@ -11,7 +11,12 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAutentic
     public async Task<IActionResult> CrearMoneda(CrearMonedaSolicitud solicitud, CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Responder(await mediador.Enviar(new CrearMonedaComando(ctx, solicitud), ct));
+        return Responder(await mediador.Enviar(new CrearMonedaComando(
+            ctx,
+            solicitud.Codigo,
+            solicitud.Nombre,
+            solicitud.Decimales
+        ), ct));
     }
 
     [HttpGet]
@@ -33,7 +38,13 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAutentic
     public async Task<IActionResult> ActualizarMoneda(int id, ActualizarMonedaSolicitud solicitud, CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        var comando = new ActualizarMonedaComando(ctx, solicitud with { Id = id });
+        var comando = new ActualizarMonedaComando(
+            ctx,
+            id,
+            solicitud.Codigo,
+            solicitud.Nombre,
+            solicitud.Decimales
+        );
         return Responder(await mediador.Enviar(comando, ct));
     }
 

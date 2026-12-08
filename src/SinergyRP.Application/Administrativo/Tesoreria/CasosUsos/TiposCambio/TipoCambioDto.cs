@@ -5,5 +5,5 @@ public record TipoCambioDto(
     string MonedaOrigen, 
     string MonedaDestino, 
     DateOnly Fecha, 
-    Decimal TipoCambio
+    decimal TipoCambio
 );

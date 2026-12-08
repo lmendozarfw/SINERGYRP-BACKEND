@@ -12,7 +12,7 @@ public class OrganizacionesControlador(IMediador mediador) : ControladorApi
     [HttpGet("selector")]
     public async Task<IActionResult> ListarOrganizacionesSelector(CancellationToken ct)
     {
-        return Responder(await mediador.Enviar(new ListarOrganizacionesSelectorSolicitud(), ct));
+        return Responder(await mediador.Enviar(new ListarOrganizacionesSelectorConsulta(), ct));
     }
 
     [HttpGet("por-usuario")]
@@ -20,6 +20,6 @@ public class OrganizacionesControlador(IMediador mediador) : ControladorApi
     public async Task<IActionResult> ListarOrganizacionesPorUsuario(CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Ok(await mediador.Enviar(new OrganizacionesPorUsuarioSolicitud(ctx), ct));
+        return Ok(await mediador.Enviar(new OrganizacionesPorUsuarioConsulta(ctx), ct));
     }
 }

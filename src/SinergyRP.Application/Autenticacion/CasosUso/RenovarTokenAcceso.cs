@@ -6,7 +6,7 @@ using SinergyRP.Application.Seguridad.Repositorios;
 
 namespace SinergyRP.Application.Autenticacion.CasosUso;
 
-public sealed record RenovarTokenAccesoSolicitud(
+public sealed record RenovarTokenAccesoConsulta(
     string TokenRenovacion
 ) : ISolicitud<Resultado<RespuestaInicioSesionDto>>;
 
@@ -17,9 +17,9 @@ public sealed class RenovarTokenAccesoManejador
     IGeneradorJWT generadorJWT,
     IUsuarioRepositorio usuarioRepositorio,
     IUnitOfWork unitOfWork
-) : IManejadorSolicitud<RenovarTokenAccesoSolicitud, Resultado<RespuestaInicioSesionDto>>
+) : IManejadorSolicitud<RenovarTokenAccesoConsulta, Resultado<RespuestaInicioSesionDto>>
 {
-    public async Task<Resultado<RespuestaInicioSesionDto>> Ejecutar(RenovarTokenAccesoSolicitud solicitud, CancellationToken ct)
+    public async Task<Resultado<RespuestaInicioSesionDto>> Ejecutar(RenovarTokenAccesoConsulta solicitud, CancellationToken ct)
     {
         // Validar sesion desde la cookie
         var tokenRenovacionHash = generadorTokensRenovacion.Hashear(solicitud.TokenRenovacion);

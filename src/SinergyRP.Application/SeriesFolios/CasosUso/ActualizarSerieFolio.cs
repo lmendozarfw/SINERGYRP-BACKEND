@@ -13,7 +13,10 @@ public sealed record ActualizarSerieFolioSolicitud(
 
 public sealed record ActualizarSerieFolioComando(
     ContextoOperacion Contexto,
-    ActualizarSerieFolioSolicitud Solicitud
+    int Id,
+    int IdUnidadNegocio,
+    TipoDocumentoSerieFolio TipoDocumento,
+    string Serie
 ) : ISolicitud<Resultado<int>>;
 
 public sealed class ActualizarSerieFolioManejador(
@@ -23,16 +26,15 @@ public sealed class ActualizarSerieFolioManejador(
 {
     public async Task<Resultado<int>> Ejecutar(ActualizarSerieFolioComando solicitud, CancellationToken ct)
     {
-        var datos = solicitud.Solicitud;
-        var serieFolio = await repositorio.ObtenerPorIdAsync(datos.Id, ct);
+        var serieFolio = await repositorio.ObtenerPorIdAsync(solicitud.Id, ct);
         if (serieFolio is null)
         {
             return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "Serie no encontrada.");
         }
         serieFolio.Actualizar(
-            datos.IdUnidadNegocio,
-            datos.TipoDocumento,
-            datos.Serie
+            solicitud.IdUnidadNegocio,
+            solicitud.TipoDocumento,
+            solicitud.Serie
         );
         await repositorio.ActualizarAsync(serieFolio, ct);
         await unitOfWork.SaveChangesAsync(ct);

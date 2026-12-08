@@ -3,16 +3,16 @@ using SinergyRP.Application.Seguridad.Repositorios;
 
 namespace SinergyRP.Application.Autenticacion.CasosUso;
 
-public sealed record CerrarTodasLasSesiones(
+public sealed record CerrarTodasLasSesionesComando(
 
 ) : ISolicitud<Resultado<bool>>;
 
 public sealed class CerrarTodasLasSesionesManejador
 (
     ISesionRepositorio sesionRepositorio
-) : IManejadorSolicitud<CerrarTodasLasSesiones, Resultado<bool>>
+) : IManejadorSolicitud<CerrarTodasLasSesionesComando, Resultado<bool>>
 {
-    public async Task<Resultado<bool>> Ejecutar(CerrarTodasLasSesiones solicitud, CancellationToken ct)
+    public async Task<Resultado<bool>> Ejecutar(CerrarTodasLasSesionesComando solicitud, CancellationToken ct)
     {
         await sesionRepositorio.RevocarTodasAsync(ct);
         return Resultado<bool>.Ok(true);

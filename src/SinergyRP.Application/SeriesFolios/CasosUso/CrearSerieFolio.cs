@@ -13,7 +13,10 @@ public sealed record CrearSerieFolioSolicitud(
 
 public sealed record CrearSerieFolioComando(
     ContextoOperacion Contexto,
-    CrearSerieFolioSolicitud Solicitud
+    int IdUnidadNegocio,
+    TipoDocumentoSerieFolio TipoDocumento,
+    string Serie,
+    int SiguienteFolio
 ) : ISolicitud<Resultado<int>>;
 
 public sealed class CrearSeriefolioManejador(
@@ -23,16 +26,15 @@ public sealed class CrearSeriefolioManejador(
 {
     public async Task<Resultado<int>> Ejecutar(CrearSerieFolioComando solicitud, CancellationToken ct)
     {
-        var datos = solicitud.Solicitud;
-        if (await repositorio.ExisteSeriePorUnidadNegocio(datos.IdUnidadNegocio, datos.Serie, ct))
+        if (await repositorio.ExisteSeriePorUnidadNegocio(solicitud.IdUnidadNegocio, solicitud.Serie, ct))
         {
             return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una serie con ese nombre en la unidad de negocio.");
         }
         var serie = new SerieFolio(
-            datos.IdUnidadNegocio,
-            datos.TipoDocumento,
-            datos.Serie,
-            datos.SiguienteFolio
+            solicitud.IdUnidadNegocio,
+            solicitud.TipoDocumento,
+            solicitud.Serie,
+            solicitud.SiguienteFolio
         );
         await repositorio.AgregarAsync(serie, ct);
         await unitOfWork.SaveChangesAsync(ct);

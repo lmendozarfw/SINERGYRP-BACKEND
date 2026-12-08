@@ -4,7 +4,7 @@ using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Application.Autorizacion.CasosUso.Organizacion;
 
-public sealed record OrganizacionesPorUsuarioSolicitud
+public sealed record OrganizacionesPorUsuarioConsulta
 (
     ContextoOperacion Contexto
 ) : ISolicitud<ICollection<OrganizacionSelectorDto>>;
@@ -12,9 +12,9 @@ public sealed record OrganizacionesPorUsuarioSolicitud
 public sealed class OrganizacionesPorUsuarioManejador
 (
     IOrganizacionRepositorio repositorio
-) : IManejadorSolicitud<OrganizacionesPorUsuarioSolicitud, ICollection<OrganizacionSelectorDto>>
+) : IManejadorSolicitud<OrganizacionesPorUsuarioConsulta, ICollection<OrganizacionSelectorDto>>
 {
-    public async Task<ICollection<OrganizacionSelectorDto>> Ejecutar(OrganizacionesPorUsuarioSolicitud solicitud, CancellationToken ct)
+    public async Task<ICollection<OrganizacionSelectorDto>> Ejecutar(OrganizacionesPorUsuarioConsulta solicitud, CancellationToken ct)
     {
         var idUsuario = solicitud.Contexto.UsuarioId;
         var organizaciones = await repositorio.ObtenerPorUsuario(idUsuario, ct);

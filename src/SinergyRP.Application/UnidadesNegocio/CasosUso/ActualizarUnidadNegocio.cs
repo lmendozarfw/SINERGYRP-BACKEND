@@ -7,7 +7,10 @@ public sealed record ActualizarUnidadNegocioSolicitud(int Id, string Codigo, str
 
 public sealed record ActualizarUnidadNegocioComando(
     ContextoOperacion Contexto,
-    ActualizarUnidadNegocioSolicitud Solicitud) : ISolicitud<Resultado<int>>;
+    int Id, 
+    string Codigo, 
+    string Nombre
+) : ISolicitud<Resultado<int>>;
 
 public sealed class ActualizarUnidadNegocioManejador(
     IUnidadNegocioRepositorio repositorio,
@@ -16,21 +19,20 @@ public sealed class ActualizarUnidadNegocioManejador(
     public async Task<Resultado<int>> Ejecutar(ActualizarUnidadNegocioComando solicitud, CancellationToken ct)
     {
         var ctx = solicitud.Contexto;
-        var datos = solicitud.Solicitud;
 
-        var unidadNegocio = await repositorio.ObtenerPorIdAsync(datos.Id, ctx.OrganizacionId, ct);
+        var unidadNegocio = await repositorio.ObtenerPorIdAsync(solicitud.Id, ctx.OrganizacionId, ct);
         if (unidadNegocio is null)
         {
             return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "Unidad de negocio no encontrada.");
         }
 
-        var codigo = datos.Codigo.Trim().ToUpperInvariant();
-        if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, datos.Id, ct))
+        var codigo = solicitud.Codigo.Trim().ToUpperInvariant();
+        if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, solicitud.Id, ct))
         {
             return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una unidad de negocio con ese código en la organización.");
         }
 
-        unidadNegocio.Actualizar(codigo, datos.Nombre, ctx.UsuarioId);
+        unidadNegocio.Actualizar(codigo, solicitud.Nombre, ctx.UsuarioId);
         await repositorio.ActualizarAsync(unidadNegocio, ct);
         await unitOfWork.SaveChangesAsync(ct);
         return Resultado<int>.Ok(unidadNegocio.Id);

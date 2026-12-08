@@ -5,7 +5,8 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.EmisoresFisca
 
 public sealed record ObtenerEmisorFiscalConsulta(
     ContextoOperacion Contexto,
-    int Id) : ISolicitud<Resultado<EmisorFiscalDto>>;
+    int Id
+) : ISolicitud<Resultado<EmisorFiscalDto>>;
 
 public sealed class ObtenerEmisorFiscalManejador(
     IEmisorFiscalRepositorio repositorio) : IManejadorSolicitud<ObtenerEmisorFiscalConsulta, Resultado<EmisorFiscalDto>>

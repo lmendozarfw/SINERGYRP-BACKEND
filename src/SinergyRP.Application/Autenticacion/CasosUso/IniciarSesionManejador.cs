@@ -8,7 +8,7 @@ using SinergyRP.Domain.Enumeraciones.Seguridad;
 
 namespace SinergyRP.Application.Autenticacion.CasosUso;
 
-public sealed record IniciarSesionSolicitud(
+public sealed record IniciarSesionComando(
     string Codigo,
     string Contrasena,
     int IdOrganizacion,
@@ -25,9 +25,9 @@ public sealed class IniciarSesionManejador(
     IGeneradorTokensRenovacion generadorTokensRenovacion,
     ISesionRepositorio sesionRepositorio,
     IUnitOfWork unitOfWork
-) : IManejadorSolicitud<IniciarSesionSolicitud, Resultado<RespuestaInicioSesionDto>>
+) : IManejadorSolicitud<IniciarSesionComando, Resultado<RespuestaInicioSesionDto>>
 {
-    public async Task<Resultado<RespuestaInicioSesionDto>> Ejecutar(IniciarSesionSolicitud solicitud, CancellationToken ct)
+    public async Task<Resultado<RespuestaInicioSesionDto>> Ejecutar(IniciarSesionComando solicitud, CancellationToken ct)
     {
         var codigo = solicitud.Codigo;
         var contrasena = solicitud.Contrasena;

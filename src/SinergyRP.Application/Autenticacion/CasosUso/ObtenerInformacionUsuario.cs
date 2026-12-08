@@ -3,16 +3,16 @@ using SinergyRP.Application.Seguridad.Repositorios;
 
 namespace SinergyRP.Application.Autenticacion.CasosUso;
 
-public sealed record ObtenerInformacionUsuario(
+public sealed record ObtenerInformacionUsuarioComando(
     ContextoOperacion contexto
 ) : ISolicitud<Resultado<RespuestaYoDto>>;
 
 public sealed class ObtenerInformacionUsuarioManejador
 (
     IUsuarioRepositorio usuarioRepositorio
-) : IManejadorSolicitud<ObtenerInformacionUsuario, Resultado<RespuestaYoDto>>
+) : IManejadorSolicitud<ObtenerInformacionUsuarioComando, Resultado<RespuestaYoDto>>
 {
-    public async Task<Resultado<RespuestaYoDto>> Ejecutar(ObtenerInformacionUsuario solicitud, CancellationToken ct)
+    public async Task<Resultado<RespuestaYoDto>> Ejecutar(ObtenerInformacionUsuarioComando solicitud, CancellationToken ct)
     {
         var idUsuario = solicitud.contexto.UsuarioId;
         var idOrganizacion = solicitud.contexto.OrganizacionId;

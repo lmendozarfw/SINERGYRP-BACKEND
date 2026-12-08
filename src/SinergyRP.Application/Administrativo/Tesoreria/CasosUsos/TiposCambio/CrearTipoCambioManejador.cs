@@ -2,6 +2,14 @@ using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
+public sealed record CrearTipoCambioSolicitud(
+    int IdMonedaOrigen,
+    int IdMonedaDestino,
+    DateOnly Fecha,
+    decimal TipoCambio,
+    string? Fuente
+);
+
 public record CrearTipoCambiocomando(
     ContextoOperacion Contexto,
     int IdMonedaOrigen,

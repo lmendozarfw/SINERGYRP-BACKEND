@@ -19,7 +19,7 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
         var direccionIp = HttpContext.Connection.RemoteIpAddress?.ToString();
         var userAgent = Request.Headers.UserAgent.ToString();
         var resultado = await mediador.Enviar(
-            new IniciarSesionSolicitud(
+            new IniciarSesionComando(
                 solicitud.Codigo,
                 solicitud.Contrasena,
                 solicitud.IdOrganizacion,
@@ -56,7 +56,7 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
         {
             return Problema(ErrorOperacion.NoEncontrado, "No se ha podido obtener la información de la sesión del usuario.");
         }
-        var resultado = await mediador.Enviar(new RenovarTokenAccesoSolicitud(tokenRenovacion), ct);
+        var resultado = await mediador.Enviar(new RenovarTokenAccesoConsulta(tokenRenovacion), ct);
         if (!resultado.Exito)
         {
             return Problema(resultado.Error!.Value, resultado.Detalle);
@@ -83,7 +83,7 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
     public async Task<IActionResult> CerrarSesion(CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        var resultado = await mediador.Enviar(new CerrarSesionSolicitud(ctx), ct);
+        var resultado = await mediador.Enviar(new CerrarSesionComando(ctx), ct);
         return Responder(resultado);
     }
     
@@ -91,7 +91,7 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
     public async Task<IActionResult> CerrarTodasLasSesiones(CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        var resultado = await mediador.Enviar(new CerrarTodasLasSesiones(), ct);
+        var resultado = await mediador.Enviar(new CerrarTodasLasSesionesComando(), ct);
         return Responder<bool>(resultado);
 
     }
@@ -101,7 +101,7 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
     public async Task<IActionResult> Yo()
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        var informacion = await mediador.Enviar(new ObtenerInformacionUsuario(ctx));
+        var informacion = await mediador.Enviar(new ObtenerInformacionUsuarioComando(ctx));
         return Responder(informacion);
     }
 } 

@@ -9,3 +9,5 @@ public sealed record SerieFolioDto(
     int SiguienteFolio,
     bool Activo
 );
+
+public sealed record SiguienteSerieFolioDto(string Serie, int Folio);

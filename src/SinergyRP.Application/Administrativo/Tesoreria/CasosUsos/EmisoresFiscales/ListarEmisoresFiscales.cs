@@ -6,7 +6,8 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.EmisoresFisca
 
 public sealed record ListarEmisoresFiscalesConsulta(
     ContextoOperacion Contexto,
-    PaginacionDto Paginacion) : ISolicitud<IResultadoPaginado<EmisorFiscalDto>>;
+    PaginacionDto Paginacion
+) : ISolicitud<IResultadoPaginado<EmisorFiscalDto>>;
 
 public sealed class ListarEmisoresFiscalesManejador(
     IEmisorFiscalRepositorio repositorio) : IManejadorSolicitud<ListarEmisoresFiscalesConsulta, IResultadoPaginado<EmisorFiscalDto>>

@@ -1,14 +1,16 @@
 using SinergyRP.Application.Mediador;
+using SinergyRP.Application.UnidadesNegocio.CasosUso;
 
-public sealed record ListarUnidadesNegocioSelectorSolicitud(
+
+public sealed record ListarUnidadesNegocioSelectorConsulta(
 
 ) : ISolicitud<Resultado<ICollection<UnidadNegocioSelectorDto>>>;
 
 public sealed class ListarUnidadesNegocioSelectorManejador(
     IUnidadNegocioRepositorio repositorio
-) : IManejadorSolicitud<ListarUnidadesNegocioSelectorSolicitud, Resultado<ICollection<UnidadNegocioSelectorDto>>>
+) : IManejadorSolicitud<ListarUnidadesNegocioSelectorConsulta, Resultado<ICollection<UnidadNegocioSelectorDto>>>
 {
-    public async Task<Resultado<ICollection<UnidadNegocioSelectorDto>>> Ejecutar(ListarUnidadesNegocioSelectorSolicitud solicitud, CancellationToken ct)
+    public async Task<Resultado<ICollection<UnidadNegocioSelectorDto>>> Ejecutar(ListarUnidadesNegocioSelectorConsulta solicitud, CancellationToken ct)
     {
         var unidadesNegocio = await repositorio.ObtenerParaSelectorAsync(ct);
         var resultado = unidadesNegocio.Select(u => new UnidadNegocioSelectorDto(u.Id, u.Nombre)).ToList();

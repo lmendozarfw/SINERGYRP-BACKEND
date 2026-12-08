@@ -4,16 +4,16 @@ using SinergyRP.Application.Seguridad.Repositorios;
 
 namespace SinergyRP.Application.Autenticacion.CasosUso;
 
-public sealed record CerrarSesionSolicitud(
+public sealed record CerrarSesionComando(
     ContextoOperacion Contexto
 ) : ISolicitud<Resultado<bool>>;
 
 public sealed class CerrarSesionManejador(
     ISesionRepositorio sesionRepositorio,
     IUnitOfWork unitOfWork
-) : IManejadorSolicitud<CerrarSesionSolicitud, Resultado<bool>>
+) : IManejadorSolicitud<CerrarSesionComando, Resultado<bool>>
 {
-    public async Task<Resultado<bool>> Ejecutar(CerrarSesionSolicitud solicitud, CancellationToken ct)
+    public async Task<Resultado<bool>> Ejecutar(CerrarSesionComando solicitud, CancellationToken ct)
     {
         // se obiene la sesion
         var idSesion = solicitud.Contexto.idSesion;

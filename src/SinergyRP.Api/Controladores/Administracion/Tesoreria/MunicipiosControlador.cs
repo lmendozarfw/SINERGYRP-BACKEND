@@ -10,7 +10,11 @@ public sealed class MunicipiosControlador(IMediador mediador) : ControladorAuten
     [HttpPost]
     public async Task<IActionResult> Crear(CrearMunicipioSolicitud solicitud, CancellationToken ct)
     {
-        return Responder(await mediador.Enviar(new CrearMunicipioComando(solicitud), ct));
+        return Responder(await mediador.Enviar(new CrearMunicipioComando(
+            solicitud.Codigo,
+            solicitud.Nombre,
+            solicitud.IdEstado
+        ), ct));
     }
 
     [HttpGet]
@@ -29,7 +33,12 @@ public sealed class MunicipiosControlador(IMediador mediador) : ControladorAuten
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(int id, ActualizarMunicipioSolicitud solicitud, CancellationToken ct)
     {
-        return Responder(await mediador.Enviar(new ActualizarMunicipioComando(solicitud with { Id = id }), ct));
+        return Responder(await mediador.Enviar(new ActualizarMunicipioComando(
+            id,
+            solicitud.Codigo,
+            solicitud.Nombre,
+            solicitud.IdEstado
+        ), ct));
     }
 
     [HttpDelete("{id:int}")]

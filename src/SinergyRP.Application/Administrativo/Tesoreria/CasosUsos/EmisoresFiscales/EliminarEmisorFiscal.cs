@@ -6,7 +6,8 @@ namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.EmisoresFisca
 
 public sealed record EliminarEmisorFiscalComando(
     ContextoOperacion Contexto,
-    int Id) : ISolicitud<Resultado<int>>;
+    int Id
+) : ISolicitud<Resultado<int>>;
 
 public sealed class EliminarEmisorFiscalManejador(
     IEmisorFiscalRepositorio repositorio,

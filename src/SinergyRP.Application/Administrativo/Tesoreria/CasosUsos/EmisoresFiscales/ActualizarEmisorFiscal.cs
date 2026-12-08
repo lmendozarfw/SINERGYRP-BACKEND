@@ -10,11 +10,18 @@ public sealed record ActualizarEmisorFiscalSolicitud(
     string Rfc,
     string RazonSocial,
     int IdRegimenFiscal,
-    string CodigoPostalExpedicion);
+    string CodigoPostalExpedicion
+);
 
 public sealed record ActualizarEmisorFiscalComando(
     ContextoOperacion Contexto,
-    ActualizarEmisorFiscalSolicitud Solicitud) : ISolicitud<Resultado<int>>;
+    int Id,
+    int? IdUnidadNegocio,
+    string Rfc,
+    string RazonSocial,
+    int IdRegimenFiscal,
+    string CodigoPostalExpedicion
+) : ISolicitud<Resultado<int>>;
 
 public sealed class ActualizarEmisorFiscalManejador(
     IEmisorFiscalRepositorio repositorio,
@@ -24,32 +31,31 @@ public sealed class ActualizarEmisorFiscalManejador(
     public async Task<Resultado<int>> Ejecutar(ActualizarEmisorFiscalComando solicitud, CancellationToken ct)
     {
         var ctx = solicitud.Contexto;
-        var datos = solicitud.Solicitud;
 
-        var emisorFiscal = await repositorio.ObtenerPorIdAsync(datos.Id, ctx.OrganizacionId, ct);
+        var emisorFiscal = await repositorio.ObtenerPorIdAsync(solicitud.Id, ctx.OrganizacionId, ct);
         if (emisorFiscal is null)
         {
             return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "Emisor fiscal no encontrado.");
         }
 
-        var rfc = datos.Rfc.Trim().ToUpperInvariant();
-        if (await repositorio.ExistePorRfcAsync(ctx.OrganizacionId, rfc, datos.Id, ct))
+        var rfc = solicitud.Rfc.Trim().ToUpperInvariant();
+        if (await repositorio.ExistePorRfcAsync(ctx.OrganizacionId, rfc, solicitud.Id, ct))
         {
             return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un emisor fiscal con ese RFC en la organización.");
         }
 
-        if (datos.IdUnidadNegocio is int idUnidadNegocio &&
+        if (solicitud.IdUnidadNegocio is int idUnidadNegocio &&
             await unidadNegocioRepositorio.ObtenerPorIdAsync(idUnidadNegocio, ctx.OrganizacionId, ct) is null)
         {
             return Resultado<int>.Falla(ErrorOperacion.Validacion, "La unidad de negocio indicada no existe en la organización.");
         }
 
         emisorFiscal.Actualizar(
-            datos.IdUnidadNegocio,
+            solicitud.IdUnidadNegocio,
             rfc,
-            datos.RazonSocial,
-            datos.IdRegimenFiscal,
-            datos.CodigoPostalExpedicion);
+            solicitud.RazonSocial,
+            solicitud.IdRegimenFiscal,
+            solicitud.CodigoPostalExpedicion);
 
         await repositorio.ActualizarAsync(emisorFiscal, ct);
         await unitOfWork.SaveChangesAsync(ct);

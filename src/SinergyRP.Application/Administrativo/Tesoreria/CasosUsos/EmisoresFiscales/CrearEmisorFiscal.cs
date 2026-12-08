@@ -10,11 +10,17 @@ public sealed record CrearEmisorFiscalSolicitud(
     string Rfc,
     string RazonSocial,
     int IdRegimenFiscal,
-    string CodigoPostalExpedicion);
+    string CodigoPostalExpedicion
+);
 
 public sealed record CrearEmisorFiscalComando(
     ContextoOperacion Contexto,
-    CrearEmisorFiscalSolicitud Solicitud) : ISolicitud<Resultado<int>>;
+    int? IdUnidadNegocio,
+    string Rfc,
+    string RazonSocial,
+    int IdRegimenFiscal,
+    string CodigoPostalExpedicion
+) : ISolicitud<Resultado<int>>;
 
 public sealed class CrearEmisorFiscalManejador(
     IEmisorFiscalRepositorio repositorio,
@@ -24,15 +30,14 @@ public sealed class CrearEmisorFiscalManejador(
     public async Task<Resultado<int>> Ejecutar(CrearEmisorFiscalComando solicitud, CancellationToken ct)
     {
         var ctx = solicitud.Contexto;
-        var datos = solicitud.Solicitud;
-        var rfc = datos.Rfc.Trim().ToUpperInvariant();
+        var rfc = solicitud.Rfc.Trim().ToUpperInvariant();
 
         if (await repositorio.ExistePorRfcAsync(ctx.OrganizacionId, rfc, ct))
         {
             return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un emisor fiscal con ese RFC en la organización.");
         }
 
-        if (datos.IdUnidadNegocio is int idUnidadNegocio &&
+        if (solicitud.IdUnidadNegocio is int idUnidadNegocio &&
             await unidadNegocioRepositorio.ObtenerPorIdAsync(idUnidadNegocio, ctx.OrganizacionId, ct) is null)
         {
             return Resultado<int>.Falla(ErrorOperacion.Validacion, "La unidad de negocio indicada no existe en la organización.");
@@ -40,11 +45,11 @@ public sealed class CrearEmisorFiscalManejador(
 
         var emisorFiscal = new EmisorFiscal(
             ctx.OrganizacionId,
-            datos.IdUnidadNegocio,
+            solicitud.IdUnidadNegocio,
             rfc,
-            datos.RazonSocial,
-            datos.IdRegimenFiscal,
-            datos.CodigoPostalExpedicion);
+            solicitud.RazonSocial,
+            solicitud.IdRegimenFiscal,
+            solicitud.CodigoPostalExpedicion);
 
         repositorio.Agregar(emisorFiscal);
         await unitOfWork.SaveChangesAsync(ct);

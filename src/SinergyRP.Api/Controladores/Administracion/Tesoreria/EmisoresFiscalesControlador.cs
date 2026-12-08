@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.EmisoresFiscales;
+using SinergyRP.Application.Autenticacion;
 using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
@@ -11,7 +12,14 @@ public sealed class EmisoresFiscalesControlador(IMediador mediador) : Controlado
     public async Task<IActionResult> Crear(CrearEmisorFiscalSolicitud solicitud, CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Responder(await mediador.Enviar(new CrearEmisorFiscalComando(ctx, solicitud), ct));
+        return Responder(await mediador.Enviar(new CrearEmisorFiscalComando(
+            ctx,
+            solicitud.IdUnidadNegocio,
+            solicitud.Rfc,
+            solicitud.RazonSocial,
+            solicitud.IdRegimenFiscal,
+            solicitud.CodigoPostalExpedicion
+        ), ct));
     }
 
     [HttpGet]
@@ -32,7 +40,15 @@ public sealed class EmisoresFiscalesControlador(IMediador mediador) : Controlado
     public async Task<IActionResult> Actualizar(int id, ActualizarEmisorFiscalSolicitud solicitud, CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Responder(await mediador.Enviar(new ActualizarEmisorFiscalComando(ctx, solicitud with { Id = id }), ct));
+        return Responder(await mediador.Enviar(new ActualizarEmisorFiscalComando(
+            ctx,
+            id,
+            solicitud.IdUnidadNegocio,
+            solicitud.Rfc,
+            solicitud.RazonSocial,
+            solicitud.IdRegimenFiscal,
+            solicitud.CodigoPostalExpedicion
+        ), ct));
     }
 
     [HttpDelete("{id:int}")]

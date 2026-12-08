@@ -1,1 +1,0 @@
-public sealed record SiguienteSerieFolioDto(string Serie, int Folio);

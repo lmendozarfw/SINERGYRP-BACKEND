@@ -10,7 +10,11 @@ public sealed class EstadosControlador(IMediador mediador) : ControladorAutentic
     [HttpPost]
     public async Task<IActionResult> Crear(CrearEstadoSolicitud solicitud, CancellationToken ct)
     {
-        return Responder(await mediador.Enviar(new CrearEstadoComando(solicitud), ct));
+        return Responder(await mediador.Enviar(new CrearEstadoComando(
+            solicitud.Codigo,
+            solicitud.Nombre,
+            solicitud.IdPais
+        ), ct));
     }
 
     [HttpGet]
@@ -18,6 +22,13 @@ public sealed class EstadosControlador(IMediador mediador) : ControladorAutentic
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
         return Ok(await mediador.Enviar(new ListarEstadosConsulta(ctx, new PaginacionDto(pagina, registros)), ct));
+    }
+
+    [HttpGet("selector")]
+    public async Task<IActionResult> ListarPorSelector(CancellationToken ct = default)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Ok(await mediador.Enviar(new ListarEstadosSelectorConsulta(), ct));
     }
 
     [HttpGet("{id:int}")]
@@ -29,7 +40,12 @@ public sealed class EstadosControlador(IMediador mediador) : ControladorAutentic
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(int id, ActualizarEstadoSolicitud solicitud, CancellationToken ct)
     {
-        return Responder(await mediador.Enviar(new ActualizarEstadoComando(solicitud with { Id = id }), ct));
+        return Responder(await mediador.Enviar(new ActualizarEstadoComando(
+            id,
+            solicitud.Codigo,
+            solicitud.Nombre,
+            solicitud.IdPais
+        ), ct));
     }
 
     [HttpDelete("{id:int}")]
