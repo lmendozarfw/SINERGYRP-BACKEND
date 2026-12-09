@@ -25,6 +25,13 @@ public sealed class UnidadesNegocioControlador(IMediador mediador) : Controlador
         return Responder(await mediador.Enviar(new ListarUnidadesNegocioConsulta(ctx, new PaginacionDto(pagina, registros)), ct));
     }
 
+    [HttpGet("selector")]
+    public async Task<IActionResult> ListarUnidadesNegocioSelector(CancellationToken ct)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Responder(await mediador.Enviar(new ListarUnidadesNegocioSelectorConsulta(ctx.OrganizacionId), ct));
+    }
+
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Obtener(int id, CancellationToken ct)
     {

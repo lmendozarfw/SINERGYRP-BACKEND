@@ -21,7 +21,7 @@ public sealed class CrearMunicipioManejador(IMunicipioRepositorio repositorio, I
 
         var codigo = solicitud.Codigo.Trim().ToUpperInvariant();
         if (await repositorio.ExistePorCodigoAsync(solicitud.IdEstado, codigo, ct))
-            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un municipio con ese código para el estado.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un municipio con ese código.");
 
         var municipio = new Municipio(codigo, solicitud.Nombre, solicitud.IdEstado);
         repositorio.Agregar(municipio);

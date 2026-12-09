@@ -24,7 +24,7 @@ public sealed class ActualizarMunicipioManejador(IMunicipioRepositorio repositor
 
         var codigo = solicitud.Codigo.Trim().ToUpperInvariant();
         if (await repositorio.ExistePorCodigoAsync(solicitud.IdEstado, codigo, solicitud.Id, ct))
-            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un municipio con ese código para el estado.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un municipio con ese código.");
 
         municipio.Actualizar(codigo, solicitud.Nombre, solicitud.IdEstado);
         await repositorio.ActualizarAsync(municipio, ct);

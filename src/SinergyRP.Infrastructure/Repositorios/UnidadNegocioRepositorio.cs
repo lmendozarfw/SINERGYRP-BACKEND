@@ -70,9 +70,9 @@ public class UnidadNegocioRepositorio(ApplicationDbContext contexto) : IUnidadNe
             cancellationToken);
     }
 
-    public async Task<ICollection<UnidadNegocio>> ObtenerParaSelectorAsync(CancellationToken cancellationToken)
+    public async Task<ICollection<UnidadNegocio>> ObtenerParaSelectorAsync(int idOrganizacion, CancellationToken cancellationToken)
     {
-        return await contexto.UnidadesNegocio.AsNoTracking().ToListAsync(cancellationToken);
+        return await contexto.UnidadesNegocio.AsNoTracking().Where(u => u.IdOrganizacion == idOrganizacion).ToListAsync(cancellationToken);
     }
 
 }
