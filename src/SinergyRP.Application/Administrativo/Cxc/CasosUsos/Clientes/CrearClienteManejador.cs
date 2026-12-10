@@ -8,50 +8,49 @@ namespace SinergyRP.Application.Administrativo.Cxc.CasosUsos.Clientes;
 public sealed record CrearClienteSolicitud(
     string Codigo,
     string RazonSocial,
-    int RegimenFiscalId,
-    int TipoIvaId,
-    string? Rfc = null,
-    string? NombreComercial = null,
-    string? TipoPersona = null,
-    string? IdentificadorFiscalExtranjero = null,
-    string? CuentaContable = null,
-    int? UsoCfdiPredeterminadoId = null,
-    int? FormaPagoPredeterminadaId = null,
-    int? MetodoPagoPredeterminadoId = null,
-    decimal? LimiteCredito = null,
-    int? DiasCredito = null,
-    string? Observaciones = null);
+    TipoPersona TipoPersona,
+    string Rfc,
+    string NombreComercial,
+    string? IdentificadorFiscalExtranjero = null
+);
 
-public sealed record CrearClienteComando(ContextoOperacion Contexto, CrearClienteSolicitud Solicitud)
-    : ISolicitud<Resultado<ClienteRespuesta>>;
+public sealed record CrearClienteComando(
+    ContextoOperacion Contexto,
+    string Codigo,
+    string RazonSocial,
+    TipoPersona TipoPersona,
+    string Rfc,
+    string NombreComercial,
+    string? IdentificadorFiscalExtranjero = null
+) : ISolicitud<Resultado<ClienteRespuesta>>;
 
 public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnitOfWork unitOfWork)
     : IManejadorSolicitud<CrearClienteComando, Resultado<ClienteRespuesta>>
 {
     public async Task<Resultado<ClienteRespuesta>> Ejecutar(CrearClienteComando solicitud, CancellationToken cancellationToken)
     {
-        var codigo = solicitud.Solicitud.Codigo.Trim();
+        var codigo = solicitud.Codigo.Trim();
         if (await repositorio.ExistePorCodigoAsync(solicitud.Contexto.OrganizacionId, codigo, cancellationToken))
+        {
             return Resultado<ClienteRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese código.");
+        }
+
+        var rfc = solicitud.Rfc.Trim().ToUpperInvariant();
+        if (await repositorio.ExistePorRfcAsync(solicitud.Contexto.OrganizacionId, rfc, cancellationToken))
+        {
+            return Resultado<ClienteRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese RFC.");
+        }
 
         var cliente = new Cliente(
             solicitud.Contexto.OrganizacionId,
             codigo,
-            solicitud.Solicitud.RazonSocial,
-            solicitud.Solicitud.RegimenFiscalId,
-            solicitud.Solicitud.TipoIvaId,
+            solicitud.RazonSocial,
+            solicitud.TipoPersona,
+            rfc,
+            solicitud.NombreComercial,
             solicitud.Contexto.UsuarioId,
-            solicitud.Solicitud.Rfc,
-            solicitud.Solicitud.NombreComercial,
-            solicitud.Solicitud.TipoPersona,
-            solicitud.Solicitud.IdentificadorFiscalExtranjero,
-            solicitud.Solicitud.CuentaContable,
-            solicitud.Solicitud.UsoCfdiPredeterminadoId,
-            solicitud.Solicitud.FormaPagoPredeterminadaId,
-            solicitud.Solicitud.MetodoPagoPredeterminadoId,
-            solicitud.Solicitud.LimiteCredito,
-            solicitud.Solicitud.DiasCredito,
-            solicitud.Solicitud.Observaciones);
+            solicitud.IdentificadorFiscalExtranjero);
+
         repositorio.Agregar(cliente);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Resultado<ClienteRespuesta>.Ok(Mapa(cliente));

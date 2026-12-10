@@ -13,8 +13,8 @@ public sealed class UsoCfdiSatConfiguracion : IEntityTypeConfiguration<UsoCfdiSa
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
         builder.Property(x => x.Codigo).IsRequired();
         builder.Property(x => x.Descripcion).IsRequired();
-        builder.Property(x => x.AplicaPersonaFisica);
-        builder.Property(x => x.AplicaPersonaMoral);
+        builder.Property(x => x.AplicaPersonaFisica).IsRequired();
+        builder.Property(x => x.AplicaPersonaMoral).IsRequired();
         builder.Property(x => x.Activo).IsRequired();
 
         builder.HasIndex(x => x.Codigo).IsUnique();

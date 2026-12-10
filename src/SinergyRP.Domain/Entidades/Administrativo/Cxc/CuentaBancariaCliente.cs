@@ -38,4 +38,22 @@ public class CuentaBancariaCliente : EntidadBase
         Observaciones = GuardiaDominio.NormalizarString(observaciones, nameof(observaciones));
         Activo = true;
     }
+
+    public void Actualizar(
+        string banco,
+        int monedaId,
+        string titularCuenta,
+        string? nombreCuenta = null,
+        string? numeroCuenta = null,
+        string? clabe = null,
+        string? observaciones = null)
+    {
+        Banco = GuardiaDominio.NoEsNullOVacio(banco, nameof(banco));
+        NombreCuenta = GuardiaDominio.NormalizarString(nombreCuenta, nameof(nombreCuenta));
+        TitularCuenta = GuardiaDominio.NoEsNullOVacio(titularCuenta, nameof(titularCuenta));
+        NumeroCuenta = GuardiaDominio.NormalizarString(numeroCuenta, nameof(numeroCuenta));
+        Clabe = GuardiaDominio.NormalizarString(clabe, nameof(clabe));
+        MonedaId = GuardiaDominio.MayorACero(monedaId, nameof(monedaId));
+        Observaciones = GuardiaDominio.NormalizarString(observaciones, nameof(observaciones));
+    }
 }

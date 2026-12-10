@@ -279,11 +279,11 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.Property<DateTime?>("FechaActualizacion")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("actualizado_en");
+                        .HasColumnName("fecha_actualizacion");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("creado_en");
+                        .HasColumnName("fecha_creacion");
 
                     b.Property<DateTime?>("FechaEliminacion")
                         .HasColumnType("timestamp with time zone")
@@ -291,7 +291,7 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.Property<int?>("FormaPagoPredeterminadaId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_forma_pago_predeterminada");
+                        .HasColumnName("forma_pago_predeterminada_id");
 
                     b.Property<string>("IdentificadorFiscalExtranjero")
                         .HasMaxLength(30)
@@ -305,9 +305,10 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.Property<int?>("MetodoPagoPredeterminadoId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_metodo_pago_predeterminado");
+                        .HasColumnName("metodo_pago_predeterminado_id");
 
                     b.Property<string>("NombreComercial")
+                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)")
                         .HasColumnName("nombre_comercial");
@@ -318,7 +319,7 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.Property<int>("OrganizacionId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_organizacion");
+                        .HasColumnName("organizacion_id");
 
                     b.Property<string>("RazonSocial")
                         .IsRequired()
@@ -326,27 +327,29 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("character varying(250)")
                         .HasColumnName("razon_social");
 
-                    b.Property<int>("RegimenFiscalId")
+                    b.Property<int?>("RegimenFiscalId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_regimen_fiscal");
+                        .HasColumnName("regimen_fiscal_id");
 
                     b.Property<string>("Rfc")
+                        .IsRequired()
                         .HasMaxLength(13)
                         .HasColumnType("character varying(13)")
                         .HasColumnName("rfc");
 
-                    b.Property<int>("TipoIvaId")
+                    b.Property<int?>("TipoIvaId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_tipo_iva");
+                        .HasColumnName("tipo_iva_id");
 
                     b.Property<string>("TipoPersona")
+                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("tipo_persona");
 
                     b.Property<int?>("UsoCfdiPredeterminadoId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_uso_cfdi_predeterminado");
+                        .HasColumnName("uso_cfdi_predeterminado_id");
 
                     b.HasKey("Id")
                         .HasName("pk_clientes");
@@ -360,15 +363,20 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.HasIndex("RegimenFiscalId")
                         .HasDatabaseName("ix_clientes_regimen_fiscal_id");
 
+                    b.HasIndex("TipoIvaId")
+                        .HasDatabaseName("ix_clientes_tipo_iva_id");
+
                     b.HasIndex("UsoCfdiPredeterminadoId")
                         .HasDatabaseName("ix_clientes_uso_cfdi_predeterminado_id");
 
                     b.HasIndex("OrganizacionId", "Codigo")
                         .IsUnique()
-                        .HasDatabaseName("ix_clientes_id_organizacion_codigo");
+                        .HasDatabaseName("ix_clientes_organizacion_id_codigo");
 
                     b.HasIndex("OrganizacionId", "Rfc")
-                        .HasDatabaseName("ix_clientes_id_organizacion_rfc");
+                        .IsUnique()
+                        .HasDatabaseName("ix_clientes_organizacion_id_rfc")
+                        .HasFilter("fecha_eliminacion IS NULL");
 
                     b.ToTable("clientes", (string)null);
                 });
@@ -2548,11 +2556,11 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("activo");
 
-                    b.Property<bool?>("AplicaPersonaFisica")
+                    b.Property<bool>("AplicaPersonaFisica")
                         .HasColumnType("boolean")
                         .HasColumnName("aplica_persona_fisica");
 
-                    b.Property<bool?>("AplicaPersonaMoral")
+                    b.Property<bool>("AplicaPersonaMoral")
                         .HasColumnType("boolean")
                         .HasColumnName("aplica_persona_moral");
 
@@ -3269,8 +3277,13 @@ namespace SinergyRP.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("RegimenFiscalId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_clientes_regimen_fiscal_regimen_fiscal_id");
+
+                    b.HasOne("TipoIva", "TipoIva")
+                        .WithMany()
+                        .HasForeignKey("TipoIvaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_clientes_tipo_iva_tipo_iva_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.UsoCfdiSat", "UsoCfdiPredeterminado")
                         .WithMany()
@@ -3285,6 +3298,8 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("Organizacion");
 
                     b.Navigation("RegimenFiscal");
+
+                    b.Navigation("TipoIva");
 
                     b.Navigation("UsoCfdiPredeterminado");
                 });

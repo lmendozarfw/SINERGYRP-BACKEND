@@ -11,10 +11,53 @@ public sealed class RepositorioCliente(ApplicationDbContext db) : RepositorioBas
     public Task<bool> ExistePorCodigoAsync(int organizacionId, string codigo, CancellationToken cancellationToken) =>
         Db.Clientes.AnyAsync(c => c.OrganizacionId == organizacionId && c.Codigo == codigo, cancellationToken);
 
+    public Task<bool> ExistePorCodigoAsync(int organizacionId, string codigo, int idExcluir, CancellationToken cancellationToken) =>
+        Db.Clientes.AnyAsync(
+            c => c.OrganizacionId == organizacionId && c.Codigo == codigo && c.Id != idExcluir,
+            cancellationToken);
+
+    public Task<bool> ExistePorRfcAsync(int organizacionId, string rfc, CancellationToken cancellationToken) =>
+        Db.Clientes.AnyAsync(
+            c => c.OrganizacionId == organizacionId && c.Rfc == rfc && c.FechaEliminacion == null,
+            cancellationToken);
+
+    public Task<bool> ExistePorRfcAsync(int organizacionId, string rfc, int idExcluir, CancellationToken cancellationToken) =>
+        Db.Clientes.AnyAsync(
+            c => c.OrganizacionId == organizacionId && c.Rfc == rfc && c.Id != idExcluir && c.FechaEliminacion == null,
+            cancellationToken);
+
     public Task<Cliente?> ObtenerPorIdAsync(int id, int organizacionId, CancellationToken cancellationToken) =>
         Db.Clientes.FirstOrDefaultAsync(
             c => c.Id == id && c.OrganizacionId == organizacionId && c.FechaEliminacion == null,
             cancellationToken);
+
+    public Task<Cliente?> ObtenerAgregadoAsync(int id, int organizacionId, CancellationToken cancellationToken) =>
+        Db.Clientes
+            .Include(c => c.Domicilios)
+            .Include(c => c.Contactos)
+            .Include(c => c.CuentasBancarias)
+            .Include(c => c.RegimenFiscal)
+            .Include(c => c.TipoIva)
+            .Include(c => c.UsoCfdiPredeterminado)
+            .Include(c => c.FormaPagoPredeterminada)
+            .Include(c => c.MetodoPagoPredeterminado)
+            .FirstOrDefaultAsync(
+                c => c.Id == id && c.OrganizacionId == organizacionId && c.FechaEliminacion == null,
+                cancellationToken);
+
+    public Task<Cliente?> ObtenerDetalleAsync(int id, int organizacionId, CancellationToken cancellationToken) =>
+        Db.Clientes.AsNoTracking()
+            .Include(c => c.Domicilios)
+            .Include(c => c.Contactos)
+            .Include(c => c.CuentasBancarias)
+            .Include(c => c.RegimenFiscal)
+            .Include(c => c.TipoIva)
+            .Include(c => c.UsoCfdiPredeterminado)
+            .Include(c => c.FormaPagoPredeterminada)
+            .Include(c => c.MetodoPagoPredeterminado)
+            .FirstOrDefaultAsync(
+                c => c.Id == id && c.OrganizacionId == organizacionId && c.FechaEliminacion == null,
+                cancellationToken);
 
     public async Task<IReadOnlyList<Cliente>> ListarAsync(int organizacionId, CancellationToken cancellationToken) =>
         await Db.Clientes.AsNoTracking()
