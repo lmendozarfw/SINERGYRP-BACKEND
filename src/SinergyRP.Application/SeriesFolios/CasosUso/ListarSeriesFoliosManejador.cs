@@ -8,26 +8,27 @@ public sealed record ListarSeriesFoliosConsulta(
     PaginacionDto paginacion
 ) : ISolicitud<Resultado<IResultadoPaginado<SerieFolioDto>>>;
 
-// public sealed class ListarSeriesFoliosManejador(
-//     ISerieFolioRepositorio repositorio
-// ) : IManejadorSolicitud<ListarSeriesFoliosConsulta, Resultado<IResultadoPaginado<SerieFolioDto>>>
-// {
-//     public async Task<Resultado<ICollection<SerieFolioDto>>> Ejecutar(ListarSeriesFoliosConsulta solicitud, CancellationToken ct)
-//     {
-//         var resultado = await repositorio.ObtenerAsync(solicitud.Contexto, solicitud.paginacion, ct);
-//         return Resultado<IResultadoPaginado<SerieFolioDto>>.Ok(resultado.Mapear(Map));
-//     }
+public sealed class ListarSeriesFoliosManejador(
+    ISerieFolioRepositorio repositorio
+) : IManejadorSolicitud<ListarSeriesFoliosConsulta, Resultado<IResultadoPaginado<SerieFolioDto>>>
+{
+    public async Task<Resultado<IResultadoPaginado<SerieFolioDto>>> Ejecutar(ListarSeriesFoliosConsulta solicitud, CancellationToken ct)
+    {
+        var resultado = await repositorio.ObtenerAsync(solicitud.Contexto, solicitud.paginacion, ct);
+        Console.WriteLine(resultado);
+        return Resultado<IResultadoPaginado<SerieFolioDto>>.Ok(resultado.Mapear(Map));
+    }
 
-//     public static SerieFolioDto Map(SerieFolio serie)
-//     {
-//         return new SerieFolioDto(
-//             serie.Id,
-//             serie.IdUnidadNegocio,
-//             serie.UnidadNegocio.Nombre,
-//             serie.TipoDocumento,
-//             serie.Serie,
-//             serie.SiguienteFolio,
-//             serie.Activo
-//         );
-//     }
-// }
+    public static SerieFolioDto Map(SerieFolio serie)
+    {
+        return new SerieFolioDto(
+            serie.Id,
+            serie.IdUnidadNegocio,
+            serie.UnidadNegocio.Nombre,
+            serie.TipoDocumento,
+            serie.Serie,
+            serie.SiguienteFolio,
+            serie.Activo
+        );
+    }
+}

@@ -12,7 +12,9 @@ public sealed class EliminarMonedaManejador(IMonedaRepositorio repositorio, IUni
     {
         var moneda = await repositorio.ObtenerPorIdAsync(solicitud.Id, solicitud.Contexto.OrganizacionId, ct);
         if (moneda is null)
+        {
             return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "Moneda no encontrada.");
+        }
 
         await repositorio.EliminarAsync(moneda, ct);
         await unitOfWork.SaveChangesAsync(ct);
