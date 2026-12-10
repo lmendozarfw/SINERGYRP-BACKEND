@@ -3250,13 +3250,13 @@ namespace SinergyRP.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("FormaPagoPredeterminadaId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_clientes_forma_pago_sat_forma_pago_predeterminada_id");
+                        .HasConstraintName("fk_clientes_formas_pago_sat_forma_pago_predeterminada_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.MetodoPagoSat", "MetodoPagoPredeterminado")
                         .WithMany()
                         .HasForeignKey("MetodoPagoPredeterminadoId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_clientes_metodo_pago_sat_metodo_pago_predeterminado_id");
+                        .HasConstraintName("fk_clientes_metodos_pago_sat_metodo_pago_predeterminado_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
                         .WithMany()
@@ -3270,13 +3270,13 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasForeignKey("RegimenFiscalId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_clientes_regimen_fiscal_regimen_fiscal_id");
+                        .HasConstraintName("fk_clientes_regimenes_fiscales_regimen_fiscal_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.UsoCfdiSat", "UsoCfdiPredeterminado")
                         .WithMany()
                         .HasForeignKey("UsoCfdiPredeterminadoId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_clientes_uso_cfdi_sat_uso_cfdi_predeterminado_id");
+                        .HasConstraintName("fk_clientes_usos_cfdi_sat_uso_cfdi_predeterminado_id");
 
                     b.Navigation("FormaPagoPredeterminada");
 
@@ -3672,13 +3672,13 @@ namespace SinergyRP.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("FormaPagoPredeterminadaId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_proveedores_forma_pago_sat_forma_pago_predeterminada_id");
+                        .HasConstraintName("fk_proveedores_formas_pago_sat_forma_pago_predeterminada_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.MetodoPagoSat", "MetodoPagoPredeterminado")
                         .WithMany()
                         .HasForeignKey("MetodoPagoPredeterminadoId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_proveedores_metodo_pago_sat_metodo_pago_predeterminado_id");
+                        .HasConstraintName("fk_proveedores_metodos_pago_sat_metodo_pago_predeterminado_id");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", "MonedaPredeterminada")
                         .WithMany()
@@ -3698,7 +3698,7 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasForeignKey("RegimenFiscalId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_proveedores_regimen_fiscal_regimen_fiscal_id");
+                        .HasConstraintName("fk_proveedores_regimenes_fiscales_regimen_fiscal_id");
 
                     b.Navigation("FormaPagoPredeterminada");
 
@@ -3779,7 +3779,7 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasForeignKey("IdRegimenFiscal")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_emisores_fiscales_regimen_fiscal_id_regimen_fiscal");
+                        .HasConstraintName("fk_emisores_fiscales_regimenes_fiscales_id_regimen_fiscal");
 
                     b.HasOne("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", "UnidadNegocio")
                         .WithMany()

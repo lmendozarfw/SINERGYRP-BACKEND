@@ -15,6 +15,8 @@ public class RegimenFiscal : EntidadBase, IEliminacionLogica
     {
         Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
         Descripcion = GuardiaDominio.NoEsNullOVacio(descripcion, nameof(descripcion));
+        AplicaPersonaFisica = aplicaPersonaFisica;
+        AplicaPersonaMoral = aplicaPersonaMoral;
         Activo = true;
     }
 
