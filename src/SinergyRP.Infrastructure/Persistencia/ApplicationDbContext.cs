@@ -36,6 +36,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<ProgramacionCobroDetalle> ProgramacionesCobroDetalle => Set<ProgramacionCobroDetalle>();
     public DbSet<CobroCliente> CobrosCliente => Set<CobroCliente>();
     public DbSet<AplicacionCobroCliente> AplicacionesCobroCliente => Set<AplicacionCobroCliente>();
+    public DbSet<ConfiguracionCxc> ConfiguracionesCxc => Set<ConfiguracionCxc>();
+    public DbSet<ConceptoMovimientoCxc> ConceptosMovimientoCxc => Set<ConceptoMovimientoCxc>();
 
     public DbSet<Moneda> Monedas => Set<Moneda>();
     public DbSet<TipoCambio> TipoCambios => Set<TipoCambio>();

@@ -19,6 +19,16 @@ public class ProveedorUnidadNegocio : EntidadBase
     {
         ProveedorId = GuardiaDominio.MayorACero(proveedorId, nameof(proveedorId));
         UnidadNegocioId = GuardiaDominio.MayorACero(unidadNegocioId, nameof(unidadNegocioId));
+        Aplicar(esPrincipal, fechaInicio, fechaFin);
+    }
+
+    public void Actualizar(bool esPrincipal, DateOnly? fechaInicio, DateOnly? fechaFin) =>
+        Aplicar(esPrincipal, fechaInicio, fechaFin);
+
+    public void QuitarPrincipal() => EsPrincipal = false;
+
+    private void Aplicar(bool esPrincipal, DateOnly? fechaInicio, DateOnly? fechaFin)
+    {
         EsPrincipal = esPrincipal;
         FechaInicio = GuardiaDominio.NormalizarDateOnly(fechaInicio, nameof(fechaInicio));
         FechaFin = GuardiaDominio.NormalizarDateOnly(fechaFin, nameof(fechaFin));
