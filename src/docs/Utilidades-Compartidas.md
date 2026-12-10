@@ -40,6 +40,16 @@ Es útil en controladores, workers y cualquier otro componente que necesite ejec
 |---|---|
 | `GlobalExceptionMiddleware` | Centraliza el manejo de excepciones no controladas durante el procesamiento de las peticiones HTTP. Cuando ocurre una excepción, genera una respuesta HTTP con una estructura estandarizada que incluye los detalles del error. Esto evita tener que agregar bloques `try/catch` innecesarios en los controladores y casos de uso. |
 
+## Contratos de aplicación
+
+| Pieza | Uso |
+|---|---|
+| `ContextoOperacion` | Usuario, organización, sesión y roles tomados del token. Los casos de uso no leen `HttpContext`. |
+| `Resultado<T>` / `ErrorOperacion` | Éxito o fallo de negocio (`NoEncontrado`, `Duplicado`, `Validacion`, `EstadoInvalido`, `NoAutorizado`). El controlador lo traduce con `Responder`. |
+| `IUnitOfWork.SaveChangesAsync` | Persiste el caso de uso. No abre transacción propia. |
+| `GuardiaDominio` | Valores requeridos, ids, textos y fechas del dominio. Lanza `ExcepcionDominio`. |
+| `ExcepcionDominio` | La captura `GlobalExceptionMiddleware`: validación responde 400 y regla de negocio 409. |
+
 ## Servicios
 
 | Servicio | Descripción |

@@ -1,4 +1,4 @@
-﻿using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
+using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.CatalogosSat;

@@ -69,9 +69,7 @@ Tipo de compra: `MaterialDirecto=1`, `MaterialIndirecto=2`, `ServicioGeneral=3`,
 
 | Método y ruta | Cuerpo / query | Respuesta |
 | --- | --- | --- |
-| `POST /api/cxp/proveedores` | `codigo`, `rfc`, `razonSocial`, `nombreComercial`, `requiereContrarrecibo`, `moneda`, `clabe`, `banco` | Proveedor |
-| `GET /api/cxp/proveedores` | — | Lista |
-| `PUT /api/cxp/proveedores/{id}/contrarrecibo` | `requiereContrarrecibo` | Proveedor |
+| `/api/cxp/proveedores` | Ficha, contactos, domicilios, cuentas y unidades | [Proveedores.md](Proveedores.md) |
 | `POST /api/cxp/pagos-recurrentes` | `concepto`, `montoEstimado`, `diaProgramado` (15 o 30), `proveedorId` | Pago recurrente |
 | `GET /api/cxp/pagos-recurrentes` | — | Lista |
 | `POST /api/cxp/ordenes-compra` | `proveedorId`, `folio`, `tipoCompra`, `fechaOrden`, `moneda`, `tipoCambio`, `observaciones`, `partidas[]` | Orden con partidas |
