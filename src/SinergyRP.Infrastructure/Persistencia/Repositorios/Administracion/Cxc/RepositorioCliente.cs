@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo.Cxc.Repositorios;
+using SinergyRP.Application.Comun.Paginacion;
 using SinergyRP.Domain.Entidades.Administrativo.Cxc;
+using SinergyRP.Infrastructure.Paginacion;
 
 namespace SinergyRP.Infrastructure.Persistencia.Repositorios.Administracion.Cxc;
 
@@ -59,9 +61,13 @@ public sealed class RepositorioCliente(ApplicationDbContext db) : RepositorioBas
                 c => c.Id == id && c.OrganizacionId == organizacionId && c.FechaEliminacion == null,
                 cancellationToken);
 
-    public async Task<IReadOnlyList<Cliente>> ListarAsync(int organizacionId, CancellationToken cancellationToken) =>
+    public async Task<IResultadoPaginado<Cliente>> ListarAsync(
+        int organizacionId,
+        PaginacionDto paginacion,
+        CancellationToken cancellationToken) =>
         await Db.Clientes.AsNoTracking()
             .Where(c => c.OrganizacionId == organizacionId && c.Activo && c.FechaEliminacion == null)
             .OrderBy(c => c.RazonSocial)
-            .ToListAsync(cancellationToken);
+            .ThenBy(c => c.Id)
+            .Paginar(paginacion, cancellationToken);
 }

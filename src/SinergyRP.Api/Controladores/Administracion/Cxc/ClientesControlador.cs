@@ -3,6 +3,7 @@ using SinergyRP.Application.Administrativo.Cxc.CasosUsos.Clientes;
 using SinergyRP.Application.Administrativo.Cxc.CasosUsos.Clientes.Contactos;
 using SinergyRP.Application.Administrativo.Cxc.CasosUsos.Clientes.CuentasBancarias;
 using SinergyRP.Application.Administrativo.Cxc.CasosUsos.Clientes.Domicilios;
+using SinergyRP.Application.Comun.Paginacion;
 using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores;
@@ -26,10 +27,15 @@ public sealed class ClientesControlador(IMediador mediador) : ControladorAutenti
     }
 
     [HttpGet]
-    public async Task<IActionResult> Listar(CancellationToken ct)
+    public async Task<IActionResult> Listar(
+        [FromQuery] int pagina = 1,
+        [FromQuery] int registros = 20,
+        CancellationToken ct = default)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        return Ok(await mediador.Enviar(new ListarClientesConsulta(ctx), ct));
+        return Ok(await mediador.Enviar(
+            new ListarClientesConsulta(ctx, new PaginacionDto(pagina, registros)),
+            ct));
     }
 
     [HttpGet("{id:int}")]

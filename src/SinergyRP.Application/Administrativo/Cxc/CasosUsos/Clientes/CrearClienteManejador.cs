@@ -57,5 +57,14 @@ public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnit
     }
 
     internal static ClienteRespuesta Mapa(Cliente cliente) =>
-        new(cliente.Id, cliente.Codigo, cliente.Rfc, cliente.RazonSocial, cliente.NombreComercial, cliente.Activo);
+        new(
+            cliente.Id,
+            cliente.Codigo, 
+            cliente.Rfc, 
+            cliente.RazonSocial, 
+            cliente.NombreComercial,
+            cliente.TipoPersona,
+            cliente.LimiteCredito ?? 0,
+            cliente.DiasCredito ?? 0
+        );
 }

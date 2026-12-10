@@ -1,3 +1,4 @@
+using SinergyRP.Application.Comun.Paginacion;
 using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Domain.Entidades.Administrativo.Cxc;
 
@@ -14,5 +15,5 @@ public interface IClienteRepositorio : IRepositorio<Cliente>
     Task<Cliente?> ObtenerPorIdAsync(int id, int organizacionId, CancellationToken cancellationToken);
     Task<Cliente?> ObtenerAgregadoAsync(int id, int organizacionId, CancellationToken cancellationToken);
     Task<Cliente?> ObtenerDetalleAsync(int id, int organizacionId, CancellationToken cancellationToken);
-    Task<IReadOnlyList<Cliente>> ListarAsync(int organizacionId, CancellationToken cancellationToken);
+    Task<IResultadoPaginado<Cliente>> ListarAsync(int organizacionId, PaginacionDto paginacion, CancellationToken cancellationToken);
 }
