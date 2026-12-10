@@ -22,23 +22,23 @@ public sealed record CrearClienteComando(
     string Rfc,
     string NombreComercial,
     string? IdentificadorFiscalExtranjero = null
-) : ISolicitud<Resultado<ClienteRespuesta>>;
+) : ISolicitud<Resultado<int>>;
 
 public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnitOfWork unitOfWork)
-    : IManejadorSolicitud<CrearClienteComando, Resultado<ClienteRespuesta>>
+    : IManejadorSolicitud<CrearClienteComando, Resultado<int>>
 {
-    public async Task<Resultado<ClienteRespuesta>> Ejecutar(CrearClienteComando solicitud, CancellationToken cancellationToken)
+    public async Task<Resultado<int>> Ejecutar(CrearClienteComando solicitud, CancellationToken cancellationToken)
     {
         var codigo = solicitud.Codigo.Trim();
         if (await repositorio.ExistePorCodigoAsync(solicitud.Contexto.OrganizacionId, codigo, cancellationToken))
         {
-            return Resultado<ClienteRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese código.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese código.");
         }
 
         var rfc = solicitud.Rfc.Trim().ToUpperInvariant();
         if (await repositorio.ExistePorRfcAsync(solicitud.Contexto.OrganizacionId, rfc, cancellationToken))
         {
-            return Resultado<ClienteRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese RFC.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese RFC.");
         }
 
         var cliente = new Cliente(
@@ -53,7 +53,7 @@ public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnit
 
         repositorio.Agregar(cliente);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Resultado<ClienteRespuesta>.Ok(Mapa(cliente));
+        return Resultado<int>.Ok(cliente.Id);
     }
 
     internal static ClienteRespuesta Mapa(Cliente cliente) =>
