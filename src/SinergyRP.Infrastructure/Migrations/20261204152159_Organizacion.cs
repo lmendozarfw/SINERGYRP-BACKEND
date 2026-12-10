@@ -1,6 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -9,1401 +7,352 @@ namespace SinergyRP.Infrastructure.Migrations
     /// <inheritdoc />
     public partial class Organizacion : Migration
     {
+        // ---------- Helpers idempotentes ----------
+        private static void Sql(MigrationBuilder mb, string sql) => mb.Sql(sql);
+
+        private static void AddCol(MigrationBuilder mb, string tabla, string col, string def) =>
+            mb.Sql($"ALTER TABLE {tabla} ADD COLUMN IF NOT EXISTS {col} {def};");
+
+        private static void DropCol(MigrationBuilder mb, string tabla, string col) =>
+            mb.Sql($"ALTER TABLE {tabla} DROP COLUMN IF EXISTS {col};");
+
+        private static void RenameCol(MigrationBuilder mb, string tabla, string viejo, string nuevo) =>
+            mb.Sql($@"DO $$ BEGIN
+                IF EXISTS (SELECT 1 FROM information_schema.columns
+                           WHERE table_schema = current_schema() AND table_name='{tabla}' AND column_name='{viejo}')
+                   AND NOT EXISTS (SELECT 1 FROM information_schema.columns
+                           WHERE table_schema = current_schema() AND table_name='{tabla}' AND column_name='{nuevo}')
+                THEN ALTER TABLE {tabla} RENAME COLUMN {viejo} TO {nuevo}; END IF;
+            END $$;");
+
+        private static void RenameIdx(MigrationBuilder mb, string viejo, string nuevo) =>
+            mb.Sql($@"DO $$ BEGIN
+                IF to_regclass('{viejo}') IS NOT NULL AND to_regclass('{nuevo}') IS NULL
+                THEN ALTER INDEX {viejo} RENAME TO {nuevo}; END IF;
+            END $$;");
+
+        private static void Idx(MigrationBuilder mb, string nombre, string tabla, string cols, bool unico = false) =>
+            mb.Sql($"CREATE {(unico ? "UNIQUE " : "")}INDEX IF NOT EXISTS {nombre} ON {tabla} ({cols});");
+
+        private static void DropFk(MigrationBuilder mb, string tabla, string nombre) =>
+            mb.Sql($"ALTER TABLE {tabla} DROP CONSTRAINT IF EXISTS {nombre};");
+
+        private static void AddFk(MigrationBuilder mb, string tabla, string nombre, string col,
+            string refTabla, string onDelete, bool notValid = false) =>
+            mb.Sql($@"DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = '{nombre}'
+                               AND conrelid = to_regclass('{tabla}'))
+                THEN ALTER TABLE {tabla} ADD CONSTRAINT {nombre}
+                     FOREIGN KEY ({col}) REFERENCES {refTabla}(id) ON DELETE {onDelete}{(notValid ? " NOT VALID" : "")};
+                END IF;
+            END $$;");
+
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "fk_restricciones_acceso_excepciones_restriccion_acceso_restric",
-                table: "restricciones_acceso_excepciones");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_restricciones_acceso_usuarios_restriccion_acceso_restriccio",
-                table: "restricciones_acceso_usuarios");
-
-            migrationBuilder.DropTable(
-                name: "restriccion_acceso");
-
-            migrationBuilder.DropIndex(
-                name: "ix_proveedores_organizacion_id_rfc",
-                table: "proveedores");
-
-            migrationBuilder.DropIndex(
-                name: "ix_clientes_organizacion_id_rfc",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "banco",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "clabe",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "moneda",
-                table: "proveedores");
-
-            migrationBuilder.RenameColumn(
-                name: "organizacion_id",
-                table: "proveedores",
-                newName: "id_organizacion");
-
-            migrationBuilder.RenameColumn(
-                name: "fecha_creacion",
-                table: "proveedores",
-                newName: "creado_en");
-
-            migrationBuilder.RenameColumn(
-                name: "fecha_actualizacion",
-                table: "proveedores",
-                newName: "actualizado_en");
-
-            migrationBuilder.RenameColumn(
-                name: "requiere_contrarrecibo",
-                table: "proveedores",
-                newName: "es_pago_contrarecibo");
-
-            migrationBuilder.RenameIndex(
-                name: "ix_proveedores_organizacion_id_codigo",
-                table: "proveedores",
-                newName: "ix_proveedores_id_organizacion_codigo");
-
-            migrationBuilder.RenameColumn(
-                name: "organizacion_id",
-                table: "clientes",
-                newName: "id_organizacion");
-
-            migrationBuilder.RenameColumn(
-                name: "fecha_creacion",
-                table: "clientes",
-                newName: "creado_en");
-
-            migrationBuilder.RenameColumn(
-                name: "fecha_actualizacion",
-                table: "clientes",
-                newName: "actualizado_en");
-
-            migrationBuilder.RenameIndex(
-                name: "ix_clientes_organizacion_id_codigo",
-                table: "clientes",
-                newName: "ix_clientes_id_organizacion_codigo");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "rfc",
-                table: "proveedores",
-                type: "character varying(13)",
-                maxLength: 13,
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "character varying(13)",
-                oldMaxLength: 13);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "codigo",
-                table: "proveedores",
-                type: "character varying(30)",
-                maxLength: 30,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "character varying(50)",
-                oldMaxLength: 50);
-
-            migrationBuilder.AddColumn<string>(
-                name: "cuenta_contable",
-                table: "proveedores",
-                type: "character varying(20)",
-                maxLength: 20,
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "dias_credito",
-                table: "proveedores",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
-
-            migrationBuilder.AddColumn<DateOnly>(
-                name: "fecha_alta",
-                table: "proveedores",
-                type: "date",
-                nullable: false,
-                defaultValue: new DateOnly(1, 1, 1));
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_forma_pago_predeterminada",
-                table: "proveedores",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_metodo_pago_predeterminado",
-                table: "proveedores",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_moneda_predeterminada",
-                table: "proveedores",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_regimen_fiscal",
-                table: "proveedores",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
-
-            migrationBuilder.AddColumn<string>(
-                name: "identificador_fiscal_extranjero",
-                table: "proveedores",
-                type: "character varying(30)",
-                maxLength: 30,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "limite_credito",
-                table: "proveedores",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "observaciones",
-                table: "proveedores",
-                type: "text",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "tipo_persona",
-                table: "proveedores",
-                type: "character varying(20)",
-                maxLength: 20,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "descuento",
-                table: "facturas_proveedor",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: false,
-                defaultValue: 0m);
-
-            migrationBuilder.AddColumn<string>(
-                name: "estado_validacion_cfdi",
-                table: "facturas_proveedor",
-                type: "character varying(30)",
-                maxLength: 30,
-                nullable: true);
-
-            migrationBuilder.AddColumn<DateOnly>(
-                name: "fecha_recepcion",
-                table: "facturas_proveedor",
-                type: "date",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_moneda",
-                table: "facturas_proveedor",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_unidad_negocio",
-                table: "facturas_proveedor",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "impuestos_retenidos",
-                table: "facturas_proveedor",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: false,
-                defaultValue: 0m);
-
-            migrationBuilder.AddColumn<string>(
-                name: "origen",
-                table: "facturas_proveedor",
-                type: "character varying(30)",
-                maxLength: 30,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "referencia_proveedor",
-                table: "facturas_proveedor",
-                type: "character varying(100)",
-                maxLength: 100,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "rfc_emisor_cfdi",
-                table: "facturas_proveedor",
-                type: "character varying(13)",
-                maxLength: 13,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "rfc_receptor_cfdi",
-                table: "facturas_proveedor",
-                type: "character varying(13)",
-                maxLength: 13,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "total_moneda_base",
-                table: "facturas_proveedor",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "descuento",
-                table: "documentos_cobro",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: false,
-                defaultValue: 0m);
-
-            migrationBuilder.AddColumn<string>(
-                name: "exportacion",
-                table: "documentos_cobro",
-                type: "character varying(2)",
-                maxLength: 2,
-                nullable: false,
-                defaultValue: "");
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_emisor_fiscal",
-                table: "documentos_cobro",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_forma_pago_sat",
-                table: "documentos_cobro",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_metodo_pago_sat",
-                table: "documentos_cobro",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_moneda",
-                table: "documentos_cobro",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_unidad_negocio",
-                table: "documentos_cobro",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_uso_cfdi_sat",
-                table: "documentos_cobro",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "impuestos_retenidos",
-                table: "documentos_cobro",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: false,
-                defaultValue: 0m);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "impuestos_trasladados",
-                table: "documentos_cobro",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: false,
-                defaultValue: 0m);
-
-            migrationBuilder.AddColumn<string>(
-                name: "lugar_expedicion",
-                table: "documentos_cobro",
-                type: "character varying(5)",
-                maxLength: 5,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "origen",
-                table: "documentos_cobro",
-                type: "character varying(50)",
-                maxLength: 50,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "total_moneda_base",
-                table: "documentos_cobro",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: true);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "rfc",
-                table: "clientes",
-                type: "character varying(13)",
-                maxLength: 13,
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "character varying(13)",
-                oldMaxLength: 13);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "codigo",
-                table: "clientes",
-                type: "character varying(30)",
-                maxLength: 30,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "character varying(50)",
-                oldMaxLength: 50);
-
-            migrationBuilder.AddColumn<string>(
-                name: "cuenta_contable",
-                table: "clientes",
-                type: "character varying(20)",
-                maxLength: 20,
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "dias_credito",
-                table: "clientes",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_forma_pago_predeterminada",
-                table: "clientes",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_metodo_pago_predeterminado",
-                table: "clientes",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_regimen_fiscal",
-                table: "clientes",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_tipo_iva",
-                table: "clientes",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0);
-
-            migrationBuilder.AddColumn<int>(
-                name: "id_uso_cfdi_predeterminado",
-                table: "clientes",
-                type: "integer",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "identificador_fiscal_extranjero",
-                table: "clientes",
-                type: "character varying(30)",
-                maxLength: 30,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "limite_credito",
-                table: "clientes",
-                type: "numeric(19,4)",
-                precision: 19,
-                scale: 4,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "observaciones",
-                table: "clientes",
-                type: "text",
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "tipo_persona",
-                table: "clientes",
-                type: "character varying(20)",
-                maxLength: 20,
-                nullable: true);
-
-            migrationBuilder.CreateTable(
-                name: "clientes_unidades_negocio",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_cliente = table.Column<int>(type: "integer", nullable: false),
-                    id_unidad_negocio = table.Column<int>(type: "integer", nullable: false),
-                    es_principal = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    fecha_inicio = table.Column<DateOnly>(type: "date", nullable: true),
-                    fecha_fin = table.Column<DateOnly>(type: "date", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_clientes_unidades_negocio", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_clientes_unidades_negocio_clientes_cliente_id",
-                        column: x => x.id_cliente,
-                        principalTable: "clientes",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_clientes_unidades_negocio_unidad_negocio_unidad_negocio_id",
-                        column: x => x.id_unidad_negocio,
-                        principalTable: "unidades_negocio",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "contactos_cliente",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_cliente = table.Column<int>(type: "integer", nullable: false),
-                    nombre = table.Column<string>(type: "text", nullable: false),
-                    puesto = table.Column<string>(type: "text", nullable: true),
-                    tipo_contacto = table.Column<string>(type: "text", nullable: true),
-                    telefono = table.Column<string>(type: "text", nullable: true),
-                    email = table.Column<string>(type: "text", nullable: true),
-                    es_principal = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    activo = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_contactos_cliente", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_contactos_cliente_clientes_cliente_id",
-                        column: x => x.id_cliente,
-                        principalTable: "clientes",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "contactos_proveedor",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_proveedor = table.Column<int>(type: "integer", nullable: false),
-                    nombre = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
-                    puesto = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    tipo_contacto = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
-                    telefono = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                    email = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: true),
-                    es_principal = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    activo = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_contactos_proveedor", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_contactos_proveedor_proveedores_proveedor_id",
-                        column: x => x.id_proveedor,
-                        principalTable: "proveedores",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "cuentas_bancarias_cliente",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_cliente = table.Column<int>(type: "integer", nullable: false),
-                    banco = table.Column<string>(type: "text", nullable: false),
-                    nombre_cuenta = table.Column<string>(type: "text", nullable: true),
-                    titular_cuenta = table.Column<string>(type: "text", nullable: false),
-                    numero_cuenta = table.Column<string>(type: "text", nullable: true),
-                    clabe = table.Column<string>(type: "text", nullable: true),
-                    id_moneda = table.Column<int>(type: "integer", nullable: false),
-                    activo = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
-                    observaciones = table.Column<string>(type: "text", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_cuentas_bancarias_cliente", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_cuentas_bancarias_cliente_clientes_cliente_id",
-                        column: x => x.id_cliente,
-                        principalTable: "clientes",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_cuentas_bancarias_cliente_monedas_moneda_id",
-                        column: x => x.id_moneda,
-                        principalTable: "monedas",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "cuentas_bancarias_proveedor",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_proveedor = table.Column<int>(type: "integer", nullable: false),
-                    banco = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
-                    nombre_cuenta = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
-                    titular_cuenta = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: true),
-                    numero_cuenta = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
-                    clabe = table.Column<string>(type: "character varying(18)", maxLength: 18, nullable: true),
-                    id_moneda = table.Column<int>(type: "integer", nullable: false),
-                    activo = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
-                    observaciones = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    swift = table.Column<string>(type: "character varying(11)", maxLength: 11, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_cuentas_bancarias_proveedor", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_cuentas_bancarias_proveedor_monedas_moneda_id",
-                        column: x => x.id_moneda,
-                        principalTable: "monedas",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "fk_cuentas_bancarias_proveedor_proveedores_proveedor_id",
-                        column: x => x.id_proveedor,
-                        principalTable: "proveedores",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "domicilios_cliente",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_cliente = table.Column<int>(type: "integer", nullable: false),
-                    tipo_domicilio = table.Column<string>(type: "text", nullable: false),
-                    alias = table.Column<string>(type: "text", nullable: true),
-                    nombre_receptor = table.Column<string>(type: "text", nullable: true),
-                    calle = table.Column<string>(type: "text", nullable: false),
-                    numero_exterior = table.Column<string>(type: "text", nullable: false),
-                    numero_interior = table.Column<string>(type: "text", nullable: true),
-                    colonia = table.Column<string>(type: "text", nullable: false),
-                    codigo_postal = table.Column<string>(type: "text", nullable: false),
-                    localidad = table.Column<string>(type: "text", nullable: false),
-                    id_municipio = table.Column<int>(type: "integer", nullable: false),
-                    telefono = table.Column<string>(type: "text", nullable: true),
-                    referencias = table.Column<string>(type: "text", nullable: true),
-                    es_principal = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    activo = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_domicilios_cliente", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_domicilios_cliente_clientes_cliente_id",
-                        column: x => x.id_cliente,
-                        principalTable: "clientes",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_domicilios_cliente_municipio_municipio_id",
-                        column: x => x.id_municipio,
-                        principalTable: "municipios",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "domicilios_proveedor",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_proveedor = table.Column<int>(type: "integer", nullable: false),
-                    tipo_domicilio = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
-                    alias = table.Column<string>(type: "text", nullable: true),
-                    calle = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    numero_exterior = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
-                    numero_interior = table.Column<string>(type: "text", nullable: true),
-                    colonia = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
-                    codigo_postal = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                    localidad = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
-                    id_municipio = table.Column<int>(type: "integer", nullable: false),
-                    telefono = table.Column<string>(type: "text", nullable: true),
-                    referencias = table.Column<string>(type: "text", nullable: true),
-                    es_principal = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    activo = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_domicilios_proveedor", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_domicilios_proveedor_municipio_municipio_id",
-                        column: x => x.id_municipio,
-                        principalTable: "municipios",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "fk_domicilios_proveedor_proveedores_proveedor_id",
-                        column: x => x.id_proveedor,
-                        principalTable: "proveedores",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "proveedores_unidades_negocio",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_proveedor = table.Column<int>(type: "integer", nullable: false),
-                    id_unidad_negocio = table.Column<int>(type: "integer", nullable: false),
-                    es_principal = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
-                    fecha_inicio = table.Column<DateOnly>(type: "date", nullable: true),
-                    fecha_fin = table.Column<DateOnly>(type: "date", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_proveedores_unidades_negocio", x => x.id);
-                    table.ForeignKey(
-                        name: "fk_proveedores_unidades_negocio_proveedores_proveedor_id",
-                        column: x => x.id_proveedor,
-                        principalTable: "proveedores",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_proveedores_unidades_negocio_unidad_negocio_unidad_negocio_",
-                        column: x => x.id_unidad_negocio,
-                        principalTable: "unidades_negocio",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "restricciones_acceso",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    id_organizacion = table.Column<int>(type: "integer", nullable: false),
-                    nombre = table.Column<string>(type: "text", nullable: false),
-                    mensaje = table.Column<string>(type: "text", nullable: false),
-                    inicio = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    fin = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    estado = table.Column<int>(type: "integer", nullable: false),
-                    alcance = table.Column<int>(type: "integer", nullable: false),
-                    creado_por_id = table.Column<int>(type: "integer", nullable: true),
-                    actualizado_por_id = table.Column<int>(type: "integer", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_restricciones_acceso", x => x.id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "tipos_iva",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    codigo = table.Column<string>(type: "text", nullable: false),
-                    nombre = table.Column<string>(type: "text", nullable: false),
-                    tasa = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
-                    activo = table.Column<bool>(type: "boolean", nullable: false),
-                    fecha_eliminacion = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_tipos_iva", x => x.id);
-                });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_forma_pago_predeterminada_id",
-                table: "proveedores",
-                column: "id_forma_pago_predeterminada");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_id_organizacion_rfc",
-                table: "proveedores",
-                columns: new[] { "id_organizacion", "rfc" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_metodo_pago_predeterminado_id",
-                table: "proveedores",
-                column: "id_metodo_pago_predeterminado");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_moneda_predeterminada_id",
-                table: "proveedores",
-                column: "id_moneda_predeterminada");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_regimen_fiscal_id",
-                table: "proveedores",
-                column: "id_regimen_fiscal");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_forma_pago_predeterminada_id",
-                table: "clientes",
-                column: "id_forma_pago_predeterminada");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_id_organizacion_rfc",
-                table: "clientes",
-                columns: new[] { "id_organizacion", "rfc" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_metodo_pago_predeterminado_id",
-                table: "clientes",
-                column: "id_metodo_pago_predeterminado");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_regimen_fiscal_id",
-                table: "clientes",
-                column: "id_regimen_fiscal");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_uso_cfdi_predeterminado_id",
-                table: "clientes",
-                column: "id_uso_cfdi_predeterminado");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_unidades_negocio_id_cliente_id_unidad_negocio",
-                table: "clientes_unidades_negocio",
-                columns: new[] { "id_cliente", "id_unidad_negocio" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_unidades_negocio_unidad_negocio_id",
-                table: "clientes_unidades_negocio",
-                column: "id_unidad_negocio");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_contactos_cliente_cliente_id",
-                table: "contactos_cliente",
-                column: "id_cliente");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_contactos_proveedor_proveedor_id",
-                table: "contactos_proveedor",
-                column: "id_proveedor");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_cuentas_bancarias_cliente_cliente_id",
-                table: "cuentas_bancarias_cliente",
-                column: "id_cliente");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_cuentas_bancarias_cliente_moneda_id",
-                table: "cuentas_bancarias_cliente",
-                column: "id_moneda");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_cuentas_bancarias_proveedor_moneda_id",
-                table: "cuentas_bancarias_proveedor",
-                column: "id_moneda");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_cuentas_bancarias_proveedor_proveedor_id",
-                table: "cuentas_bancarias_proveedor",
-                column: "id_proveedor");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_domicilios_cliente_cliente_id",
-                table: "domicilios_cliente",
-                column: "id_cliente");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_domicilios_cliente_municipio_id",
-                table: "domicilios_cliente",
-                column: "id_municipio");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_domicilios_proveedor_municipio_id",
-                table: "domicilios_proveedor",
-                column: "id_municipio");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_domicilios_proveedor_proveedor_id",
-                table: "domicilios_proveedor",
-                column: "id_proveedor");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_unidades_negocio_id_proveedor_id_unidad_negocio",
-                table: "proveedores_unidades_negocio",
-                columns: new[] { "id_proveedor", "id_unidad_negocio" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_unidades_negocio_unidad_negocio_id",
-                table: "proveedores_unidades_negocio",
-                column: "id_unidad_negocio");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_tipos_iva_codigo",
-                table: "tipos_iva",
-                column: "codigo",
-                unique: true);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_clientes_forma_pago_sat_forma_pago_predeterminada_id",
-                table: "clientes",
-                column: "id_forma_pago_predeterminada",
-                principalTable: "formas_pago_sat",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_clientes_metodo_pago_sat_metodo_pago_predeterminado_id",
-                table: "clientes",
-                column: "id_metodo_pago_predeterminado",
-                principalTable: "metodos_pago_sat",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_clientes_regimen_fiscal_regimen_fiscal_id",
-                table: "clientes",
-                column: "id_regimen_fiscal",
-                principalTable: "regimenes_fiscales_sat",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_clientes_uso_cfdi_sat_uso_cfdi_predeterminado_id",
-                table: "clientes",
-                column: "id_uso_cfdi_predeterminado",
-                principalTable: "usos_cfdi_sat",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_proveedores_forma_pago_sat_forma_pago_predeterminada_id",
-                table: "proveedores",
-                column: "id_forma_pago_predeterminada",
-                principalTable: "formas_pago_sat",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_proveedores_metodo_pago_sat_metodo_pago_predeterminado_id",
-                table: "proveedores",
-                column: "id_metodo_pago_predeterminado",
-                principalTable: "metodos_pago_sat",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_proveedores_monedas_moneda_predeterminada_id",
-                table: "proveedores",
-                column: "id_moneda_predeterminada",
-                principalTable: "monedas",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_proveedores_regimen_fiscal_regimen_fiscal_id",
-                table: "proveedores",
-                column: "id_regimen_fiscal",
-                principalTable: "regimenes_fiscales_sat",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Restrict);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_restricciones_acceso_excepciones_restricciones_acceso_restr",
-                table: "restricciones_acceso_excepciones",
-                column: "restriccion_acceso_id",
-                principalTable: "restricciones_acceso",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_restricciones_acceso_usuarios_restricciones_acceso_restricc",
-                table: "restricciones_acceso_usuarios",
-                column: "restriccion_acceso_id",
-                principalTable: "restricciones_acceso",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Cascade);
+            var mb = migrationBuilder;
+
+            // ---------- restricciones_acceso (antes restriccion_acceso) ----------
+            DropFk(mb, "restricciones_acceso_excepciones", "fk_restricciones_acceso_excepciones_restriccion_acceso_restric");
+            DropFk(mb, "restricciones_acceso_usuarios", "fk_restricciones_acceso_usuarios_restriccion_acceso_restriccio");
+
+            // Conserva datos: renombra la tabla vieja si existe
+            Sql(mb, @"DO $$ BEGIN
+                IF to_regclass('restriccion_acceso') IS NOT NULL AND to_regclass('restricciones_acceso') IS NULL
+                THEN ALTER TABLE restriccion_acceso RENAME TO restricciones_acceso; END IF;
+            END $$;");
+            Sql(mb, @"DO $$ BEGIN
+                IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname='pk_restriccion_acceso')
+                   AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='pk_restricciones_acceso')
+                THEN ALTER TABLE restricciones_acceso RENAME CONSTRAINT pk_restriccion_acceso TO pk_restricciones_acceso; END IF;
+            END $$;");
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS restricciones_acceso (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_organizacion integer NOT NULL,
+                nombre text NOT NULL,
+                mensaje text NOT NULL,
+                inicio timestamp with time zone NOT NULL,
+                fin timestamp with time zone NOT NULL,
+                estado integer NOT NULL,
+                alcance integer NOT NULL,
+                creado_por_id integer NULL,
+                actualizado_por_id integer NULL,
+                CONSTRAINT pk_restricciones_acceso PRIMARY KEY (id)
+            );");
+            Sql(mb, "DROP TABLE IF EXISTS restriccion_acceso;");
+
+            AddFk(mb, "restricciones_acceso_excepciones", "fk_restricciones_acceso_excepciones_restricciones_acceso_restr",
+                "restriccion_acceso_id", "restricciones_acceso", "CASCADE");
+            AddFk(mb, "restricciones_acceso_usuarios", "fk_restricciones_acceso_usuarios_restricciones_acceso_restricc",
+                "restriccion_acceso_id", "restricciones_acceso", "CASCADE");
+
+            // ---------- tipos_iva ----------
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS tipos_iva (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                codigo text NOT NULL,
+                nombre text NOT NULL,
+                tasa numeric(5,2) NOT NULL,
+                activo boolean NOT NULL,
+                fecha_eliminacion timestamp with time zone NULL,
+                CONSTRAINT pk_tipos_iva PRIMARY KEY (id)
+            );");
+            Idx(mb, "ix_tipos_iva_codigo", "tipos_iva", "codigo", true);
+
+            // ---------- Índices viejos ----------
+            Sql(mb, "DROP INDEX IF EXISTS ix_proveedores_organizacion_id_rfc;");
+            Sql(mb, "DROP INDEX IF EXISTS ix_clientes_organizacion_id_rfc;");
+
+            // ---------- proveedores ----------
+            DropCol(mb, "proveedores", "banco");
+            DropCol(mb, "proveedores", "clabe");
+            DropCol(mb, "proveedores", "moneda");
+
+            RenameCol(mb, "proveedores", "organizacion_id", "id_organizacion");
+            RenameCol(mb, "proveedores", "fecha_creacion", "creado_en");
+            RenameCol(mb, "proveedores", "fecha_actualizacion", "actualizado_en");
+            RenameCol(mb, "proveedores", "requiere_contrarrecibo", "es_pago_contrarecibo");
+            RenameIdx(mb, "ix_proveedores_organizacion_id_codigo", "ix_proveedores_id_organizacion_codigo");
+
+            Sql(mb, "ALTER TABLE proveedores ALTER COLUMN rfc DROP NOT NULL;");
+            Sql(mb, "ALTER TABLE proveedores ALTER COLUMN codigo TYPE character varying(30);");
+
+            AddCol(mb, "proveedores", "cuenta_contable", "character varying(20) NULL");
+            AddCol(mb, "proveedores", "dias_credito", "integer NOT NULL DEFAULT 0");
+            AddCol(mb, "proveedores", "fecha_alta", "date NOT NULL DEFAULT '0001-01-01'");
+            AddCol(mb, "proveedores", "id_forma_pago_predeterminada", "integer NULL");
+            AddCol(mb, "proveedores", "id_metodo_pago_predeterminado", "integer NULL");
+            AddCol(mb, "proveedores", "id_moneda_predeterminada", "integer NULL");
+            AddCol(mb, "proveedores", "id_regimen_fiscal", "integer NOT NULL DEFAULT 0");
+            AddCol(mb, "proveedores", "identificador_fiscal_extranjero", "character varying(30) NULL");
+            AddCol(mb, "proveedores", "limite_credito", "numeric(19,4) NULL");
+            AddCol(mb, "proveedores", "observaciones", "text NULL");
+            AddCol(mb, "proveedores", "tipo_persona", "character varying(20) NULL");
+
+            // ---------- facturas_proveedor ----------
+            AddCol(mb, "facturas_proveedor", "descuento", "numeric(19,4) NOT NULL DEFAULT 0");
+            AddCol(mb, "facturas_proveedor", "estado_validacion_cfdi", "character varying(30) NULL");
+            AddCol(mb, "facturas_proveedor", "fecha_recepcion", "date NULL");
+            AddCol(mb, "facturas_proveedor", "id_moneda", "integer NULL");
+            AddCol(mb, "facturas_proveedor", "id_unidad_negocio", "integer NULL");
+            AddCol(mb, "facturas_proveedor", "impuestos_retenidos", "numeric(19,4) NOT NULL DEFAULT 0");
+            AddCol(mb, "facturas_proveedor", "origen", "character varying(30) NULL");
+            AddCol(mb, "facturas_proveedor", "referencia_proveedor", "character varying(100) NULL");
+            AddCol(mb, "facturas_proveedor", "rfc_emisor_cfdi", "character varying(13) NULL");
+            AddCol(mb, "facturas_proveedor", "rfc_receptor_cfdi", "character varying(13) NULL");
+            AddCol(mb, "facturas_proveedor", "total_moneda_base", "numeric(19,4) NULL");
+
+            // ---------- documentos_cobro ----------
+            AddCol(mb, "documentos_cobro", "descuento", "numeric(19,4) NOT NULL DEFAULT 0");
+            AddCol(mb, "documentos_cobro", "exportacion", "character varying(2) NOT NULL DEFAULT ''");
+            AddCol(mb, "documentos_cobro", "id_emisor_fiscal", "integer NULL");
+            AddCol(mb, "documentos_cobro", "id_forma_pago_sat", "integer NULL");
+            AddCol(mb, "documentos_cobro", "id_metodo_pago_sat", "integer NULL");
+            AddCol(mb, "documentos_cobro", "id_moneda", "integer NULL");
+            AddCol(mb, "documentos_cobro", "id_unidad_negocio", "integer NULL");
+            AddCol(mb, "documentos_cobro", "id_uso_cfdi_sat", "integer NULL");
+            AddCol(mb, "documentos_cobro", "impuestos_retenidos", "numeric(19,4) NOT NULL DEFAULT 0");
+            AddCol(mb, "documentos_cobro", "impuestos_trasladados", "numeric(19,4) NOT NULL DEFAULT 0");
+            AddCol(mb, "documentos_cobro", "lugar_expedicion", "character varying(5) NULL");
+            AddCol(mb, "documentos_cobro", "origen", "character varying(50) NULL");
+            AddCol(mb, "documentos_cobro", "total_moneda_base", "numeric(19,4) NULL");
+
+            // ---------- clientes ----------
+            RenameCol(mb, "clientes", "organizacion_id", "id_organizacion");
+            RenameCol(mb, "clientes", "fecha_creacion", "creado_en");
+            RenameCol(mb, "clientes", "fecha_actualizacion", "actualizado_en");
+            RenameIdx(mb, "ix_clientes_organizacion_id_codigo", "ix_clientes_id_organizacion_codigo");
+
+            Sql(mb, "ALTER TABLE clientes ALTER COLUMN rfc DROP NOT NULL;");
+            Sql(mb, "ALTER TABLE clientes ALTER COLUMN codigo TYPE character varying(30);");
+
+            AddCol(mb, "clientes", "cuenta_contable", "character varying(20) NULL");
+            AddCol(mb, "clientes", "dias_credito", "integer NULL");
+            AddCol(mb, "clientes", "id_forma_pago_predeterminada", "integer NULL");
+            AddCol(mb, "clientes", "id_metodo_pago_predeterminado", "integer NULL");
+            AddCol(mb, "clientes", "id_regimen_fiscal", "integer NOT NULL DEFAULT 0");
+            AddCol(mb, "clientes", "id_tipo_iva", "integer NOT NULL DEFAULT 0");
+            AddCol(mb, "clientes", "id_uso_cfdi_predeterminado", "integer NULL");
+            AddCol(mb, "clientes", "identificador_fiscal_extranjero", "character varying(30) NULL");
+            AddCol(mb, "clientes", "limite_credito", "numeric(19,4) NULL");
+            AddCol(mb, "clientes", "observaciones", "text NULL");
+            AddCol(mb, "clientes", "tipo_persona", "character varying(20) NULL");
+
+            // ---------- Tablas hijas de clientes ----------
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS clientes_unidades_negocio (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_cliente integer NOT NULL,
+                id_unidad_negocio integer NOT NULL,
+                es_principal boolean NOT NULL DEFAULT FALSE,
+                fecha_inicio date NULL,
+                fecha_fin date NULL,
+                CONSTRAINT pk_clientes_unidades_negocio PRIMARY KEY (id),
+                CONSTRAINT fk_clientes_unidades_negocio_clientes_cliente_id FOREIGN KEY (id_cliente) REFERENCES clientes (id) ON DELETE CASCADE,
+                CONSTRAINT fk_clientes_unidades_negocio_unidad_negocio_unidad_negocio_id FOREIGN KEY (id_unidad_negocio) REFERENCES unidades_negocio (id) ON DELETE RESTRICT
+            );");
+
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS contactos_cliente (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_cliente integer NOT NULL,
+                nombre text NOT NULL,
+                puesto text NULL,
+                tipo_contacto text NULL,
+                telefono text NULL,
+                email text NULL,
+                es_principal boolean NOT NULL DEFAULT FALSE,
+                activo boolean NOT NULL DEFAULT TRUE,
+                CONSTRAINT pk_contactos_cliente PRIMARY KEY (id),
+                CONSTRAINT fk_contactos_cliente_clientes_cliente_id FOREIGN KEY (id_cliente) REFERENCES clientes (id) ON DELETE CASCADE
+            );");
+
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS cuentas_bancarias_cliente (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_cliente integer NOT NULL,
+                banco text NOT NULL,
+                nombre_cuenta text NULL,
+                titular_cuenta text NOT NULL,
+                numero_cuenta text NULL,
+                clabe text NULL,
+                id_moneda integer NOT NULL,
+                activo boolean NOT NULL DEFAULT TRUE,
+                observaciones text NULL,
+                CONSTRAINT pk_cuentas_bancarias_cliente PRIMARY KEY (id),
+                CONSTRAINT fk_cuentas_bancarias_cliente_clientes_cliente_id FOREIGN KEY (id_cliente) REFERENCES clientes (id) ON DELETE CASCADE,
+                CONSTRAINT fk_cuentas_bancarias_cliente_monedas_moneda_id FOREIGN KEY (id_moneda) REFERENCES monedas (id) ON DELETE RESTRICT
+            );");
+
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS domicilios_cliente (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_cliente integer NOT NULL,
+                tipo_domicilio text NOT NULL,
+                alias text NULL,
+                nombre_receptor text NULL,
+                calle text NOT NULL,
+                numero_exterior text NOT NULL,
+                numero_interior text NULL,
+                colonia text NOT NULL,
+                codigo_postal text NOT NULL,
+                localidad text NOT NULL,
+                id_municipio integer NOT NULL,
+                telefono text NULL,
+                referencias text NULL,
+                es_principal boolean NOT NULL DEFAULT FALSE,
+                activo boolean NOT NULL DEFAULT TRUE,
+                CONSTRAINT pk_domicilios_cliente PRIMARY KEY (id),
+                CONSTRAINT fk_domicilios_cliente_clientes_cliente_id FOREIGN KEY (id_cliente) REFERENCES clientes (id) ON DELETE CASCADE,
+                CONSTRAINT fk_domicilios_cliente_municipio_municipio_id FOREIGN KEY (id_municipio) REFERENCES municipios (id) ON DELETE RESTRICT
+            );");
+
+            // ---------- Tablas hijas de proveedores ----------
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS contactos_proveedor (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_proveedor integer NOT NULL,
+                nombre character varying(150) NOT NULL,
+                puesto character varying(100) NULL,
+                tipo_contacto character varying(30) NULL,
+                telefono character varying(50) NULL,
+                email character varying(254) NULL,
+                es_principal boolean NOT NULL DEFAULT FALSE,
+                activo boolean NOT NULL DEFAULT TRUE,
+                CONSTRAINT pk_contactos_proveedor PRIMARY KEY (id),
+                CONSTRAINT fk_contactos_proveedor_proveedores_proveedor_id FOREIGN KEY (id_proveedor) REFERENCES proveedores (id) ON DELETE CASCADE
+            );");
+
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS cuentas_bancarias_proveedor (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_proveedor integer NOT NULL,
+                banco character varying(150) NOT NULL,
+                nombre_cuenta character varying(150) NULL,
+                titular_cuenta character varying(150) NULL,
+                numero_cuenta character varying(50) NULL,
+                clabe character varying(18) NULL,
+                id_moneda integer NOT NULL,
+                activo boolean NOT NULL DEFAULT TRUE,
+                observaciones character varying(500) NULL,
+                swift character varying(11) NULL,
+                CONSTRAINT pk_cuentas_bancarias_proveedor PRIMARY KEY (id),
+                CONSTRAINT fk_cuentas_bancarias_proveedor_monedas_moneda_id FOREIGN KEY (id_moneda) REFERENCES monedas (id) ON DELETE RESTRICT,
+                CONSTRAINT fk_cuentas_bancarias_proveedor_proveedores_proveedor_id FOREIGN KEY (id_proveedor) REFERENCES proveedores (id) ON DELETE CASCADE
+            );");
+
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS domicilios_proveedor (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_proveedor integer NOT NULL,
+                tipo_domicilio character varying(30) NOT NULL,
+                alias text NULL,
+                calle character varying(200) NOT NULL,
+                numero_exterior character varying(30) NOT NULL,
+                numero_interior text NULL,
+                colonia character varying(150) NOT NULL,
+                codigo_postal character varying(10) NOT NULL,
+                localidad character varying(150) NOT NULL,
+                id_municipio integer NOT NULL,
+                telefono text NULL,
+                referencias text NULL,
+                es_principal boolean NOT NULL DEFAULT FALSE,
+                activo boolean NOT NULL DEFAULT TRUE,
+                CONSTRAINT pk_domicilios_proveedor PRIMARY KEY (id),
+                CONSTRAINT fk_domicilios_proveedor_municipio_municipio_id FOREIGN KEY (id_municipio) REFERENCES municipios (id) ON DELETE RESTRICT,
+                CONSTRAINT fk_domicilios_proveedor_proveedores_proveedor_id FOREIGN KEY (id_proveedor) REFERENCES proveedores (id) ON DELETE CASCADE
+            );");
+
+            Sql(mb, @"CREATE TABLE IF NOT EXISTS proveedores_unidades_negocio (
+                id integer GENERATED BY DEFAULT AS IDENTITY,
+                id_proveedor integer NOT NULL,
+                id_unidad_negocio integer NOT NULL,
+                es_principal boolean NOT NULL DEFAULT FALSE,
+                fecha_inicio date NULL,
+                fecha_fin date NULL,
+                CONSTRAINT pk_proveedores_unidades_negocio PRIMARY KEY (id),
+                CONSTRAINT fk_proveedores_unidades_negocio_proveedores_proveedor_id FOREIGN KEY (id_proveedor) REFERENCES proveedores (id) ON DELETE CASCADE,
+                CONSTRAINT fk_proveedores_unidades_negocio_unidad_negocio_unidad_negocio_ FOREIGN KEY (id_unidad_negocio) REFERENCES unidades_negocio (id) ON DELETE RESTRICT
+            );");
+
+            // ---------- Índices ----------
+            Idx(mb, "ix_proveedores_forma_pago_predeterminada_id", "proveedores", "id_forma_pago_predeterminada");
+            Idx(mb, "ix_proveedores_id_organizacion_rfc", "proveedores", "id_organizacion, rfc");
+            Idx(mb, "ix_proveedores_metodo_pago_predeterminado_id", "proveedores", "id_metodo_pago_predeterminado");
+            Idx(mb, "ix_proveedores_moneda_predeterminada_id", "proveedores", "id_moneda_predeterminada");
+            Idx(mb, "ix_proveedores_regimen_fiscal_id", "proveedores", "id_regimen_fiscal");
+
+            Idx(mb, "ix_clientes_forma_pago_predeterminada_id", "clientes", "id_forma_pago_predeterminada");
+            Idx(mb, "ix_clientes_id_organizacion_rfc", "clientes", "id_organizacion, rfc");
+            Idx(mb, "ix_clientes_metodo_pago_predeterminado_id", "clientes", "id_metodo_pago_predeterminado");
+            Idx(mb, "ix_clientes_regimen_fiscal_id", "clientes", "id_regimen_fiscal");
+            Idx(mb, "ix_clientes_uso_cfdi_predeterminado_id", "clientes", "id_uso_cfdi_predeterminado");
+
+            Idx(mb, "ix_clientes_unidades_negocio_id_cliente_id_unidad_negocio", "clientes_unidades_negocio", "id_cliente, id_unidad_negocio", true);
+            Idx(mb, "ix_clientes_unidades_negocio_unidad_negocio_id", "clientes_unidades_negocio", "id_unidad_negocio");
+            Idx(mb, "ix_contactos_cliente_cliente_id", "contactos_cliente", "id_cliente");
+            Idx(mb, "ix_contactos_proveedor_proveedor_id", "contactos_proveedor", "id_proveedor");
+            Idx(mb, "ix_cuentas_bancarias_cliente_cliente_id", "cuentas_bancarias_cliente", "id_cliente");
+            Idx(mb, "ix_cuentas_bancarias_cliente_moneda_id", "cuentas_bancarias_cliente", "id_moneda");
+            Idx(mb, "ix_cuentas_bancarias_proveedor_moneda_id", "cuentas_bancarias_proveedor", "id_moneda");
+            Idx(mb, "ix_cuentas_bancarias_proveedor_proveedor_id", "cuentas_bancarias_proveedor", "id_proveedor");
+            Idx(mb, "ix_domicilios_cliente_cliente_id", "domicilios_cliente", "id_cliente");
+            Idx(mb, "ix_domicilios_cliente_municipio_id", "domicilios_cliente", "id_municipio");
+            Idx(mb, "ix_domicilios_proveedor_municipio_id", "domicilios_proveedor", "id_municipio");
+            Idx(mb, "ix_domicilios_proveedor_proveedor_id", "domicilios_proveedor", "id_proveedor");
+            Idx(mb, "ix_proveedores_unidades_negocio_id_proveedor_id_unidad_negocio", "proveedores_unidades_negocio", "id_proveedor, id_unidad_negocio", true);
+            Idx(mb, "ix_proveedores_unidades_negocio_unidad_negocio_id", "proveedores_unidades_negocio", "id_unidad_negocio");
+
+            // ---------- Llaves foráneas ----------
+            // id_regimen_fiscal tiene DEFAULT 0: NOT VALID evita fallar si ya hay filas
+            AddFk(mb, "clientes", "fk_clientes_forma_pago_sat_forma_pago_predeterminada_id", "id_forma_pago_predeterminada", "formas_pago_sat", "RESTRICT");
+            AddFk(mb, "clientes", "fk_clientes_metodo_pago_sat_metodo_pago_predeterminado_id", "id_metodo_pago_predeterminado", "metodos_pago_sat", "RESTRICT");
+            AddFk(mb, "clientes", "fk_clientes_regimen_fiscal_regimen_fiscal_id", "id_regimen_fiscal", "regimenes_fiscales_sat", "RESTRICT", true);
+            AddFk(mb, "clientes", "fk_clientes_uso_cfdi_sat_uso_cfdi_predeterminado_id", "id_uso_cfdi_predeterminado", "usos_cfdi_sat", "RESTRICT");
+
+            AddFk(mb, "proveedores", "fk_proveedores_forma_pago_sat_forma_pago_predeterminada_id", "id_forma_pago_predeterminada", "formas_pago_sat", "RESTRICT");
+            AddFk(mb, "proveedores", "fk_proveedores_metodo_pago_sat_metodo_pago_predeterminado_id", "id_metodo_pago_predeterminado", "metodos_pago_sat", "RESTRICT");
+            AddFk(mb, "proveedores", "fk_proveedores_monedas_moneda_predeterminada_id", "id_moneda_predeterminada", "monedas", "RESTRICT");
+            AddFk(mb, "proveedores", "fk_proveedores_regimen_fiscal_regimen_fiscal_id", "id_regimen_fiscal", "regimenes_fiscales_sat", "RESTRICT", true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "fk_clientes_forma_pago_sat_forma_pago_predeterminada_id",
-                table: "clientes");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_clientes_metodo_pago_sat_metodo_pago_predeterminado_id",
-                table: "clientes");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_clientes_regimen_fiscal_regimen_fiscal_id",
-                table: "clientes");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_clientes_uso_cfdi_sat_uso_cfdi_predeterminado_id",
-                table: "clientes");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_proveedores_forma_pago_sat_forma_pago_predeterminada_id",
-                table: "proveedores");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_proveedores_metodo_pago_sat_metodo_pago_predeterminado_id",
-                table: "proveedores");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_proveedores_monedas_moneda_predeterminada_id",
-                table: "proveedores");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_proveedores_regimen_fiscal_regimen_fiscal_id",
-                table: "proveedores");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_restricciones_acceso_excepciones_restricciones_acceso_restr",
-                table: "restricciones_acceso_excepciones");
-
-            migrationBuilder.DropForeignKey(
-                name: "fk_restricciones_acceso_usuarios_restricciones_acceso_restricc",
-                table: "restricciones_acceso_usuarios");
-
-            migrationBuilder.DropTable(
-                name: "clientes_unidades_negocio");
-
-            migrationBuilder.DropTable(
-                name: "contactos_cliente");
-
-            migrationBuilder.DropTable(
-                name: "contactos_proveedor");
-
-            migrationBuilder.DropTable(
-                name: "cuentas_bancarias_cliente");
-
-            migrationBuilder.DropTable(
-                name: "cuentas_bancarias_proveedor");
-
-            migrationBuilder.DropTable(
-                name: "domicilios_cliente");
-
-            migrationBuilder.DropTable(
-                name: "domicilios_proveedor");
-
-            migrationBuilder.DropTable(
-                name: "proveedores_unidades_negocio");
-
-            migrationBuilder.DropTable(
-                name: "restricciones_acceso");
-
-            migrationBuilder.DropTable(
-                name: "tipos_iva");
-
-            migrationBuilder.DropIndex(
-                name: "ix_proveedores_forma_pago_predeterminada_id",
-                table: "proveedores");
-
-            migrationBuilder.DropIndex(
-                name: "ix_proveedores_id_organizacion_rfc",
-                table: "proveedores");
-
-            migrationBuilder.DropIndex(
-                name: "ix_proveedores_metodo_pago_predeterminado_id",
-                table: "proveedores");
-
-            migrationBuilder.DropIndex(
-                name: "ix_proveedores_moneda_predeterminada_id",
-                table: "proveedores");
-
-            migrationBuilder.DropIndex(
-                name: "ix_proveedores_regimen_fiscal_id",
-                table: "proveedores");
-
-            migrationBuilder.DropIndex(
-                name: "ix_clientes_forma_pago_predeterminada_id",
-                table: "clientes");
-
-            migrationBuilder.DropIndex(
-                name: "ix_clientes_id_organizacion_rfc",
-                table: "clientes");
-
-            migrationBuilder.DropIndex(
-                name: "ix_clientes_metodo_pago_predeterminado_id",
-                table: "clientes");
-
-            migrationBuilder.DropIndex(
-                name: "ix_clientes_regimen_fiscal_id",
-                table: "clientes");
-
-            migrationBuilder.DropIndex(
-                name: "ix_clientes_uso_cfdi_predeterminado_id",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "cuenta_contable",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "dias_credito",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "fecha_alta",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "id_forma_pago_predeterminada",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "id_metodo_pago_predeterminado",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "id_moneda_predeterminada",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "id_regimen_fiscal",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "identificador_fiscal_extranjero",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "limite_credito",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "observaciones",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "tipo_persona",
-                table: "proveedores");
-
-            migrationBuilder.DropColumn(
-                name: "descuento",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "estado_validacion_cfdi",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "fecha_recepcion",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "id_moneda",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "id_unidad_negocio",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "impuestos_retenidos",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "origen",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "referencia_proveedor",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "rfc_emisor_cfdi",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "rfc_receptor_cfdi",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "total_moneda_base",
-                table: "facturas_proveedor");
-
-            migrationBuilder.DropColumn(
-                name: "descuento",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "exportacion",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "id_emisor_fiscal",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "id_forma_pago_sat",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "id_metodo_pago_sat",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "id_moneda",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "id_unidad_negocio",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "id_uso_cfdi_sat",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "impuestos_retenidos",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "impuestos_trasladados",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "lugar_expedicion",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "origen",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "total_moneda_base",
-                table: "documentos_cobro");
-
-            migrationBuilder.DropColumn(
-                name: "cuenta_contable",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "dias_credito",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "id_forma_pago_predeterminada",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "id_metodo_pago_predeterminado",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "id_regimen_fiscal",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "id_tipo_iva",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "id_uso_cfdi_predeterminado",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "identificador_fiscal_extranjero",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "limite_credito",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "observaciones",
-                table: "clientes");
-
-            migrationBuilder.DropColumn(
-                name: "tipo_persona",
-                table: "clientes");
-
-            migrationBuilder.RenameColumn(
-                name: "id_organizacion",
-                table: "proveedores",
-                newName: "organizacion_id");
-
-            migrationBuilder.RenameColumn(
-                name: "creado_en",
-                table: "proveedores",
-                newName: "fecha_creacion");
-
-            migrationBuilder.RenameColumn(
-                name: "actualizado_en",
-                table: "proveedores",
-                newName: "fecha_actualizacion");
-
-            migrationBuilder.RenameColumn(
-                name: "es_pago_contrarecibo",
-                table: "proveedores",
-                newName: "requiere_contrarrecibo");
-
-            migrationBuilder.RenameIndex(
-                name: "ix_proveedores_id_organizacion_codigo",
-                table: "proveedores",
-                newName: "ix_proveedores_organizacion_id_codigo");
-
-            migrationBuilder.RenameColumn(
-                name: "id_organizacion",
-                table: "clientes",
-                newName: "organizacion_id");
-
-            migrationBuilder.RenameColumn(
-                name: "creado_en",
-                table: "clientes",
-                newName: "fecha_creacion");
-
-            migrationBuilder.RenameColumn(
-                name: "actualizado_en",
-                table: "clientes",
-                newName: "fecha_actualizacion");
-
-            migrationBuilder.RenameIndex(
-                name: "ix_clientes_id_organizacion_codigo",
-                table: "clientes",
-                newName: "ix_clientes_organizacion_id_codigo");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "rfc",
-                table: "proveedores",
-                type: "character varying(13)",
-                maxLength: 13,
-                nullable: false,
-                defaultValue: "",
-                oldClrType: typeof(string),
-                oldType: "character varying(13)",
-                oldMaxLength: 13,
-                oldNullable: true);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "codigo",
-                table: "proveedores",
-                type: "character varying(50)",
-                maxLength: 50,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "character varying(30)",
-                oldMaxLength: 30);
-
-            migrationBuilder.AddColumn<string>(
-                name: "banco",
-                table: "proveedores",
-                type: "character varying(100)",
-                maxLength: 100,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "clabe",
-                table: "proveedores",
-                type: "character varying(18)",
-                maxLength: 18,
-                nullable: true);
-
-            migrationBuilder.AddColumn<string>(
-                name: "moneda",
-                table: "proveedores",
-                type: "character varying(3)",
-                maxLength: 3,
-                nullable: false,
-                defaultValue: "");
-
-            migrationBuilder.AlterColumn<string>(
-                name: "rfc",
-                table: "clientes",
-                type: "character varying(13)",
-                maxLength: 13,
-                nullable: false,
-                defaultValue: "",
-                oldClrType: typeof(string),
-                oldType: "character varying(13)",
-                oldMaxLength: 13,
-                oldNullable: true);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "codigo",
-                table: "clientes",
-                type: "character varying(50)",
-                maxLength: 50,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "character varying(30)",
-                oldMaxLength: 30);
-
-            migrationBuilder.CreateTable(
-                name: "restriccion_acceso",
-                columns: table => new
-                {
-                    id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    actualizado_por_id = table.Column<int>(type: "integer", nullable: true),
-                    alcance = table.Column<int>(type: "integer", nullable: false),
-                    creado_por_id = table.Column<int>(type: "integer", nullable: true),
-                    estado = table.Column<int>(type: "integer", nullable: false),
-                    fin = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    id_organizacion = table.Column<int>(type: "integer", nullable: false),
-                    inicio = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    mensaje = table.Column<string>(type: "text", nullable: false),
-                    nombre = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_restriccion_acceso", x => x.id);
-                });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_proveedores_organizacion_id_rfc",
-                table: "proveedores",
-                columns: new[] { "organizacion_id", "rfc" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "ix_clientes_organizacion_id_rfc",
-                table: "clientes",
-                columns: new[] { "organizacion_id", "rfc" },
-                unique: true);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_restricciones_acceso_excepciones_restriccion_acceso_restric",
-                table: "restricciones_acceso_excepciones",
-                column: "restriccion_acceso_id",
-                principalTable: "restriccion_acceso",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "fk_restricciones_acceso_usuarios_restriccion_acceso_restriccio",
-                table: "restricciones_acceso_usuarios",
-                column: "restriccion_acceso_id",
-                principalTable: "restriccion_acceso",
-                principalColumn: "id",
-                onDelete: ReferentialAction.Cascade);
+            throw new System.NotSupportedException(
+                "Esta migración es idempotente y no es reversible. Usa 'database drop' en desarrollo.");
         }
     }
 }

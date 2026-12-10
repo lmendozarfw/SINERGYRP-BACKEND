@@ -43,6 +43,13 @@ public class ApplicationDbContext : DbContext
     public DbSet<Estado> Estados => Set<Estado>();
     public DbSet<Municipio> Municipios => Set<Municipio>();
     public DbSet<EmisorFiscal> EmisoresFiscales => Set<EmisorFiscal>();
+    public DbSet<FormaPagoSat> FormasPagoSat => Set<FormaPagoSat>();
+    public DbSet<MetodoPagoSat> MetodosPagoSat => Set<MetodoPagoSat>();
+    public DbSet<UsoCfdiSat> UsosCfdiSat => Set<UsoCfdiSat>();
+    public DbSet<UnidadMedidaSat> UnidadesMedidaSat => Set<UnidadMedidaSat>();
+    public DbSet<ProductoServicioSat> ProductosServiciosSat => Set<ProductoServicioSat>();
+    public DbSet<TipoRelacionCfdiSat> TiposRelacionCfdiSat => Set<TipoRelacionCfdiSat>();
+    public DbSet<RegimenFiscal> RegimenesFiscales => Set<RegimenFiscal>();
     public DbSet<SerieFolio> SeriesFolios => Set<SerieFolio>();
     public DbSet<Organizacion> Organizaciones => Set<Organizacion>();
     public DbSet<UnidadNegocio> UnidadesNegocio => Set<UnidadNegocio>();

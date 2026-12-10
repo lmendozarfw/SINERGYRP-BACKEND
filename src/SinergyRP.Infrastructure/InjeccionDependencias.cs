@@ -10,7 +10,9 @@ using SinergyRP.Infrastructure.Persistencia;
 using SinergyRP.Infrastructure.Repositorios.Seguridad;
 using SinergyRP.Infrastructure.Persistencia.Repositorios;
 using SinergyRP.Infrastructure.Persistencia.Semillas;
+using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Application.Autenticacion;
+using SinergyRP.Infrastructure.Repositorios;
 using System.Reflection;
 using SinergyRP.Application.Decoradores.Seguridad;
 
@@ -26,6 +28,7 @@ public static class InjeccionDependencias
         services.Configure<OpcionesSemilla>(configuration.GetSection(OpcionesSemilla.CON_NOMBRE_SECCION));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<ICatalogosSatRepositorio, CatalogosSatRepositorio>();
         services.AddScoped<IGeneradorJWT, GeneradorJWT>();
         services.AddScoped<IGeneradorTokensRenovacion, GeneradorTokensRenovacion>();
         services.AddScoped<IHasheadorDeContrasenas, HasheadorDeContrasenas>();

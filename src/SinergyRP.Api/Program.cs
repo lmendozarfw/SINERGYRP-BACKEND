@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using SinergyRP.Api.Middlewares;
 using SinergyRP.Application;
@@ -30,6 +32,31 @@ builder.Services.AddOpenApi(opciones =>
             CXC: cliente, documentos de cobro, proyección y cobro con complemento de pago.
             Rol TESORERIA prepara y ejecuta. Rol DIRECCION autoriza o rechaza.
             """;
+
+        documento.Components ??= new OpenApiComponents();
+        documento.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        documento.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "Token de acceso (sin el prefijo 'Bearer ')"
+        };
+        return Task.CompletedTask;
+    });
+
+    opciones.AddOperationTransformer((operacion, contexto, _) =>
+    {
+        var metadata = contexto.Description.ActionDescriptor.EndpointMetadata;
+        var requiereAuth = metadata.OfType<IAuthorizeData>().Any()
+                           && !metadata.OfType<IAllowAnonymous>().Any();
+        if (!requiereAuth) return Task.CompletedTask;
+
+        operacion.Security ??= [];
+        operacion.Security.Add(new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", contexto.Document)] = []
+        });
         return Task.CompletedTask;
     });
 });
