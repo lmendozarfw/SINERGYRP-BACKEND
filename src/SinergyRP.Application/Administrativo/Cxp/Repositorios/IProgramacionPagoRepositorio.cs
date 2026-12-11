@@ -9,4 +9,5 @@ public interface IProgramacionPagoRepositorio : IRepositorio<ProgramacionPago>
     void Agregar(ProgramacionPago programacion);
     Task<bool> ExistePorFolioAsync(int organizacionId, string folio, CancellationToken cancellationToken);
     Task<ProgramacionPago?> ObtenerPorIdAsync(int id, int organizacionId, CancellationToken cancellationToken);
+    Task<ProgramacionPago?> ObtenerConCuentasAsync(int id, int organizacionId, CancellationToken cancellationToken);
 }

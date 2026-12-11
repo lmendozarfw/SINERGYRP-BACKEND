@@ -47,7 +47,8 @@ Es útil en controladores, workers y cualquier otro componente que necesite ejec
 | `ContextoOperacion` | Usuario, organización, sesión y roles tomados del token. Los casos de uso no leen `HttpContext`. |
 | `Resultado<T>` / `ErrorOperacion` | Éxito o fallo de negocio (`NoEncontrado`, `Duplicado`, `Validacion`, `EstadoInvalido`, `NoAutorizado`). El controlador lo traduce con `Responder`. |
 | `IUnitOfWork.SaveChangesAsync` | Persiste el caso de uso. No abre transacción propia. |
-| `GuardiaDominio` | Valores requeridos, ids, textos y fechas del dominio. Lanza `ExcepcionDominio`. |
+| `GuardiaDominio` | Valores requeridos, ids, textos y fechas. `Clabe` exige 18 dígitos. `LongitudMaxima` limita el texto. Lanza `ExcepcionDominio`. |
+| `TextoLayoutBancario.Sanear` | Quita acentos, ñ y los signos `$ / - . ,` y recorta el texto. Lo usa el layout de Bajionet. |
 | `ExcepcionDominio` | La captura `GlobalExceptionMiddleware`: validación responde 400 y regla de negocio 409. |
 
 ## Servicios

@@ -82,6 +82,7 @@ Tipo de compra: `MaterialDirecto=1`, `MaterialIndirecto=2`, `ServicioGeneral=3`,
 | `POST /api/cxp/programaciones/{id}/autorizar` | — | Estado `Autorizada` |
 | `POST /api/cxp/programaciones/{id}/rechazar` | — | Estado `Rechazada` |
 | `POST /api/cxp/pagos` | `proveedorId`, `programacionPagoId`, `folio`, `fechaPago`, `monto`, `referenciaBancaria`, `contrarreciboLiberado`, `aplicaciones[{facturaProveedorId, montoAplicado}]` | Pago |
+| `/api/tesoreria/cuentas-bancarias` | Cuenta origen de la organización para confirmar la dispersión | [CuentasBancariasOrganizacion.md](CuentasBancariasOrganizacion.md) |
 | `GET /api/cxp/reportes/antiguedad` | `corte` (fecha, opcional) | Líneas con `dias` y `rango` |
 | `GET /api/cxp/reportes/estado-cuenta/{proveedorId}` | — | Facturas y `saldoTotal` |
 
@@ -148,4 +149,4 @@ Los comentarios XML de los controladores se publican en OpenAPI (`/openapi/v1.js
 
 ## Fuera de este incremento
 
-No están el layout bancario, la póliza contable, el ajuste cambiario, el portal de proveedores ni la carga del CFDI desde archivo. La API guarda la ruta del PDF y del XML y el UUID ya extraído.
+El layout de Bajionet se arma en `GET /api/cxp/programaciones/{id}/layout-bancario` (`?descarga=csv`). El Excel oficial conserva su macro; el detalle está en `CuentasBancariasOrganizacion.md`. Siguen fuera la póliza contable, el ajuste cambiario, el portal de proveedores y la carga del CFDI desde archivo. La API guarda la ruta del PDF y del XML y el UUID ya extraído.

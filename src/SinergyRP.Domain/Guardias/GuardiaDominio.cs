@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using SinergyRP.Domain.Excepciones;
 
 namespace SinergyRP.Domain.Guardias;
@@ -97,6 +98,25 @@ public static class GuardiaDominio
         {
             throw new ExcepcionDominio($"La propiedad {nombreParametro} no es un valor aceptado.", TipoErrorDominio.Validacion, nombreParametro);
         }
+        return valor;
+    }
+
+    public static string? Clabe(string? valor, string nombreParametro)
+    {
+        var clabe = NormalizarString(valor, nombreParametro);
+        if (clabe is null)
+            return null;
+        if (!Regex.IsMatch(clabe, @"^\d{18}$"))
+            throw new ExcepcionDominio("La CLABE debe tener 18 dígitos.", TipoErrorDominio.Validacion, nombreParametro);
+        return clabe;
+    }
+
+    public static string? LongitudMaxima(string? valor, int maximo, string nombreParametro)
+    {
+        if (valor is null)
+            return null;
+        if (valor.Length > maximo)
+            throw new ExcepcionDominio($"La propiedad {nombreParametro} no puede exceder {maximo} caracteres.", TipoErrorDominio.Validacion, nombreParametro);
         return valor;
     }
 

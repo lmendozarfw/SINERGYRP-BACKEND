@@ -40,6 +40,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<ConceptoMovimientoCxc> ConceptosMovimientoCxc => Set<ConceptoMovimientoCxc>();
 
     public DbSet<Moneda> Monedas => Set<Moneda>();
+    public DbSet<CuentaBancariaOrganizacion> CuentasBancariasOrganizacion => Set<CuentaBancariaOrganizacion>();
     public DbSet<TipoCambio> TipoCambios => Set<TipoCambio>();
     public DbSet<Pais> Paises => Set<Pais>();
     public DbSet<Estado> Estados => Set<Estado>();
