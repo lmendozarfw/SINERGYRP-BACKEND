@@ -45,9 +45,14 @@ public class EstadoRepositorio(ApplicationDbContext context) : IEstadoRepositori
     public Task<Estado?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
         => context.Estados.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
-    public async Task<ICollection<Estado>> ObtenerParaSelectorAsync(CancellationToken cancellationToken)
+    public async Task<ICollection<Estado>> ObtenerParaSelectorAsync(int? paisId, CancellationToken cancellationToken)
     {
-        return await context.Estados.AsNoTracking().ToListAsync(cancellationToken);
+        var consulta = context.Estados.AsNoTracking();
+        if (paisId != null)
+        {
+            consulta = consulta.Where(e => e.IdPais == paisId);
+        }
+        return await consulta.ToListAsync(cancellationToken);
     }
 
 }

@@ -1094,7 +1094,7 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.Property<int>("ClienteId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_cliente");
+                        .HasColumnName("cliente_id");
 
                     b.Property<string>("CodigoPostal")
                         .IsRequired()
@@ -1112,14 +1112,13 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("es_principal");
 
-                    b.Property<string>("Localidad")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("localidad");
+                    b.Property<int>("EstadoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("estado_id");
 
                     b.Property<int>("MunicipioId")
                         .HasColumnType("integer")
-                        .HasColumnName("id_municipio");
+                        .HasColumnName("municipio_id");
 
                     b.Property<string>("NombreReceptor")
                         .HasColumnType("text")
@@ -1133,6 +1132,10 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Property<string>("NumeroInterior")
                         .HasColumnType("text")
                         .HasColumnName("numero_interior");
+
+                    b.Property<int>("PaisId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pais_id");
 
                     b.Property<string>("Referencias")
                         .HasColumnType("text")
@@ -1153,8 +1156,14 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.HasIndex("ClienteId")
                         .HasDatabaseName("ix_domicilios_cliente_cliente_id");
 
+                    b.HasIndex("EstadoId")
+                        .HasDatabaseName("ix_domicilios_cliente_estado_id");
+
                     b.HasIndex("MunicipioId")
                         .HasDatabaseName("ix_domicilios_cliente_municipio_id");
+
+                    b.HasIndex("PaisId")
+                        .HasDatabaseName("ix_domicilios_cliente_pais_id");
 
                     b.ToTable("domicilios_cliente", (string)null);
                 });
@@ -3871,6 +3880,13 @@ namespace SinergyRP.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_domicilios_cliente_clientes_cliente_id");
 
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Estado", "Estado")
+                        .WithMany()
+                        .HasForeignKey("EstadoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_domicilios_cliente_estados_estado_id");
+
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Municipio", "Municipio")
                         .WithMany()
                         .HasForeignKey("MunicipioId")
@@ -3878,9 +3894,20 @@ namespace SinergyRP.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_domicilios_cliente_municipios_municipio_id");
 
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Pais", "Pais")
+                        .WithMany()
+                        .HasForeignKey("PaisId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_domicilios_cliente_paises_pais_id");
+
                     b.Navigation("Cliente");
 
+                    b.Navigation("Estado");
+
                     b.Navigation("Municipio");
+
+                    b.Navigation("Pais");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.ProgramacionCobro", b =>

@@ -14,14 +14,17 @@ public class DomicilioCliente : EntidadBase
     public string? NumeroInterior { get; private set; }
     public string Colonia { get; private set; }
     public string CodigoPostal { get; private set; }
-    public string Localidad { get; private set; }
     public int MunicipioId { get; private set; }
+    public int PaisId { get; private set; }
+    public int EstadoId { get; private set; }
     public string? Telefono { get; private set; }
     public string? Referencias { get; private set; }
     public bool EsPrincipal { get; private set; }
     public bool Activo { get; private set; }
 
     public Cliente Cliente { get; private set; } = null!;
+    public Pais Pais { get; private set; } = null!;
+    public Estado Estado { get; private set; } = null!;
     public Municipio Municipio { get; private set; } = null!;
 
     public DomicilioCliente(
@@ -29,10 +32,11 @@ public class DomicilioCliente : EntidadBase
         string tipoDomicilio,
         string calle,
         string numeroExterior,
+        int paisId,
+        int estadoId,
         int municipioId,
         string colonia,
         string codigoPostal,
-        string localidad,
         string? alias = null,
         string? nombreReceptor = null,
         string? numeroInterior = null,
@@ -49,8 +53,9 @@ public class DomicilioCliente : EntidadBase
         NumeroInterior = GuardiaDominio.NormalizarString(numeroInterior, nameof(numeroInterior));
         Colonia = GuardiaDominio.NoEsNullOVacio(colonia, nameof(colonia));
         CodigoPostal = GuardiaDominio.NoEsNullOVacio(codigoPostal, nameof(codigoPostal));
-        Localidad = GuardiaDominio.NoEsNullOVacio(localidad, nameof(localidad));
-        MunicipioId = GuardiaDominio.MayorACero(municipioId, nameof(municipioId));
+        PaisId = GuardiaDominio.IdNumerico(paisId, nameof(paisId));
+        EstadoId = GuardiaDominio.IdNumerico(estadoId, nameof(estadoId));
+        MunicipioId = GuardiaDominio.IdNumerico(municipioId, nameof(municipioId));
         Telefono = GuardiaDominio.NormalizarString(telefono, nameof(telefono));
         Referencias = GuardiaDominio.NormalizarString(referencias, nameof(referencias));
         EsPrincipal = esPrincipal;
@@ -61,10 +66,11 @@ public class DomicilioCliente : EntidadBase
         string tipoDomicilio,
         string calle,
         string numeroExterior,
+        int paisId,
+        int estadoId,
         int municipioId,
         string colonia,
         string codigoPostal,
-        string localidad,
         string? alias = null,
         string? nombreReceptor = null,
         string? numeroInterior = null,
@@ -80,8 +86,9 @@ public class DomicilioCliente : EntidadBase
         NumeroInterior = GuardiaDominio.NormalizarString(numeroInterior, nameof(numeroInterior));
         Colonia = GuardiaDominio.NoEsNullOVacio(colonia, nameof(colonia));
         CodigoPostal = GuardiaDominio.NoEsNullOVacio(codigoPostal, nameof(codigoPostal));
-        Localidad = GuardiaDominio.NoEsNullOVacio(localidad, nameof(localidad));
-        MunicipioId = GuardiaDominio.MayorACero(municipioId, nameof(municipioId));
+        PaisId = GuardiaDominio.IdNumerico(paisId, nameof(paisId));
+        EstadoId = GuardiaDominio.IdNumerico(estadoId, nameof(estadoId));
+        MunicipioId = GuardiaDominio.IdNumerico(municipioId, nameof(municipioId));
         Telefono = GuardiaDominio.NormalizarString(telefono, nameof(telefono));
         Referencias = GuardiaDominio.NormalizarString(referencias, nameof(referencias));
         EsPrincipal = esPrincipal;

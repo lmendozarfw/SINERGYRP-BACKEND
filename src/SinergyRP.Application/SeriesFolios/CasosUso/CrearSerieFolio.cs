@@ -6,7 +6,7 @@ namespace SinergyRP.Application.SeriesFolios.CasosUso;
 
 public sealed record CrearSerieFolioSolicitud(
     int IdUnidadNegocio,
-    TipoDocumentoSerieFolio TipoDocumento,
+    TipoDocumento TipoDocumento,
     string Serie,
     int SiguienteFolio
 );
@@ -14,7 +14,7 @@ public sealed record CrearSerieFolioSolicitud(
 public sealed record CrearSerieFolioComando(
     ContextoOperacion Contexto,
     int IdUnidadNegocio,
-    TipoDocumentoSerieFolio TipoDocumento,
+    TipoDocumento TipoDocumento,
     string Serie,
     int SiguienteFolio
 ) : ISolicitud<Resultado<int>>;

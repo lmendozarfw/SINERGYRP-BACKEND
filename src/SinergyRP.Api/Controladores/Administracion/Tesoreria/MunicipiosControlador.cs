@@ -30,6 +30,13 @@ public sealed class MunicipiosControlador(IMediador mediador) : ControladorAuten
         return Responder(await mediador.Enviar(new ObtenerMunicipioConsulta(id), ct));
     }
 
+    [HttpGet("selector")]
+    public async Task<IActionResult> ListarPorSelector([FromQuery] int? estadoId, CancellationToken ct = default)
+    {
+        if (!TryContexto(out var ctx)) return Unauthorized();
+        return Responder(await mediador.Enviar(new ListarMunicipiosSelectorConsulta(estadoId), ct));
+    }
+
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(int id, ActualizarMunicipioSolicitud solicitud, CancellationToken ct)
     {

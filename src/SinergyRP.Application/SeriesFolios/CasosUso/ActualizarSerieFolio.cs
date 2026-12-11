@@ -7,7 +7,7 @@ namespace SinergyRP.Application.SeriesFolios.CasosUso;
 public sealed record ActualizarSerieFolioSolicitud(
     int Id,
     int IdUnidadNegocio,
-    TipoDocumentoSerieFolio TipoDocumento,
+    TipoDocumento TipoDocumento,
     string Serie
 );
 
@@ -15,7 +15,7 @@ public sealed record ActualizarSerieFolioComando(
     ContextoOperacion Contexto,
     int Id,
     int IdUnidadNegocio,
-    TipoDocumentoSerieFolio TipoDocumento,
+    TipoDocumento TipoDocumento,
     string Serie
 ) : ISolicitud<Resultado<int>>;
 
