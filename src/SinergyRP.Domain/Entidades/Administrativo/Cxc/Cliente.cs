@@ -203,10 +203,11 @@ public class Cliente : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
         string tipoDomicilio,
         string calle,
         string numeroExterior,
+        int paisId,
+        int estadoId,
         int municipioId,
         string colonia,
         string codigoPostal,
-        string localidad,
         int actualizadoPorId,
         string? alias = null,
         string? nombreReceptor = null,
@@ -218,8 +219,12 @@ public class Cliente : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
         AsegurarActivo();
 
         var domicilio = new DomicilioCliente(
-            Id, tipoDomicilio, calle, numeroExterior, municipioId, colonia, codigoPostal, localidad,
-            alias, nombreReceptor, numeroInterior, telefono, referencias, esPrincipal);
+            Id, 
+            tipoDomicilio, calle, numeroExterior, 
+            paisId, estadoId, municipioId, colonia, codigoPostal,
+            alias, nombreReceptor, numeroInterior,
+            telefono, referencias, esPrincipal
+        );
 
         if (esPrincipal)
         {
@@ -236,10 +241,11 @@ public class Cliente : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
         string tipoDomicilio,
         string calle,
         string numeroExterior,
+        int paisId,
+        int estadoId,
         int municipioId,
         string colonia,
         string codigoPostal,
-        string localidad,
         int actualizadoPorId,
         string? alias = null,
         string? nombreReceptor = null,
@@ -257,8 +263,11 @@ public class Cliente : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
         }
 
         domicilio.Actualizar(
-            tipoDomicilio, calle, numeroExterior, municipioId, colonia, codigoPostal, localidad,
-            alias, nombreReceptor, numeroInterior, telefono, referencias, esPrincipal);
+            tipoDomicilio, calle, numeroExterior, 
+            paisId, estadoId, municipioId, colonia, codigoPostal,
+            alias, nombreReceptor, numeroInterior,
+            telefono, referencias, esPrincipal
+        );
         Tocar(actualizadoPorId);
     }
 

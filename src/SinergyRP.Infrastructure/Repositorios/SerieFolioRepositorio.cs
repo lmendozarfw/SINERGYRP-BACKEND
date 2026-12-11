@@ -50,7 +50,7 @@ public class SerieFolioRepositorio(ApplicationDbContext contexto) : ISerieFolioR
         return await contexto.SeriesFolios.Where(x => x.Id == id).FirstOrDefaultAsync();
     }
 
-    public async Task<SerieFolio?> ObtenerPorSerieYTipoDocumento(TipoDocumentoSerieFolio tipoDocumento, string serie)
+    public async Task<SerieFolio?> ObtenerPorSerieYTipoDocumento(TipoDocumento tipoDocumento, string serie)
     {
         return await contexto.SeriesFolios.FirstOrDefaultAsync(s => s.Serie == serie && s.TipoDocumento == s.TipoDocumento);
     }

@@ -76,7 +76,8 @@ public sealed record DomicilioClienteRespuesta(
     string? NumeroInterior,
     string Colonia,
     string CodigoPostal,
-    string Localidad,
+    int PaisId,
+    int EstadoId,
     int MunicipioId,
     string? Telefono,
     string? Referencias,
@@ -93,11 +94,13 @@ public sealed record DomicilioClienteRespuesta(
             domicilio.NumeroInterior,
             domicilio.Colonia,
             domicilio.CodigoPostal,
-            domicilio.Localidad,
+            domicilio.PaisId,
+            domicilio.EstadoId,
             domicilio.MunicipioId,
             domicilio.Telefono,
             domicilio.Referencias,
-            domicilio.EsPrincipal);
+            domicilio.EsPrincipal
+        );
 }
 
 public sealed record ContactoClienteRespuesta(

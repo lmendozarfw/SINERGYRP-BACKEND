@@ -7,7 +7,7 @@ namespace SinergyRP.Application.SeriesFolios.CasosUso;
 public sealed record ObtenerSiguienteSerieFolioConsulta(
     ContextoOperacion Contexto,
     int IdUnidadNegocio,
-    TipoDocumentoSerieFolio Tipodocumento,
+    TipoDocumento Tipodocumento,
     string Serie
 ) : ISolicitud<Resultado<SiguienteSerieFolioDto>>;
 

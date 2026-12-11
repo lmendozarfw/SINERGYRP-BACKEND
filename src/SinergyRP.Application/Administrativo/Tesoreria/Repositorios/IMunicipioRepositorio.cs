@@ -8,5 +8,5 @@ public interface IMunicipioRepositorio : IRepositorio<Municipio>
     void Agregar(Municipio municipio);
     Task<bool> ExistePorCodigoAsync(int idEstado, string codigo, CancellationToken cancellationToken);
     Task<bool> ExistePorCodigoAsync(int idEstado, string codigo, int idExcluir, CancellationToken cancellationToken);
-    Task<ICollection<Municipio>> ObtenerParaSelectorAsync(CancellationToken cancellationToken);
+    Task<ICollection<Municipio>> ObtenerParaSelectorAsync(int? idEstado, CancellationToken cancellationToken);
 }

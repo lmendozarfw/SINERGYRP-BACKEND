@@ -1,6 +1,6 @@
 namespace SinergyRP.Domain.Enumeraciones;
 
-public enum TipoDocumentoSerieFolio
+public enum TipoDocumento
 {
     Factura,
     NotaCredito,

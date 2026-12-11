@@ -12,14 +12,15 @@ public sealed class DomicilioClienteConfiguracion : IEntityTypeConfiguration<Dom
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
-        builder.Property(x => x.ClienteId).HasColumnName("id_cliente").IsRequired();
+        builder.Property(x => x.ClienteId).IsRequired();
         builder.Property(x => x.TipoDomicilio).IsRequired();
         builder.Property(x => x.Calle).IsRequired();
         builder.Property(x => x.NumeroExterior).IsRequired();
         builder.Property(x => x.Colonia).IsRequired();
         builder.Property(x => x.CodigoPostal).IsRequired();
-        builder.Property(x => x.Localidad).IsRequired();
-        builder.Property(x => x.MunicipioId).HasColumnName("id_municipio").IsRequired();
+        builder.Property(x => x.PaisId).IsRequired();
+        builder.Property(x => x.EstadoId).IsRequired();
+        builder.Property(x => x.MunicipioId).IsRequired();
         builder.Property(x => x.EsPrincipal).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.Activo).IsRequired().HasDefaultValue(true);
 
@@ -30,6 +31,16 @@ public sealed class DomicilioClienteConfiguracion : IEntityTypeConfiguration<Dom
             .HasForeignKey(x => x.ClienteId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasOne(x => x.Pais)
+            .WithMany()
+            .HasForeignKey(x => x.PaisId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Estado)
+            .WithMany()
+            .HasForeignKey(x => x.EstadoId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
         builder.HasOne(x => x.Municipio)
             .WithMany()
             .HasForeignKey(x => x.MunicipioId)
