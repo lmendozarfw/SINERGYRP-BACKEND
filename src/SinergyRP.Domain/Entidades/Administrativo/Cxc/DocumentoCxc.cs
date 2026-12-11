@@ -1,4 +1,7 @@
 using SinergyRP.Domain.Entidades;
+using SinergyRP.Domain.Entidades.Administrativo.Cxc;
+using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
+using SinergyRP.Domain.Entidades.Seguridad;
 using SinergyRP.Domain.Enumeraciones;
 using SinergyRP.Domain.Enumeraciones.Administrativo;
 
@@ -55,4 +58,21 @@ public class DocumentoCxc : EntidadBase, ICreacionActualizacion, ICreacionActual
     public DateTime? FechaActualizacion {get;}
     public int? CreadoPorId {get;}
     public int? ActualizadoPorId {get;}
+
+    public Organizacion Organizacion {get; private set;} = null!;
+    public UnidadNegocio {get; private set;} = null!;
+    public EmisorFiscal EmisorFiscal {get; private set;} = null!;
+    public Cliente Cliente {get; private set;} = null!;
+    public ConceptoMovimientoCxc ConceptoMovimiento {get; private set;}
+    public Moneda Moneda {get; private set;}
+    public TipoCambio {get; private set;}
+    public FormaPagoSat FormaPagoSat {get; private set;}
+    public MetodoPagoSat MetodoPagoSat {get; private set;}
+    public UsoCfdiSat UsoCfdiSat {get; private set;}
+    public Usuario CreadoPor {get; private set;}
+    public Usuario ActualizadoPor {get; private set;}
+    public DocumentoCxc()
+    {
+        
+    }
 }
