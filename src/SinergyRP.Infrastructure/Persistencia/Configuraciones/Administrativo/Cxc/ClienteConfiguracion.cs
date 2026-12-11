@@ -71,5 +71,10 @@ public class ClienteConfiguracion : IEntityTypeConfiguration<Cliente>
             .WithMany()
             .HasForeignKey(x => x.MetodoPagoPredeterminadoId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Clasificacion)
+            .WithMany()
+            .HasForeignKey(x => x.ClasificacionClienteId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

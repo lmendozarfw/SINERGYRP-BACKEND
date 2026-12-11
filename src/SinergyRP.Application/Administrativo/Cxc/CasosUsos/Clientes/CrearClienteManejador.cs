@@ -11,7 +11,8 @@ public sealed record CrearClienteSolicitud(
     TipoPersona TipoPersona,
     string Rfc,
     string NombreComercial,
-    string? IdentificadorFiscalExtranjero = null
+    string? IdentificadorFiscalExtranjero = null,
+    int? ClasificacionClienteId = null
 );
 
 public sealed record CrearClienteComando(
@@ -21,10 +22,14 @@ public sealed record CrearClienteComando(
     TipoPersona TipoPersona,
     string Rfc,
     string NombreComercial,
-    string? IdentificadorFiscalExtranjero = null
+    string? IdentificadorFiscalExtranjero = null,
+    int? ClasificacionClienteId = null
 ) : ISolicitud<Resultado<int>>;
 
-public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnitOfWork unitOfWork)
+public sealed class CrearClienteManejador(
+    IClienteRepositorio repositorio,
+    IClasificacionClienteRepositorio clasificaciones,
+    IUnitOfWork unitOfWork)
     : IManejadorSolicitud<CrearClienteComando, Resultado<int>>
 {
     public async Task<Resultado<int>> Ejecutar(CrearClienteComando solicitud, CancellationToken cancellationToken)
@@ -51,6 +56,14 @@ public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnit
             solicitud.Contexto.UsuarioId,
             solicitud.IdentificadorFiscalExtranjero);
 
+        if (solicitud.ClasificacionClienteId is int clasificacionId)
+        {
+            var clasificacion = await clasificaciones.ObtenerPorIdAsync(clasificacionId, solicitud.Contexto.OrganizacionId, cancellationToken);
+            if (clasificacion is null)
+                return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "Clasificación de cliente no encontrada.");
+            cliente.AsignarClasificacion(clasificacion, solicitud.Contexto.UsuarioId);
+        }
+
         repositorio.Agregar(cliente);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Resultado<int>.Ok(cliente.Id);
@@ -65,6 +78,9 @@ public sealed class CrearClienteManejador(IClienteRepositorio repositorio, IUnit
             cliente.NombreComercial,
             cliente.TipoPersona,
             cliente.LimiteCredito ?? 0,
-            cliente.DiasCredito ?? 0
+            cliente.DiasCredito ?? 0,
+            cliente.ClasificacionClienteId,
+            cliente.Clasificacion?.Codigo,
+            cliente.Clasificacion?.Descripcion
         );
 }

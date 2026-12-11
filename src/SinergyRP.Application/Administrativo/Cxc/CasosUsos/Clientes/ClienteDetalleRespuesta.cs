@@ -11,6 +11,7 @@ public sealed record ClienteDetalleRespuesta(
     string Rfc,
     string? IdentificadorFiscalExtranjero,
     bool Activo,
+    ClasificacionClienteAsignadaRespuesta? Clasificacion,
     InformacionFiscalRespuesta InformacionFiscal,
     InformacionCreditoRespuesta InformacionCredito,
     IReadOnlyList<DomicilioClienteRespuesta> Domicilios,
@@ -27,6 +28,8 @@ public sealed record ClienteDetalleRespuesta(
             cliente.Rfc,
             cliente.IdentificadorFiscalExtranjero,
             cliente.Activo,
+            cliente.Clasificacion is null ? null : new ClasificacionClienteAsignadaRespuesta(
+                cliente.Clasificacion.Id, cliente.Clasificacion.Codigo, cliente.Clasificacion.Descripcion, cliente.Clasificacion.Activo),
             new InformacionFiscalRespuesta(
                 cliente.RegimenFiscalId,
                 cliente.RegimenFiscal?.Descripcion,
@@ -47,6 +50,8 @@ public sealed record ClienteDetalleRespuesta(
             cliente.Contactos.Select(ContactoClienteRespuesta.Mapear).ToList(),
             cliente.CuentasBancarias.Select(CuentaBancariaClienteRespuesta.Mapear).ToList());
 }
+
+public sealed record ClasificacionClienteAsignadaRespuesta(int Id, string Codigo, string Descripcion, bool Activo);
 
 public sealed record InformacionFiscalRespuesta(
     int? RegimenFiscalId,

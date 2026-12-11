@@ -22,7 +22,8 @@ public sealed class ClientesControlador(IMediador mediador) : ControladorAutenti
             solicitud.TipoPersona,
             solicitud.Rfc,
             solicitud.NombreComercial,
-            solicitud.IdentificadorFiscalExtranjero
+            solicitud.IdentificadorFiscalExtranjero,
+            solicitud.ClasificacionClienteId
         ), ct));
     }
 
@@ -60,7 +61,8 @@ public sealed class ClientesControlador(IMediador mediador) : ControladorAutenti
             solicitud.TipoPersona,
             solicitud.Rfc,
             solicitud.NombreComercial,
-            solicitud.IdentificadorFiscalExtranjero
+            solicitud.IdentificadorFiscalExtranjero,
+            solicitud.ClasificacionClienteId
         ), ct));
     }
 

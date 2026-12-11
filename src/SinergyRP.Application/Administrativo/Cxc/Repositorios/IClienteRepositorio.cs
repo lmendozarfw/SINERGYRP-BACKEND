@@ -16,4 +16,5 @@ public interface IClienteRepositorio : IRepositorio<Cliente>
     Task<Cliente?> ObtenerAgregadoAsync(int id, int organizacionId, CancellationToken cancellationToken);
     Task<Cliente?> ObtenerDetalleAsync(int id, int organizacionId, CancellationToken cancellationToken);
     Task<IResultadoPaginado<Cliente>> ListarAsync(int organizacionId, PaginacionDto paginacion, CancellationToken cancellationToken);
+    Task<bool> ExisteConClasificacionAsync(int organizacionId, int clasificacionClienteId, CancellationToken cancellationToken);
 }

@@ -23,6 +23,7 @@ public class Cliente : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
     public int? MetodoPagoPredeterminadoId { get; private set; }
     public decimal? LimiteCredito { get; private set; }
     public int? DiasCredito { get; private set; }
+    public int? ClasificacionClienteId { get; private set; }
     public string? Observaciones { get; private set; }
     public bool Activo { get; private set; }
     public DateTime? FechaEliminacion { get; private set; }
@@ -37,6 +38,7 @@ public class Cliente : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
     public UsoCfdiSat? UsoCfdiPredeterminado { get; private set; }
     public FormaPagoSat? FormaPagoPredeterminada { get; private set; }
     public MetodoPagoSat? MetodoPagoPredeterminado { get; private set; }
+    public ClasificacionCliente? Clasificacion { get; private set; }
 
     private readonly Collection<ClienteUnidadNegocio> _unidadesNegocio = new();
     public IReadOnlyCollection<ClienteUnidadNegocio> UnidadesNegocio => _unidadesNegocio;
@@ -95,6 +97,29 @@ public class Cliente : EntidadBase, IEliminacionLogica, ICreacionActualizacion, 
         RazonSocial = GuardiaDominio.NoEsNullOVacio(razonSocial, nameof(razonSocial));
         NombreComercial = GuardiaDominio.NoEsNullOVacio(nombreComercial, nameof(nombreComercial));
         IdentificadorFiscalExtranjero = GuardiaDominio.NormalizarString(identificadorFiscalExtranjero, nameof(identificadorFiscalExtranjero));
+        Tocar(actualizadoPorId);
+    }
+
+    public void AsignarClasificacion(ClasificacionCliente? clasificacion, int actualizadoPorId)
+    {
+        AsegurarActivo();
+        if (clasificacion is null)
+        {
+            ClasificacionClienteId = null;
+            Clasificacion = null;
+            Tocar(actualizadoPorId);
+            return;
+        }
+
+        if (clasificacion.OrganizacionId != OrganizacionId)
+            throw new ExcepcionDominio("La clasificación no pertenece a la organización del cliente.", TipoErrorDominio.ReglaNegocio, nameof(clasificacion));
+        if (clasificacion.FechaEliminacion is not null)
+            throw new ExcepcionDominio("La clasificación está eliminada.", TipoErrorDominio.ReglaNegocio, nameof(clasificacion));
+        if (!clasificacion.Activo && clasificacion.Id != ClasificacionClienteId)
+            throw new ExcepcionDominio("La clasificación no está activa.", TipoErrorDominio.ReglaNegocio, nameof(clasificacion));
+
+        ClasificacionClienteId = GuardiaDominio.MayorACero(clasificacion.Id, nameof(clasificacion));
+        Clasificacion = clasificacion;
         Tocar(actualizadoPorId);
     }
 

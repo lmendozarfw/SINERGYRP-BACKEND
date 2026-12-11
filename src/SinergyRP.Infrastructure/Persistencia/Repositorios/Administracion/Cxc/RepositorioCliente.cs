@@ -43,6 +43,7 @@ public sealed class RepositorioCliente(ApplicationDbContext db) : RepositorioBas
             .Include(c => c.UsoCfdiPredeterminado)
             .Include(c => c.FormaPagoPredeterminada)
             .Include(c => c.MetodoPagoPredeterminado)
+            .Include(c => c.Clasificacion)
             .FirstOrDefaultAsync(
                 c => c.Id == id && c.OrganizacionId == organizacionId && c.FechaEliminacion == null,
                 cancellationToken);
@@ -57,6 +58,7 @@ public sealed class RepositorioCliente(ApplicationDbContext db) : RepositorioBas
             .Include(c => c.UsoCfdiPredeterminado)
             .Include(c => c.FormaPagoPredeterminada)
             .Include(c => c.MetodoPagoPredeterminado)
+            .Include(c => c.Clasificacion)
             .FirstOrDefaultAsync(
                 c => c.Id == id && c.OrganizacionId == organizacionId && c.FechaEliminacion == null,
                 cancellationToken);
@@ -66,8 +68,14 @@ public sealed class RepositorioCliente(ApplicationDbContext db) : RepositorioBas
         PaginacionDto paginacion,
         CancellationToken cancellationToken) =>
         await Db.Clientes.AsNoTracking()
+            .Include(c => c.Clasificacion)
             .Where(c => c.OrganizacionId == organizacionId && c.Activo && c.FechaEliminacion == null)
             .OrderBy(c => c.RazonSocial)
             .ThenBy(c => c.Id)
             .Paginar(paginacion, cancellationToken);
+
+    public Task<bool> ExisteConClasificacionAsync(int organizacionId, int clasificacionClienteId, CancellationToken cancellationToken) =>
+        Db.Clientes.AnyAsync(
+            c => c.OrganizacionId == organizacionId && c.ClasificacionClienteId == clasificacionClienteId && c.FechaEliminacion == null,
+            cancellationToken);
 }

@@ -241,6 +241,65 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("aplicaciones_cobro_cliente", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.ClasificacionCliente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<int?>("ActualizadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actualizado_por_id");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("codigo");
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("creado_por_id");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("descripcion");
+
+                    b.Property<DateTime?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("actualizado_en");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("creado_en");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<int>("OrganizacionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clasificaciones_cliente");
+
+                    b.HasIndex("OrganizacionId", "Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clasificaciones_cliente_id_organizacion_codigo");
+
+                    b.ToTable("clasificaciones_cliente", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.Cliente", b =>
                 {
                     b.Property<int>("Id")
@@ -257,6 +316,10 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Property<int?>("ActualizadoPorId")
                         .HasColumnType("integer")
                         .HasColumnName("actualizado_por_id");
+
+                    b.Property<int?>("ClasificacionClienteId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clasificacion_cliente_id");
 
                     b.Property<string>("Codigo")
                         .IsRequired()
@@ -353,6 +416,9 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_clientes");
+
+                    b.HasIndex("ClasificacionClienteId")
+                        .HasDatabaseName("ix_clientes_clasificacion_cliente_id");
 
                     b.HasIndex("FormaPagoPredeterminadaId")
                         .HasDatabaseName("ix_clientes_forma_pago_predeterminada_id");
@@ -3584,8 +3650,24 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("DocumentoCobro");
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.ClasificacionCliente", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clasificaciones_cliente_organizaciones_id_organizacion");
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.Cliente", b =>
                 {
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Cxc.ClasificacionCliente", "Clasificacion")
+                        .WithMany()
+                        .HasForeignKey("ClasificacionClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_clientes_clasificaciones_cliente_clasificacion_cliente_id");
+
                     b.HasOne("FormaPagoSat", "FormaPagoPredeterminada")
                         .WithMany()
                         .HasForeignKey("FormaPagoPredeterminadaId")
@@ -3622,6 +3704,8 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasForeignKey("UsoCfdiPredeterminadoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_clientes_usos_cfdi_sat_uso_cfdi_predeterminado_id");
+
+                    b.Navigation("Clasificacion");
 
                     b.Navigation("FormaPagoPredeterminada");
 
