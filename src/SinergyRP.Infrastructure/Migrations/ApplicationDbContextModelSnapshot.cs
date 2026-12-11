@@ -2317,6 +2317,125 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("recepciones_compra_partidas", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.CuentaBancariaOrganizacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<int?>("ActualizadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actualizado_por_id");
+
+                    b.Property<string>("Banco")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("banco");
+
+                    b.Property<string>("Clabe")
+                        .HasMaxLength(18)
+                        .HasColumnType("character varying(18)")
+                        .HasColumnName("clabe");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("codigo");
+
+                    b.Property<int?>("CreadoPorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("creado_por_id");
+
+                    b.Property<string>("CuentaContable")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("cuenta_contable");
+
+                    b.Property<bool>("EsPrincipal")
+                        .HasColumnType("boolean")
+                        .HasColumnName("es_principal");
+
+                    b.Property<DateTime?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<int>("IdMoneda")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_moneda");
+
+                    b.Property<int>("IdOrganizacion")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_organizacion");
+
+                    b.Property<int?>("IdUnidadNegocio")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_unidad_negocio");
+
+                    b.Property<string>("NombreCuenta")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("nombre_cuenta");
+
+                    b.Property<string>("NumeroCuenta")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("numero_cuenta");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("observaciones");
+
+                    b.Property<string>("Swift")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("swift");
+
+                    b.Property<string>("TitularCuenta")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("titular_cuenta");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cuentas_bancarias_organizacion");
+
+                    b.HasIndex("IdMoneda")
+                        .HasDatabaseName("ix_cuentas_bancarias_organizacion_id_moneda");
+
+                    b.HasIndex("IdUnidadNegocio")
+                        .HasDatabaseName("ix_cuentas_bancarias_organizacion_id_unidad_negocio");
+
+                    b.HasIndex("IdOrganizacion", "Clabe")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cuentas_bancarias_organizacion_id_organizacion_clabe")
+                        .HasFilter("clabe IS NOT NULL AND fecha_eliminacion IS NULL");
+
+                    b.HasIndex("IdOrganizacion", "Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cuentas_bancarias_organizacion_id_organizacion_codigo");
+
+                    b.ToTable("cuentas_bancarias_organizacion", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.EmisorFiscal", b =>
                 {
                     b.Property<int>("Id")
@@ -4037,6 +4156,35 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("OrdenCompraPartida");
 
                     b.Navigation("RecepcionCompra");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.CuentaBancariaOrganizacion", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", "Moneda")
+                        .WithMany()
+                        .HasForeignKey("IdMoneda")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cuentas_bancarias_organizacion_monedas_id_moneda");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
+                        .WithMany()
+                        .HasForeignKey("IdOrganizacion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cuentas_bancarias_organizacion_organizaciones_id_organizaci");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", "UnidadNegocio")
+                        .WithMany()
+                        .HasForeignKey("IdUnidadNegocio")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cuentas_bancarias_organizacion_unidades_negocio_id_unidad_n");
+
+                    b.Navigation("Moneda");
+
+                    b.Navigation("Organizacion");
+
+                    b.Navigation("UnidadNegocio");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.EmisorFiscal", b =>

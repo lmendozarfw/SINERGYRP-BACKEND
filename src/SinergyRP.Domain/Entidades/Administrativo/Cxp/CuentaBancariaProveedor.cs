@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
@@ -46,22 +45,12 @@ public class CuentaBancariaProveedor : EntidadBase
         NombreCuenta = Acotar(GuardiaDominio.NormalizarString(nombreCuenta, nameof(nombreCuenta)), 150, nameof(nombreCuenta));
         TitularCuenta = Acotar(GuardiaDominio.NormalizarString(titularCuenta, nameof(titularCuenta)), 150, nameof(titularCuenta));
         NumeroCuenta = Acotar(GuardiaDominio.NormalizarString(numeroCuenta, nameof(numeroCuenta)), 50, nameof(numeroCuenta));
-        Clabe = NormalizarClabe(clabe);
+        Clabe = GuardiaDominio.Clabe(clabe, nameof(clabe));
         Swift = Acotar(GuardiaDominio.NormalizarString(swift, nameof(swift))?.ToUpperInvariant(), 11, nameof(swift));
         MonedaId = GuardiaDominio.MayorACero(monedaId, nameof(monedaId));
         Observaciones = Acotar(GuardiaDominio.NormalizarString(observaciones, nameof(observaciones)), 500, nameof(observaciones));
         if (Clabe is null && NumeroCuenta is null)
             throw new ExcepcionDominio("La cuenta bancaria requiere CLABE o número de cuenta.", TipoErrorDominio.Validacion, nameof(clabe));
-    }
-
-    private static string? NormalizarClabe(string? clabe)
-    {
-        var valor = GuardiaDominio.NormalizarString(clabe, nameof(clabe));
-        if (valor is null)
-            return null;
-        if (!Regex.IsMatch(valor, @"^\d{18}$"))
-            throw new ExcepcionDominio("La CLABE debe tener 18 dígitos.", TipoErrorDominio.Validacion, nameof(clabe));
-        return valor;
     }
 
     private static string? Acotar(string? valor, int maximo, string nombre)
