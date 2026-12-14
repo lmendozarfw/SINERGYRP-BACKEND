@@ -15,6 +15,8 @@ using SinergyRP.Application.Autenticacion;
 using SinergyRP.Infrastructure.Repositorios;
 using System.Reflection;
 using SinergyRP.Application.Decoradores.Seguridad;
+using SinergyRP.Infrastructure.Servicios.Banxico;
+using SinergyRP.Application.Administrativo.Tesoreria.Servicios;
 
 namespace SinergyRP.Infrastructure;
 
@@ -26,6 +28,7 @@ public static class InjeccionDependencias
 
         services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
         services.Configure<OpcionesSemilla>(configuration.GetSection(OpcionesSemilla.CON_NOMBRE_SECCION));
+        services.Configure<OpcionesBanxico>(configuration.GetSection(OpcionesBanxico.CON_NOMBRE_SECCION));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICatalogosSatRepositorio, CatalogosSatRepositorio>();
@@ -37,6 +40,9 @@ public static class InjeccionDependencias
         services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
         services.AddScoped<IUsuarioActual, UsuarioActual>();
         services.AddScoped<IAutorizacionServicio, AutorizacionServicio>();
+
+
+        services.AddHttpClient<IBanxicoServicio, BanxicoServicio>();
 
         // Paginacion
         services.AddScoped(

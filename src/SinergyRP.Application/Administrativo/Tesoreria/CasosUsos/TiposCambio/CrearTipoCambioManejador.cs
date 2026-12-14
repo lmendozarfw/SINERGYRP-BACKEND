@@ -1,4 +1,4 @@
-using SinergyRP.Application.Comun.Interfaces;
+﻿using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
@@ -11,7 +11,6 @@ public sealed record CrearTipoCambioSolicitud(
 );
 
 public record CrearTipoCambiocomando(
-    ContextoOperacion Contexto,
     int IdMonedaOrigen,
     int IdMonedaDestino,
     DateOnly Fecha,
@@ -26,15 +25,13 @@ public sealed class CrearTipoCambioManejador(
 {
     public async Task<Resultado<int>> Ejecutar(CrearTipoCambiocomando solicitud, CancellationToken ct)
     {
-        var ctx = solicitud.Contexto;
-        if (await repositorio.ExistePorMonedaIdOrigenIdDestino(ctx.OrganizacionId, solicitud.IdMonedaOrigen, solicitud.IdMonedaDestino))
+        if (await repositorio.ExistePorMonedaIdOrigenIdDestino(solicitud.IdMonedaOrigen, solicitud.IdMonedaDestino, solicitud.Fecha, ct))
         {
-            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un tipo de cambio con los mismo parámetros.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un tipo de cambio para ese par de monedas en la fecha indicada.");
         }
         try
         {
             var tipoCambio = new TipoCambio(
-                ctx.OrganizacionId,
                 solicitud.IdMonedaOrigen,
                 solicitud.IdMonedaDestino,
                 solicitud.Fecha,

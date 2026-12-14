@@ -1,4 +1,4 @@
-using SinergyRP.Application.Administrativo.Cxc.Repositorios;
+﻿using SinergyRP.Application.Administrativo.Cxc.Repositorios;
 using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
@@ -44,7 +44,7 @@ public sealed class AgregarCuentaBancariaManejador(
             return Resultado<ClienteDetalleRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Cliente no encontrado.");
         }
 
-        if (await monedaRepositorio.ObtenerPorIdAsync(solicitud.MonedaId, contexto.OrganizacionId, cancellationToken) is null)
+        if (await monedaRepositorio.ObtenerPorIdAsync(solicitud.MonedaId, cancellationToken) is null)
         {
             return Resultado<ClienteDetalleRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Moneda no encontrada.");
         }
@@ -94,7 +94,7 @@ public sealed class ActualizarCuentaBancariaManejador(
             return Resultado<ClienteDetalleRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Cliente no encontrado.");
         }
 
-        if (await monedaRepositorio.ObtenerPorIdAsync(solicitud.MonedaId, contexto.OrganizacionId, cancellationToken) is null)
+        if (await monedaRepositorio.ObtenerPorIdAsync(solicitud.MonedaId, cancellationToken) is null)
         {
             return Resultado<ClienteDetalleRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Moneda no encontrada.");
         }
@@ -140,3 +140,4 @@ public sealed class EliminarCuentaBancariaManejador(IClienteRepositorio reposito
         return Resultado<ClienteDetalleRespuesta>.Ok(ClienteDetalleRespuesta.Mapear(cliente));
     }
 }
+

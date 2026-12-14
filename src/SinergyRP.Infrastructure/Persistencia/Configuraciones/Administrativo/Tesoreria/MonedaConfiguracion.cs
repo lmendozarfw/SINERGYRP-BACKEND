@@ -11,18 +11,12 @@ public sealed class MonedaConfiguracion : IEntityTypeConfiguration<Moneda>
         builder.ToTable("monedas");
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
-        builder.Property(x => x.IdOrganizacion).IsRequired();
-        builder.Property(x => x.Codigo).IsRequired();
-        builder.Property(x => x.Nombre).IsRequired();
+        builder.Property(x => x.Codigo).IsRequired().HasMaxLength(10);
+        builder.Property(x => x.Nombre).IsRequired().HasMaxLength(100);
         builder.Property(x => x.Decimales).IsRequired();
         builder.Property(x => x.Activo).IsRequired();
         builder.Property(x => x.FechaCreacion).IsRequired();
 
-        builder.HasIndex(x => new { x.IdOrganizacion, x.Codigo }).IsUnique();
-
-        builder.HasOne(x => x.Organizacion)
-            .WithMany()
-            .HasForeignKey(x => x.IdOrganizacion)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => x.Codigo).IsUnique();
     }
 }

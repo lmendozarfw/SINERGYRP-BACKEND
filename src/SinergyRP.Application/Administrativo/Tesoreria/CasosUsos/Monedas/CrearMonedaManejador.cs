@@ -1,4 +1,4 @@
-using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
+﻿using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -20,18 +20,16 @@ public sealed class CrearMonedaManejador(IMonedaRepositorio repositorio, IUnitOf
 {
     public async Task<Resultado<int>> Ejecutar(CrearMonedaComando solicitud, CancellationToken ct)
     {
-        var ctx = solicitud.Contexto;
         var codigo = solicitud.Codigo.Trim().ToUpperInvariant();
-        if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, ct))
+        if (await repositorio.ExistePorCodigoAsync(codigo, ct))
         {
-            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una moneda con ese código.");
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una moneda con ese codigo.");
         }
         var moneda = new Moneda(
-                ctx.OrganizacionId,
                 codigo,
                 solicitud.Nombre,
                 solicitud.Decimales,
-                ctx.UsuarioId
+                solicitud.Contexto.UsuarioId
         );
         repositorio.Agregar(moneda);
         await unitOfWork.SaveChangesAsync(ct);

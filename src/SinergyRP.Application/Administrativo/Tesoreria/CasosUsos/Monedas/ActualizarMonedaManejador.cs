@@ -18,16 +18,15 @@ public sealed class ActualizarMonedaManejador(IMonedaRepositorio repositorio, IU
 {
     public async Task<Resultado<int>> Ejecutar(ActualizarMonedaComando solicitud, CancellationToken ct)
     {
-        var ctx = solicitud.Contexto;
-        var moneda = await repositorio.ObtenerPorIdAsync(solicitud.Id, ctx.OrganizacionId, ct);
+        var moneda = await repositorio.ObtenerPorIdAsync(solicitud.Id, ct);
         if (moneda is null)
             return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, "Moneda no encontrada.");
 
         var codigo = solicitud.Codigo.Trim().ToUpperInvariant();
-        if (await repositorio.ExistePorCodigoAsync(ctx.OrganizacionId, codigo, solicitud.Id, ct))
-            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una moneda con ese código.");
+        if (await repositorio.ExistePorCodigoAsync(codigo, solicitud.Id, ct))
+            return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe una moneda con ese codigo.");
 
-        moneda.Actualizar(codigo, solicitud.Nombre, solicitud.Decimales, ctx.UsuarioId);
+        moneda.Actualizar(codigo, solicitud.Nombre, solicitud.Decimales, solicitud.Contexto.UsuarioId);
         await repositorio.ActualizarAsync(moneda, ct);
         await unitOfWork.SaveChangesAsync(ct);
         return Resultado<int>.Ok(moneda.Id);

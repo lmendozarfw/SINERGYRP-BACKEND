@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo.Cxc.Repositorios;
 using SinergyRP.Domain.Entidades.Administrativo.Cxc;
 
@@ -13,7 +13,7 @@ public sealed class RepositorioConfiguracionCxc(ApplicationDbContext db)
         Db.ConfiguracionesCxc.FirstOrDefaultAsync(c => c.OrganizacionId == organizacionId, cancellationToken);
 
     public Task<bool> ExisteMonedaAsync(int organizacionId, int monedaId, CancellationToken cancellationToken) =>
-        Db.Monedas.AnyAsync(m => m.Id == monedaId && m.IdOrganizacion == organizacionId && m.FechaEliminacion == null, cancellationToken);
+        Db.Monedas.AnyAsync(m => m.Id == monedaId && m.FechaEliminacion == null, cancellationToken);
 
     public Task<bool> ExisteFormaPagoSatAsync(int formaPagoSatId, CancellationToken cancellationToken) =>
         Db.FormasPagoSat.AnyAsync(f => f.Id == formaPagoSatId && f.FechaEliminacion == null, cancellationToken);

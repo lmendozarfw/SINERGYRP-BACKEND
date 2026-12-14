@@ -28,17 +28,17 @@ public class MonedaRepositorio(ApplicationDbContext context) : IMonedaRepositori
         return Task.CompletedTask;
     }
 
-    public Task<bool> ExistePorCodigoAsync(int idOrganizacion, string codigo, CancellationToken cancellationToken)
+    public Task<bool> ExistePorCodigoAsync(string codigo, CancellationToken cancellationToken)
     {
         return context.Monedas.AnyAsync(
-            m => m.IdOrganizacion == idOrganizacion && m.Codigo == codigo && m.FechaEliminacion == null,
+            m => m.Codigo == codigo && m.FechaEliminacion == null,
             cancellationToken);
     }
 
-    public Task<bool> ExistePorCodigoAsync(int idOrganizacion, string codigo, int idExcluir, CancellationToken cancellationToken)
+    public Task<bool> ExistePorCodigoAsync(string codigo, int idExcluir, CancellationToken cancellationToken)
     {
         return context.Monedas.AnyAsync(
-            m => m.IdOrganizacion == idOrganizacion && m.Codigo == codigo && m.Id != idExcluir && m.FechaEliminacion == null,
+            m => m.Codigo == codigo && m.Id != idExcluir && m.FechaEliminacion == null,
             cancellationToken);
     }
 
@@ -49,16 +49,16 @@ public class MonedaRepositorio(ApplicationDbContext context) : IMonedaRepositori
 
     public async Task<IResultadoPaginado<Moneda>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken)
     {
-        var idOrganizacion = contexto.OrganizacionId;
         return await context.Monedas
             .AsNoTracking()
-            .Where(m => m.IdOrganizacion == idOrganizacion && m.FechaEliminacion == null)
+            .Where(m => m.FechaEliminacion == null)
+            .OrderBy(m => m.Codigo)
             .Paginar(paginacion, cancellationToken);
     }
 
-    public Task<Moneda?> ObtenerPorIdAsync(int id, int organizacionId, CancellationToken cancellationToken)
+    public async Task<Moneda?> ObtenerPorCodigoAsync(string codigo, CancellationToken cancellationToken)
     {
-        return context.Monedas.FirstOrDefaultAsync(m => m.Id == id && m.IdOrganizacion == organizacionId && m.FechaEliminacion == null, cancellationToken);
+        return await context.Monedas.FirstOrDefaultAsync(m => m.Codigo == codigo && m.FechaEliminacion == null, cancellationToken);
     }
 
     public Task<Moneda?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)

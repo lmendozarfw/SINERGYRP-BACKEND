@@ -11,42 +11,50 @@ public class TipoCambioRepositorio(ApplicationDbContext context) : ITipoCambioRe
 {
     public Task ActualizarAsync(TipoCambio entidad, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        context.TipoCambios.Update(entidad);
+        return Task.CompletedTask;
     }
 
-    public Task AgregarAsync(TipoCambio entidad, CancellationToken cancellationToken)
+    public async Task AgregarAsync(TipoCambio entidad, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        await context.TipoCambios.AddAsync(entidad, cancellationToken);
     }
 
     public Task EliminarAsync(TipoCambio entidad, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        context.TipoCambios.Remove(entidad);
+        return Task.CompletedTask;
     }
 
     public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return context.TipoCambios.AnyAsync(x => x.Id == id, cancellationToken);
     }
 
-    public Task<bool> ExistePorMonedaIdOrigenIdDestino(int idOrganizacion, int idOrigen, int idDestino)
+    public Task<bool> ExistePorMonedaIdOrigenIdDestino(int idOrigen, int idDestino, DateOnly fecha, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return context.TipoCambios.AnyAsync(
+            x => x.IdMonedaOrigen == idOrigen && x.IdMonedaDestino == idDestino && x.Fecha == fecha,
+            cancellationToken);
     }
 
     public async Task<IResultadoPaginado<TipoCambio>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken)
     {
-        var idOrganizacion = contexto.OrganizacionId;
         return await context.TipoCambios
             .AsNoTracking()
             .Include(tc => tc.MonedaOrigen)
             .Include(tc => tc.MonedaDestino)
-            .Where(tc => tc.IdOrganizacion == idOrganizacion)
+            .OrderByDescending(tc => tc.Fecha)
+            .ThenBy(tc => tc.MonedaOrigen.Codigo)
+            .ThenBy(tc => tc.MonedaDestino.Codigo)
             .Paginar(paginacion, cancellationToken);
     }
 
     public Task<TipoCambio?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        return context.TipoCambios
+            .Include(tc => tc.MonedaOrigen)
+            .Include(tc => tc.MonedaDestino)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 }

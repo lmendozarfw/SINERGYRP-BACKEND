@@ -64,6 +64,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddHostedService<TipoCambioWorker>();
 
 var jwt = builder.Configuration.GetSection(OpcionesJWT.CON_NOMBRE_SECCION).Get<OpcionesJWT>() ?? throw new InvalidOperationException("Falta la sección JWT.");
 builder.Services.Configure<OpcionesJWT>(builder.Configuration.GetSection(OpcionesJWT.CON_NOMBRE_SECCION));

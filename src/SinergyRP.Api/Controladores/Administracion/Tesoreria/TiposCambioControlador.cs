@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SinergyRP.Application.Mediador;
 
 namespace SinergyRP.Api.Controladores.Administracion.Tesoreria;
@@ -9,9 +9,8 @@ public sealed class TiposCambioControlador(IMediador mediador) : ControladorAute
     [HttpPost]
     public async Task<IActionResult> CrearTipoCambio(CrearTipoCambioSolicitud solicitud, CancellationToken ct)
     {
-        if (!TryContexto(out var ctx)) return Unauthorized();
+        if (!TryContexto(out _)) return Unauthorized();
         var comando = new CrearTipoCambiocomando(
-            ctx,
             solicitud.IdMonedaOrigen,
             solicitud.IdMonedaDestino,
             solicitud.Fecha,

@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo.Cxp.Repositorios;
 using SinergyRP.Domain.Entidades.Administrativo.Cxp;
 
@@ -35,7 +35,7 @@ public sealed class RepositorioProveedor(ApplicationDbContext db) : RepositorioB
         Db.RegimenesFiscales.AnyAsync(r => r.Id == regimenFiscalId && r.FechaEliminacion == null, cancellationToken);
 
     public Task<bool> ExisteMonedaAsync(int organizacionId, int monedaId, CancellationToken cancellationToken) =>
-        Db.Monedas.AnyAsync(m => m.Id == monedaId && m.IdOrganizacion == organizacionId && m.FechaEliminacion == null, cancellationToken);
+        Db.Monedas.AnyAsync(m => m.Id == monedaId && m.FechaEliminacion == null, cancellationToken);
 
     public Task<bool> ExisteFormaPagoSatAsync(int formaPagoSatId, CancellationToken cancellationToken) =>
         Db.FormasPagoSat.AnyAsync(f => f.Id == formaPagoSatId && f.FechaEliminacion == null, cancellationToken);
@@ -57,3 +57,4 @@ public sealed class RepositorioProveedor(ApplicationDbContext db) : RepositorioB
             .OrderBy(p => p.RazonSocial)
             .ToListAsync(cancellationToken);
 }
+

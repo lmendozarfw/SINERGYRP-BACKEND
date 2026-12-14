@@ -1,12 +1,10 @@
-using SinergyRP.Domain.Entidades.Seguridad;
-using SinergyRP.Domain.Excepciones;
+﻿using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
 namespace SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
 public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualizacion, ICreacionActualizacionPor
 {
-    public int IdOrganizacion { get; private set; }
     public string Codigo { get; private set; } = string.Empty;
     public string Nombre { get; private set; } = string.Empty;
     public int Decimales { get; private set; }
@@ -17,14 +15,13 @@ public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualiza
     public int? CreadoPorId { get; private set; }
     public int? ActualizadoPorId { get; private set; }
 
-    public Organizacion Organizacion { get; private set; } = null!;
-
-    public Moneda(int idOrganizacion, string codigo, string nombre, int decimales, int? creadoPorId)
+    public Moneda(string codigo, string nombre, int decimales, int? creadoPorId)
     {
-        IdOrganizacion = GuardiaDominio.MayorACero(idOrganizacion, nameof(idOrganizacion));
-        Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
-        Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));
-        Decimales = GuardiaDominio.MayorACero(decimales, nameof(decimales));
+        Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo)).Trim().ToUpperInvariant();
+        Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre)).Trim();
+        if (decimales < 0)
+            throw new ExcepcionDominio("Los decimales no pueden ser negativos.", TipoErrorDominio.Validacion);
+        Decimales = decimales;
         CreadoPorId = GuardiaDominio.IdNumerico(creadoPorId, nameof(creadoPorId));
         Activo = true;
         FechaCreacion = DateTime.UtcNow;
@@ -34,7 +31,7 @@ public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualiza
     {
         if (!Activo)
         {
-            throw new ExcepcionDominio("La moneda ya está desactivada.", TipoErrorDominio.ReglaNegocio);
+            throw new ExcepcionDominio("La moneda ya estǭ desactivada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = false;
         FechaEliminacion = DateTime.UtcNow;
@@ -45,7 +42,7 @@ public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualiza
     {
         if (Activo)
         {
-            throw new ExcepcionDominio("La moneda ya está activada.", TipoErrorDominio.ReglaNegocio);
+            throw new ExcepcionDominio("La moneda ya estǭ activada.", TipoErrorDominio.ReglaNegocio);
         }
         Activo = true;
         FechaEliminacion = null;
@@ -54,9 +51,11 @@ public sealed class Moneda : EntidadBase, IEliminacionLogica, ICreacionActualiza
 
     public void Actualizar(string codigo, string nombre, int decimales, int actualizadoPorId)
     {
-        Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
-        Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));
-        Decimales = GuardiaDominio.MayorACero(decimales, nameof(decimales));
+        Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo)).Trim().ToUpperInvariant();
+        Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre)).Trim();
+        if (decimales < 0)
+            throw new ExcepcionDominio("Los decimales no pueden ser negativos.", TipoErrorDominio.Validacion);
+        Decimales = decimales;
         Tocar(actualizadoPorId);
     }
 

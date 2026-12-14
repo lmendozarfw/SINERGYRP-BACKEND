@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using SinergyRP.Application.Administrativo.Cxp.Repositorios;
 using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
@@ -39,13 +39,13 @@ public sealed class GenerarLayoutBancoManejador(
         if (!solicitud.Contexto.Roles.Contains(RolesFlujoTesoreria.Tesoreria))
             return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.NoAutorizado, "Se requiere el rol TESORERIA.");
         if (solicitud.NumeroArchivo < 0)
-            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.Validacion, "El número de archivo no puede ser negativo.");
+            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.Validacion, "El nÃºmero de archivo no puede ser negativo.");
 
         var programacion = await programaciones.ObtenerConCuentasAsync(solicitud.ProgramacionPagoId, solicitud.Contexto.OrganizacionId, cancellationToken);
         if (programacion is null)
-            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Programación no encontrada.");
+            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.NoEncontrado, "ProgramaciÃ³n no encontrada.");
         if (programacion.Estado != EstadoProgramacionPago.Autorizada)
-            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.EstadoInvalido, "El layout solo se genera de una programación autorizada.");
+            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.EstadoInvalido, "El layout solo se genera de una programaciÃ³n autorizada.");
 
         var origen = await CuentaOrigen(solicitud, cancellationToken);
         if (origen.Error is not null)
@@ -53,10 +53,10 @@ public sealed class GenerarLayoutBancoManejador(
 
         var moneda = origen.Cuenta is null ? "Pesos" : await Moneda(origen.Cuenta, solicitud.Contexto.OrganizacionId, cancellationToken);
         var descripcion = TextoLayoutBancario.Sanear(string.IsNullOrWhiteSpace(solicitud.Descripcion) ? "PAGO FACT" : solicitud.Descripcion, 250);
-        var dolares = moneda == "Dólar";
+        var dolares = moneda == "DÃ³lar";
         var lineas = programacion.Detalles.Where(d => d.IncluirEnPago).Select((d, i) => Linea(d, i + 2, descripcion, dolares)).ToList();
         if (lineas.Count == 0)
-            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.Validacion, "La programación no tiene facturas incluidas en el pago.");
+            return Resultado<LayoutBancoRespuesta>.Falla(ErrorOperacion.Validacion, "La programaciÃ³n no tiene facturas incluidas en el pago.");
 
         var numeroOrigen = origen.Cuenta is null ? null : origen.Cuenta.NumeroCuenta ?? origen.Cuenta.Clabe;
         var tipoOrigen = numeroOrigen is { Length: 18 } ? 40 : 1;
@@ -97,7 +97,7 @@ public sealed class GenerarLayoutBancoManejador(
             var cuenta = await cuentasOrigen.ObtenerPorIdAsync(id, solicitud.Contexto.OrganizacionId, cancellationToken);
             return cuenta is { Activo: true }
                 ? (cuenta, null, null)
-                : (null, ErrorOperacion.NoEncontrado, "La cuenta de origen no existe o no está activa.");
+                : (null, ErrorOperacion.NoEncontrado, "La cuenta de origen no existe o no estÃ¡ activa.");
         }
 
         var principal = (await cuentasOrigen.ListarAsync(solicitud.Contexto.OrganizacionId, cancellationToken))
@@ -107,10 +107,10 @@ public sealed class GenerarLayoutBancoManejador(
 
     private async Task<string> Moneda(CuentaBancariaOrganizacion cuenta, int organizacionId, CancellationToken cancellationToken)
     {
-        var moneda = await monedas.ObtenerPorIdAsync(cuenta.IdMoneda, organizacionId, cancellationToken);
+        var moneda = await monedas.ObtenerPorIdAsync(cuenta.IdMoneda, cancellationToken);
         var codigo = moneda?.Codigo ?? string.Empty;
         return codigo.Contains("USD", StringComparison.OrdinalIgnoreCase) || codigo.Contains("DOL", StringComparison.OrdinalIgnoreCase)
-            ? "Dólar" : "Pesos";
+            ? "DÃ³lar" : "Pesos";
     }
 
     private static LineaLayoutBancoRespuesta Linea(ProgramacionPagoDetalle detalle, int numero, string descripcion, bool dolares)
@@ -126,10 +126,10 @@ public sealed class GenerarLayoutBancoManejador(
         var medio = mismoBanco ? "BCO" : dolares ? "SPD" : "SPI";
         var advertencias = new List<string>();
         if (cuenta is null) advertencias.Add("Sin cuenta bancaria activa.");
-        else if (!esClabe && string.IsNullOrWhiteSpace(cuenta.NumeroCuenta)) advertencias.Add("Sin CLABE ni número de cuenta.");
-        else if (esClabe && banco is null) advertencias.Add("La CLABE no corresponde a un banco del catálogo Bajionet.");
+        else if (!esClabe && string.IsNullOrWhiteSpace(cuenta.NumeroCuenta)) advertencias.Add("Sin CLABE ni nÃºmero de cuenta.");
+        else if (esClabe && banco is null) advertencias.Add("La CLABE no corresponde a un banco del catÃ¡logo Bajionet.");
         var alias = TextoLayoutBancario.Sanear(proveedor.Codigo, 15);
-        if (alias.Length == 0) advertencias.Add("El código del proveedor no sirve como alias.");
+        if (alias.Length == 0) advertencias.Add("El cÃ³digo del proveedor no sirve como alias.");
         return new(numero, alias, tipo, numeroCuenta, banco, detalle.MontoProgramado, medio,
             TextoLayoutBancario.Sanear(proveedor.RazonSocial, 40), proveedor.Rfc, descripcion,
             advertencias.Count == 0 ? null : string.Join(' ', advertencias));
@@ -141,3 +141,4 @@ public sealed class GenerarLayoutBancoManejador(
         return texto.Contains('"') || texto.Contains(',') ? $"\"{texto.Replace("\"", "\"\"")}\"" : texto;
     }
 }
+

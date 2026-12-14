@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.Monedas;
 using SinergyRP.Application.Mediador;
 
@@ -22,16 +22,16 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAutentic
     [HttpGet]
     public async Task<IActionResult> ListarMonedas([FromQuery] int pagina = 1, [FromQuery] int registros = 20, CancellationToken ct = default)
     {
-        if (!TryContexto(out var ctx)) return Unauthorized();
+        if (!TryContexto(out _)) return Unauthorized();
         var paginacion = new PaginacionDto(pagina, registros);
-        return Responder(await mediador.Enviar(new ListarMonedasConsulta(ctx, paginacion), ct));
+        return Responder(await mediador.Enviar(new ListarMonedasConsulta(paginacion), ct));
     }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObtenerMoneda(int id, CancellationToken ct)
     {
-        if (!TryContexto(out var ctx)) return Unauthorized();
-        return Responder(await mediador.Enviar(new ObtenerMonedaConsulta(ctx, id), ct));
+        if (!TryContexto(out _)) return Unauthorized();
+        return Responder(await mediador.Enviar(new ObtenerMonedaConsulta(id), ct));
     }
 
     [HttpPut("{id:int}")]
@@ -51,7 +51,7 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAutentic
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> EliminarMoneda(int id, CancellationToken ct)
     {
-        if (!TryContexto(out var ctx)) return Unauthorized();
-        return Responder(await mediador.Enviar(new EliminarMonedaComando(ctx, id), ct));
+        if (!TryContexto(out _)) return Unauthorized();
+        return Responder(await mediador.Enviar(new EliminarMonedaComando(id), ct));
     }
 }

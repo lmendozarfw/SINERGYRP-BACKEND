@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
@@ -32,7 +32,7 @@ public sealed class RepositorioCuentaBancariaOrganizacion(ApplicationDbContext d
             .ToListAsync(cancellationToken);
 
     public Task<bool> ExisteMonedaAsync(int organizacionId, int monedaId, CancellationToken cancellationToken) =>
-        Db.Monedas.AnyAsync(m => m.Id == monedaId && m.IdOrganizacion == organizacionId && m.FechaEliminacion == null, cancellationToken);
+        Db.Monedas.AnyAsync(m => m.Id == monedaId && m.FechaEliminacion == null, cancellationToken);
 
     public Task<bool> ExisteUnidadNegocioAsync(int organizacionId, int unidadNegocioId, CancellationToken cancellationToken) =>
         Db.UnidadesNegocio.AnyAsync(
@@ -48,3 +48,4 @@ public sealed class RepositorioCuentaBancariaOrganizacion(ApplicationDbContext d
             otra.QuitarPrincipal(actualizadoPorId);
     }
 }
+

@@ -2662,7 +2662,8 @@ namespace SinergyRP.Infrastructure.Migrations
 
                     b.Property<string>("Codigo")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
                         .HasColumnName("codigo");
 
                     b.Property<int?>("CreadoPorId")
@@ -2685,21 +2686,18 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_eliminacion");
 
-                    b.Property<int>("IdOrganizacion")
-                        .HasColumnType("integer")
-                        .HasColumnName("id_organizacion");
-
                     b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
                         .HasColumnName("nombre");
 
                     b.HasKey("Id")
                         .HasName("pk_monedas");
 
-                    b.HasIndex("IdOrganizacion", "Codigo")
+                    b.HasIndex("Codigo")
                         .IsUnique()
-                        .HasDatabaseName("ix_monedas_id_organizacion_codigo");
+                        .HasDatabaseName("ix_monedas_codigo");
 
                     b.ToTable("monedas", (string)null);
                 });
@@ -2839,10 +2837,6 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id_moneda_origen");
 
-                    b.Property<int>("IdOrganizacion")
-                        .HasColumnType("integer")
-                        .HasColumnName("id_organizacion");
-
                     b.Property<decimal>("Valor")
                         .HasPrecision(19, 8)
                         .HasColumnType("numeric(19,8)")
@@ -2854,12 +2848,9 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.HasIndex("IdMonedaDestino")
                         .HasDatabaseName("ix_tipos_cambio_id_moneda_destino");
 
-                    b.HasIndex("IdMonedaOrigen")
-                        .HasDatabaseName("ix_tipos_cambio_id_moneda_origen");
-
-                    b.HasIndex("IdOrganizacion", "IdMonedaOrigen", "IdMonedaDestino", "Fecha")
+                    b.HasIndex("IdMonedaOrigen", "IdMonedaDestino", "Fecha")
                         .IsUnique()
-                        .HasDatabaseName("ix_tipos_cambio_id_organizacion_id_moneda_origen_id_moneda_des");
+                        .HasDatabaseName("ix_tipos_cambio_id_moneda_origen_id_moneda_destino_fecha");
 
                     b.ToTable("tipos_cambio", (string)null);
                 });
@@ -4339,18 +4330,6 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("Pais");
                 });
 
-            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Moneda", b =>
-                {
-                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
-                        .WithMany()
-                        .HasForeignKey("IdOrganizacion")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_monedas_organizaciones_id_organizacion");
-
-                    b.Navigation("Organizacion");
-                });
-
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Municipio", b =>
                 {
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.Estado", "Estado")
@@ -4379,18 +4358,9 @@ namespace SinergyRP.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_tipos_cambio_monedas_id_moneda_origen");
 
-                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.Organizacion", "Organizacion")
-                        .WithMany()
-                        .HasForeignKey("IdOrganizacion")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_tipos_cambio_organizaciones_id_organizacion");
-
                     b.Navigation("MonedaDestino");
 
                     b.Navigation("MonedaOrigen");
-
-                    b.Navigation("Organizacion");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Seguridad.RestriccionAccesoExcepcion", b =>
