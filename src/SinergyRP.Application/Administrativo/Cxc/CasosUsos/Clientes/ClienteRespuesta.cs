@@ -8,5 +8,8 @@ public sealed record ClienteRespuesta(
     string NombreComercial,
     TipoPersona TipoPersona,
     decimal LimiteCredito,
-    int DiasCredito
+    int DiasCredito,
+    int? ClasificacionClienteId,
+    string? ClasificacionCodigo,
+    string? ClasificacionDescripcion
 );

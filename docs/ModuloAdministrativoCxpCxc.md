@@ -111,7 +111,8 @@ Programación: los mismos cinco estados que en pagos.
 
 | Método y ruta | Cuerpo / query | Respuesta |
 | --- | --- | --- |
-| `POST /api/cxc/clientes` | `codigo`, `rfc`, `razonSocial`, `nombreComercial` | Cliente |
+| `POST /api/clientes` | `codigo`, `rfc`, `razonSocial`, `nombreComercial`, `clasificacionClienteId` opcional | Cliente |
+| `/api/cxc/clasificaciones-cliente` | `codigo` (30), `descripcion` (150), `activo` | [ClasificacionesCliente.md](ClasificacionesCliente.md) |
 | `GET /api/cxc/clientes` | — | Lista |
 | `POST /api/cxc/documentos` | `clienteId`, `tipoDocumento`, `uuid`, `serie`, `folio`, `fechaDocumento`, `fechaVencimiento`, importes, `moneda`, rutas | Documento |
 | `GET /api/cxc/documentos` | `clienteId`, `soloConSaldo` | Lista |

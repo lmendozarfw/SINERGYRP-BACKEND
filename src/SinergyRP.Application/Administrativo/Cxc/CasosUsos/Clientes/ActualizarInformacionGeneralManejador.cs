@@ -1,6 +1,7 @@
 using SinergyRP.Application.Administrativo.Cxc.Repositorios;
 using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
+using SinergyRP.Domain.Entidades.Administrativo.Cxc;
 
 namespace SinergyRP.Application.Administrativo.Cxc.CasosUsos.Clientes;
 
@@ -10,7 +11,8 @@ public sealed record ActualizarInformacionGeneralSolicitud(
     TipoPersona TipoPersona,
     string Rfc,
     string NombreComercial,
-    string? IdentificadorFiscalExtranjero = null
+    string? IdentificadorFiscalExtranjero = null,
+    int? ClasificacionClienteId = null
 );
 
 public sealed record ActualizarInformacionGeneralComando(
@@ -21,10 +23,14 @@ public sealed record ActualizarInformacionGeneralComando(
     TipoPersona TipoPersona,
     string Rfc,
     string NombreComercial,
-    string? IdentificadorFiscalExtranjero = null
+    string? IdentificadorFiscalExtranjero = null,
+    int? ClasificacionClienteId = null
 ) : ISolicitud<Resultado<ClienteDetalleRespuesta>>;
 
-public sealed class ActualizarInformacionGeneralManejador(IClienteRepositorio repositorio, IUnitOfWork unitOfWork)
+public sealed class ActualizarInformacionGeneralManejador(
+    IClienteRepositorio repositorio,
+    IClasificacionClienteRepositorio clasificaciones,
+    IUnitOfWork unitOfWork)
     : IManejadorSolicitud<ActualizarInformacionGeneralComando, Resultado<ClienteDetalleRespuesta>>
 {
     public async Task<Resultado<ClienteDetalleRespuesta>> Ejecutar(
@@ -50,6 +56,14 @@ public sealed class ActualizarInformacionGeneralManejador(IClienteRepositorio re
             return Resultado<ClienteDetalleRespuesta>.Falla(ErrorOperacion.Duplicado, "Ya existe un cliente con ese RFC.");
         }
 
+        ClasificacionCliente? clasificacion = null;
+        if (solicitud.ClasificacionClienteId is int clasificacionId)
+        {
+            clasificacion = await clasificaciones.ObtenerPorIdAsync(clasificacionId, contexto.OrganizacionId, cancellationToken);
+            if (clasificacion is null)
+                return Resultado<ClienteDetalleRespuesta>.Falla(ErrorOperacion.NoEncontrado, "Clasificación de cliente no encontrada.");
+        }
+
         cliente.ActualizarInformacionGeneral(
             codigo,
             solicitud.TipoPersona,
@@ -58,6 +72,7 @@ public sealed class ActualizarInformacionGeneralManejador(IClienteRepositorio re
             solicitud.NombreComercial,
             solicitud.IdentificadorFiscalExtranjero,
             contexto.UsuarioId);
+        cliente.AsignarClasificacion(clasificacion, contexto.UsuarioId);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Resultado<ClienteDetalleRespuesta>.Ok(ClienteDetalleRespuesta.Mapear(cliente));
