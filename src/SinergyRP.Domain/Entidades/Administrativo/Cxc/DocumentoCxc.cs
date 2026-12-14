@@ -64,8 +64,8 @@ public class DocumentoCxc : EntidadBase, ICreacionActualizacion, ICreacionActual
     public EmisorFiscal EmisorFiscal {get; private set;} = null!;
     public Cliente Cliente {get; private set;} = null!;
     public ConceptoMovimientoCxc ConceptoMovimiento {get; private set;}
-    public Moneda Moneda {get; private set;}
-    public TipoCambio TipoCambio {get; private set;}
+    public Moneda Moneda {get; private set;} = null!;
+    public TipoCambio TipoCambio {get; private set;} = null!;
     public FormaPagoSat FormaPagoSat {get; private set;}
     public MetodoPagoSat MetodoPagoSat {get; private set;}
     public UsoCfdiSat UsoCfdiSat {get; private set;}
