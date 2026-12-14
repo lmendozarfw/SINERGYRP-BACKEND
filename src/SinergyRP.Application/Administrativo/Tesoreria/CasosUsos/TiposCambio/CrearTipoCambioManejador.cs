@@ -2,6 +2,8 @@
 using SinergyRP.Application.Mediador;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
+namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.TiposCambio;
+
 public sealed record CrearTipoCambioSolicitud(
     int IdMonedaOrigen,
     int IdMonedaDestino,

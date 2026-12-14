@@ -21,4 +21,13 @@ public sealed class TipoCambio : EntidadBase
         Valor = GuardiaDominio.MayorACero(valor, nameof(valor));
         Fuente = GuardiaDominio.NormalizarString(fuente, nameof(fuente));
     }
+
+    public void Actualizar(int idMonedaOrigen, int idMonedaDestino, DateOnly fecha, decimal valor, string? fuente)
+    {
+        IdMonedaOrigen = GuardiaDominio.MayorACero(idMonedaOrigen, nameof(idMonedaOrigen));
+        IdMonedaDestino = GuardiaDominio.MayorACero(idMonedaDestino, nameof(idMonedaDestino));
+        Fecha = GuardiaDominio.NormalizarDateOnly(fecha, nameof(fecha));
+        Valor = GuardiaDominio.MayorACero(valor, nameof(valor));
+        Fuente = GuardiaDominio.NormalizarString(fuente, nameof(fuente));
+    }
 }

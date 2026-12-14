@@ -3,6 +3,8 @@ using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Application.Mediador;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
+namespace SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.TiposCambio;
+
 public record CrearTipoCambioDesdeApicomando(
     decimal TipoCambio,
     DateOnly Fecha,
