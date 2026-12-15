@@ -27,6 +27,10 @@ public sealed class ActualizarTipoCambioManejador(
 {
     public async Task<Resultado<int>> Ejecutar(ActualizarTipoCambiocomando solicitud, CancellationToken ct)
     {
+        if (solicitud.IdMonedaOrigen == solicitud.IdMonedaDestino)
+        {
+            return Resultado<int>.Falla(ErrorOperacion.Validacion, "La moneda origen debe ser diferente a la moneda destino.");
+        }
         var tipoCambio = await repositorio.ObtenerPorIdAsync(solicitud.Id, ct);
         if (tipoCambio is null)
         {
