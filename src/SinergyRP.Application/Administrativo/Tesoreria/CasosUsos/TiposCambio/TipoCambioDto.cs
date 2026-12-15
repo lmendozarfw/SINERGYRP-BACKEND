@@ -7,7 +7,8 @@ public record TipoCambioDto(
     string MonedaOrigen, 
     string MonedaDestino, 
     DateOnly Fecha, 
-    decimal TipoCambio
+    decimal TipoCambio,
+    string? Fuente
 );
 
 public sealed record TipoCambioSelectorDto(

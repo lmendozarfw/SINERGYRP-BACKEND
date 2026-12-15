@@ -31,7 +31,8 @@ public sealed class ListarTiposCambioManejador
             elemento.MonedaOrigen.Nombre,
             elemento.MonedaDestino.Nombre,
             elemento.Fecha,
-            elemento.Valor
+            elemento.Valor,
+            elemento.Fuente
         );
     }
 }

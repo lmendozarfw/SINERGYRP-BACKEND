@@ -19,7 +19,8 @@ public sealed class ObtenerTipoCambioManejador(ITipoCambioRepositorio repositori
                 tipoCambio.MonedaOrigen.Nombre,
                 tipoCambio.MonedaDestino.Nombre,
                 tipoCambio.Fecha,
-                tipoCambio.Valor
+                tipoCambio.Valor,
+                tipoCambio.Fuente
             ));
     }
 }

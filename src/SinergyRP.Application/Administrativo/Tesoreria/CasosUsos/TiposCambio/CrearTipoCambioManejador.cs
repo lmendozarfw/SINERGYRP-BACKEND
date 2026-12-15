@@ -27,6 +27,10 @@ public sealed class CrearTipoCambioManejador(
 {
     public async Task<Resultado<int>> Ejecutar(CrearTipoCambiocomando solicitud, CancellationToken ct)
     {
+        if (solicitud.IdMonedaOrigen == solicitud.IdMonedaDestino)
+        {
+            return Resultado<int>.Falla(ErrorOperacion.Validacion, "La moneda origen debe ser diferente a la moneda destino.");
+        }
         if (await repositorio.ExistePorMonedaIdOrigenIdDestino(solicitud.IdMonedaOrigen, solicitud.IdMonedaDestino, solicitud.Fecha, ct))
         {
             return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un tipo de cambio para ese par de monedas en la fecha indicada.");
@@ -38,8 +42,8 @@ public sealed class CrearTipoCambioManejador(
                 solicitud.TipoCambio,
                 solicitud.Fuente
             );
-        await repositorio.AgregarAsync(tipoCambio, ct);
-        await unitOfWork.SaveChangesAsync(ct);
-        return Resultado<int>.Ok(tipoCambio.Id);
+            await repositorio.AgregarAsync(tipoCambio, ct);
+            await unitOfWork.SaveChangesAsync(ct);
+            return Resultado<int>.Ok(tipoCambio.Id);
     }
 }
