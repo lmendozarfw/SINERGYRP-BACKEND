@@ -12,7 +12,7 @@ public class TipoCambioWorker(
         while (!ct.IsCancellationRequested)
         {
             var ahora = DateTime.Now;
-            var proximaEjecucion = DateTime.Today.AddHours(14).AddMinutes(43); // 1:00 pm Baxico publica antes de esta hora.
+            var proximaEjecucion = DateTime.Today.AddHours(13); // 1:00 pm Baxico publica antes de esta hora.
 
             if (ahora > proximaEjecucion)
             {

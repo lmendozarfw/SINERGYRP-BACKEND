@@ -22,8 +22,6 @@ public sealed class CrearTipoCambioDesdeApiManejador(
     {   
         var monedaOrigen = await monedaRepositorio.ObtenerPorCodigoAsync(solicitud.CodigoMonedaOrigen.Trim().ToUpperInvariant(), ct);
         var monedaDestino = await monedaRepositorio.ObtenerPorCodigoAsync(solicitud.CodigoMonedaDestino.Trim().ToUpperInvariant(), ct);
-        Console.WriteLine($"Moneda origen: {monedaOrigen?.Id} {monedaOrigen?.Codigo}");
-        Console.WriteLine($"Moneda destino: {monedaDestino?.Id} {monedaDestino?.Codigo}");
         if (monedaOrigen is null)
         {
             return Resultado<int>.Falla(ErrorOperacion.NoEncontrado, $"No se ha registrado la moneda origen con código: {solicitud.CodigoMonedaOrigen}.");
@@ -36,7 +34,6 @@ public sealed class CrearTipoCambioDesdeApiManejador(
         {
             return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un tipo de cambio para ese par de monedas en la fecha indicada.");
         }
-        Console.WriteLine("No existe un registro previo");
         try
         {
             var tipoCambio = new TipoCambio(

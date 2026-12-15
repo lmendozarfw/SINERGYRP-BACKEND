@@ -31,21 +31,15 @@ public sealed class CrearTipoCambioManejador(
         {
             return Resultado<int>.Falla(ErrorOperacion.Duplicado, "Ya existe un tipo de cambio para ese par de monedas en la fecha indicada.");
         }
-        try
-        {
-            var tipoCambio = new TipoCambio(
+        var tipoCambio = new TipoCambio(
                 solicitud.IdMonedaOrigen,
                 solicitud.IdMonedaDestino,
                 solicitud.Fecha,
                 solicitud.TipoCambio,
                 solicitud.Fuente
             );
-            await repositorio.AgregarAsync(tipoCambio, ct);
-            await unitOfWork.SaveChangesAsync(ct);
-            return Resultado<int>.Ok(tipoCambio.Id);
-        } catch (Exception ex)
-        {
-            return Resultado<int>.Falla(ErrorOperacion.Validacion, ex.Message);
-        }
+        await repositorio.AgregarAsync(tipoCambio, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return Resultado<int>.Ok(tipoCambio.Id);
     }
 }

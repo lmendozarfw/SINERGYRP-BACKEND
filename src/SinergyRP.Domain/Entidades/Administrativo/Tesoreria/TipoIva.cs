@@ -14,6 +14,7 @@ public class TipoIva : EntidadBase, IEliminacionLogica
     {
         Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
         Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));
+        Tasa = GuardiaDominio.MayorACero(tasa, nameof(tasa));
         Activo = true;
     }
 
@@ -35,5 +36,12 @@ public class TipoIva : EntidadBase, IEliminacionLogica
         }
         Activo = true;
         FechaEliminacion = null;
+    }
+
+    public void Actualizar(string codigo, string nombre, decimal tasa)
+    {
+        Codigo = GuardiaDominio.NoEsNullOVacio(codigo, nameof(codigo));
+        Nombre = GuardiaDominio.NoEsNullOVacio(nombre, nameof(nombre));
+        Tasa = GuardiaDominio.MayorACero(tasa, nameof(tasa));
     }
 }
