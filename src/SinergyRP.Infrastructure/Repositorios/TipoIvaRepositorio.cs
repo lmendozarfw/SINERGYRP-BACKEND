@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Microsoft.EntityFrameworkCore;
+using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Infrastructure.Persistencia;
 using SinergyRP.Infrastructure.Persistencia.Repositorios;
@@ -28,4 +29,10 @@ public sealed class TipoIvaRepositorio(ApplicationDbContext db)
     {
         return await Conjunto.AsNoTracking().ToListAsync(cancellationToken);
     }
+
+    public Task<IResultadoPaginado<TipoIva>> ObtenerAsync(
+        ContextoOperacion contexto,
+        PaginacionDto paginacion,
+        CancellationToken cancellationToken) =>
+        PaginarAsync(Conjunto.AsNoTracking().OrderBy(t => t.Codigo), paginacion, cancellationToken);
 }

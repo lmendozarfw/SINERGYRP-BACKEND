@@ -3,7 +3,7 @@ using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
 namespace SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 
-public interface IMunicipioRepositorio : IRepositorio<Municipio>
+public interface IMunicipioRepositorio : IRepositorio<Municipio>, IRepositorioPaginado<Municipio>
 {
     void Agregar(Municipio municipio);
     Task<bool> ExistePorCodigoAsync(int idEstado, string codigo, CancellationToken cancellationToken);

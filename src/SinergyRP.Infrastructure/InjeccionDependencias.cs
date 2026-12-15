@@ -54,7 +54,7 @@ public static class InjeccionDependencias
 
         // Un registro por interfaz de repositorio (moneda, CXP y CXC). Cada clase solo implementa su entidad.
         services.Scan(scan => scan.FromAssemblies(assembly)
-            .AddClasses(classes => classes.AssignableTo(typeof(IRepositorio<>)))
+            .AddClasses(classes => classes.AssignableTo<IRepositorio>())
             .AsImplementedInterfaces()
             .WithScopedLifetime());
 

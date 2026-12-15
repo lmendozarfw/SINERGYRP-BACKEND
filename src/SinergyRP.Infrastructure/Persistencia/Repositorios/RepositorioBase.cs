@@ -1,37 +1,30 @@
 using Microsoft.EntityFrameworkCore;
-using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Comun.Interfaces;
+using SinergyRP.Infrastructure.Paginacion;
 
 namespace SinergyRP.Infrastructure.Persistencia.Repositorios;
 
-/// <summary>
-/// Operaciones comunes de <see cref="IRepositorio{TEntidad}"/>.
-/// Cada repositorio concreto sigue hablando solo de su entidad.
-/// </summary>
-public abstract class RepositorioBase<TEntidad>(ApplicationDbContext db) : IRepositorio<TEntidad>
+/*
+Implementación reutilizable de IRepositorioEscritura{TEntidad} y
+IRepositorioPorId{TEntidad, TId}. Cada repositorio concreto decide que
+capacidades expone y como filtra su consulta base.
+*/
+public abstract class RepositorioBase<TEntidad>(ApplicationDbContext db)
+    : IRepositorio, IRepositorioEscritura<TEntidad>, IRepositorioPorId<TEntidad, int>
     where TEntidad : class
 {
     protected ApplicationDbContext Db { get; } = db;
     protected abstract DbSet<TEntidad> Conjunto { get; }
+    protected virtual IQueryable<TEntidad> Consulta => Conjunto;
 
     public void Agregar(TEntidad entidad) => Conjunto.Add(entidad);
 
-    public Task AgregarAsync(TEntidad entidad, CancellationToken cancellationToken)
+    public async Task AgregarAsync(TEntidad entidad, CancellationToken cancellationToken)
     {
-        Conjunto.Add(entidad);
-        return Task.CompletedTask;
+        await Conjunto.AddAsync(entidad, cancellationToken);
     }
 
-    public Task<TEntidad?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken) =>
-        Conjunto.FirstOrDefaultAsync(e => EF.Property<int>(e, "Id") == id, cancellationToken);
-
-    public async Task<IReadOnlyList<TEntidad>> ObtenerAsync(CancellationToken cancellationToken) =>
-        await Conjunto.AsNoTracking().ToListAsync(cancellationToken);
-
-    public Task<bool> ExistePorIdAsync(Guid id, CancellationToken cancellationToken) =>
-        throw new NotImplementedException("Los identificadores de este módulo son enteros.");
-
-    public Task ActualizarAsync(TEntidad entidad, CancellationToken cancellationToken) =>
+    public virtual Task ActualizarAsync(TEntidad entidad, CancellationToken cancellationToken) =>
         Task.CompletedTask;
 
     public Task EliminarAsync(TEntidad entidad, CancellationToken cancellationToken)
@@ -40,13 +33,15 @@ public abstract class RepositorioBase<TEntidad>(ApplicationDbContext db) : IRepo
         return Task.CompletedTask;
     }
 
-    public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public virtual Task<TEntidad?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken) =>
+        Consulta.FirstOrDefaultAsync(e => EF.Property<int>(e, "Id") == id, cancellationToken);
 
-    public Task<IResultadoPaginado<TEntidad>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
+    public virtual Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken) =>
+        Consulta.AnyAsync(e => EF.Property<int>(e, "Id") == id, cancellationToken);
+
+    protected Task<IResultadoPaginado<TEntidad>> PaginarAsync(
+        IQueryable<TEntidad> consulta,
+        PaginacionDto paginacion,
+        CancellationToken cancellationToken) =>
+        consulta.Paginar(paginacion, cancellationToken);
 }

@@ -1,78 +1,58 @@
 using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo;
 using SinergyRP.Domain.Entidades.Seguridad;
-using SinergyRP.Infrastructure.Paginacion;
 using SinergyRP.Infrastructure.Persistencia;
+using SinergyRP.Infrastructure.Persistencia.Repositorios;
 
 namespace SinergyRP.Infrastructure.Repositorios;
 
-public class UnidadNegocioRepositorio(ApplicationDbContext contexto) : IUnidadNegocioRepositorio
+public class UnidadNegocioRepositorio(ApplicationDbContext db)
+    : RepositorioBase<UnidadNegocio>(db), IUnidadNegocioRepositorio
 {
-    public void Agregar(UnidadNegocio unidadNegocio) => contexto.UnidadesNegocio.Add(unidadNegocio);
+    protected override DbSet<UnidadNegocio> Conjunto => Db.UnidadesNegocio;
+    protected override IQueryable<UnidadNegocio> Consulta =>
+        Conjunto.Where(u => u.FechaEliminacion == null);
 
-    public async Task AgregarAsync(UnidadNegocio entidad, CancellationToken cancellationToken)
-    {
-        await contexto.UnidadesNegocio.AddAsync(entidad, cancellationToken);
-    }
-
-    public Task ActualizarAsync(UnidadNegocio entidad, CancellationToken cancellationToken)
-    {
-        contexto.UnidadesNegocio.Update(entidad);
-        return Task.CompletedTask;
-    }
-
-    public Task EliminarAsync(UnidadNegocio entidad, CancellationToken cancellationToken)
-    {
-        contexto.UnidadesNegocio.Remove(entidad);
-        return Task.CompletedTask;
-    }
-
-    public Task<bool> ExistePorCodigoAsync(int organizacionId, string codigo, CancellationToken cancellationToken)
-    {
-        return contexto.UnidadesNegocio.AnyAsync(
-            u => u.IdOrganizacion == organizacionId && u.Codigo == codigo && u.FechaEliminacion == null,
+    public Task<bool> ExistePorCodigoAsync(
+        int organizacionId,
+        string codigo,
+        CancellationToken cancellationToken) =>
+        Consulta.AnyAsync(
+            u => u.IdOrganizacion == organizacionId && u.Codigo == codigo,
             cancellationToken);
-    }
 
-    public Task<bool> ExistePorCodigoAsync(int organizacionId, string codigo, int idExcluir, CancellationToken cancellationToken)
-    {
-        return contexto.UnidadesNegocio.AnyAsync(
-            u => u.IdOrganizacion == organizacionId && u.Codigo == codigo && u.Id != idExcluir && u.FechaEliminacion == null,
+    public Task<bool> ExistePorCodigoAsync(
+        int organizacionId,
+        string codigo,
+        int idExcluir,
+        CancellationToken cancellationToken) =>
+        Consulta.AnyAsync(
+            u => u.IdOrganizacion == organizacionId && u.Codigo == codigo && u.Id != idExcluir,
             cancellationToken);
-    }
 
-    public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
-    {
-        return contexto.UnidadesNegocio.AnyAsync(u => u.Id == id && u.FechaEliminacion == null, cancellationToken);
-    }
-
-    public async Task<IResultadoPaginado<UnidadNegocio>> ObtenerAsync(ContextoOperacion ctx, PaginacionDto paginacion, CancellationToken cancellationToken)
-    {
-        var idOrganizacion = ctx.OrganizacionId;
-        return await contexto.UnidadesNegocio
-            .AsNoTracking()
-            .Where(u => u.IdOrganizacion == idOrganizacion && u.FechaEliminacion == null)
-            .OrderBy(u => u.Nombre)
-            .Paginar(paginacion, cancellationToken);
-    }
-
-    public Task<UnidadNegocio?> ObtenerPorIdAsync(int id, int organizacionId, CancellationToken cancellationToken)
-    {
-        return contexto.UnidadesNegocio.FirstOrDefaultAsync(
-            u => u.Id == id && u.IdOrganizacion == organizacionId && u.FechaEliminacion == null,
+    public Task<UnidadNegocio?> ObtenerPorIdAsync(
+        int id,
+        int organizacionId,
+        CancellationToken cancellationToken) =>
+        Consulta.FirstOrDefaultAsync(
+            u => u.Id == id && u.IdOrganizacion == organizacionId,
             cancellationToken);
-    }
 
-    public Task<UnidadNegocio?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
-    {
-        return contexto.UnidadesNegocio.FirstOrDefaultAsync(
-            u => u.Id == id && u.FechaEliminacion == null,
+    public Task<IResultadoPaginado<UnidadNegocio>> ObtenerAsync(
+        ContextoOperacion contexto,
+        PaginacionDto paginacion,
+        CancellationToken cancellationToken) =>
+        PaginarAsync(
+            Consulta.AsNoTracking()
+                .Where(u => u.IdOrganizacion == contexto.OrganizacionId)
+                .OrderBy(u => u.Nombre),
+            paginacion,
             cancellationToken);
-    }
 
-    public async Task<ICollection<UnidadNegocio>> ObtenerParaSelectorAsync(int idOrganizacion, CancellationToken cancellationToken)
-    {
-        return await contexto.UnidadesNegocio.AsNoTracking().Where(u => u.IdOrganizacion == idOrganizacion).ToListAsync(cancellationToken);
-    }
-
+    public async Task<ICollection<UnidadNegocio>> ObtenerParaSelectorAsync(
+        int idOrganizacion,
+        CancellationToken cancellationToken) =>
+        await Conjunto.AsNoTracking()
+            .Where(u => u.IdOrganizacion == idOrganizacion)
+            .ToListAsync(cancellationToken);
 }

@@ -1,7 +1,7 @@
 using SinergyRP.Application.Comun.Interfaces;
 using SinergyRP.Domain.Entidades.Seguridad;
 
-public interface IUnidadNegocioRepositorio : IRepositorio<UnidadNegocio>
+public interface IUnidadNegocioRepositorio : IRepositorio<UnidadNegocio>, IRepositorioPaginado<UnidadNegocio>
 {
     void Agregar(UnidadNegocio unidadNegocio);
     Task<bool> ExistePorCodigoAsync(int organizacionId, string codigo, CancellationToken cancellationToken);

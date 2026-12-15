@@ -101,7 +101,9 @@ builder.WebHost.UseSentry(o =>
     // Sin monitoreo de rendimiento por ahora
     o.TracesSampleRate = 0.0;
 
-    o.EnableLogs = true;
+    o.EnableLogs = false;
+
+    o.Debug = false;
 });
 // Configuración de Sentry
 
@@ -140,5 +142,20 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+app.Lifetime.ApplicationStarted.Register(() => {
+    Console.WriteLine("""
+
+
+    SISTEMA ACTIVO
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    Hace mucho tiempo, en un servidor
+    muy, muy lejano...
+
+    SINERGYRP ESTA LISTO.
+    Que C# te acompañe. ✨
+
+
+""");
+});
 
 app.Run();

@@ -2,52 +2,28 @@
 using SinergyRP.Application.Administrativo;
 using SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
-using SinergyRP.Infrastructure.Paginacion;
 using SinergyRP.Infrastructure.Persistencia;
+using SinergyRP.Infrastructure.Persistencia.Repositorios;
 
 namespace SinergyRP.Infrastructure.Repositorios;
 
-public class PaisRepositorio(ApplicationDbContext context) : IPaisRepositorio
+public class PaisRepositorio(ApplicationDbContext db)
+    : RepositorioBase<Pais>(db), IPaisRepositorio
 {
-    public void Agregar(Pais pais) => context.Paises.Add(pais);
+    protected override DbSet<Pais> Conjunto => Db.Paises;
 
-    public Task AgregarAsync(Pais entidad, CancellationToken cancellationToken) => context.Paises.AddAsync(entidad, cancellationToken).AsTask();
+    public Task<bool> ExistePorCodigoAsync(string codigo, CancellationToken cancellationToken) =>
+        Conjunto.AnyAsync(p => p.Codigo == codigo, cancellationToken);
 
-    public Task ActualizarAsync(Pais entidad, CancellationToken cancellationToken)
-    {
-        context.Paises.Update(entidad);
-        return Task.CompletedTask;
-    }
+    public Task<bool> ExistePorCodigoAsync(string codigo, int idExcluir, CancellationToken cancellationToken) =>
+        Conjunto.AnyAsync(p => p.Codigo == codigo && p.Id != idExcluir, cancellationToken);
 
-    public Task EliminarAsync(Pais entidad, CancellationToken cancellationToken)
-    {
-        context.Paises.Remove(entidad);
-        return Task.CompletedTask;
-    }
+    public Task<IResultadoPaginado<Pais>> ObtenerAsync(
+        ContextoOperacion contexto,
+        PaginacionDto paginacion,
+        CancellationToken cancellationToken) =>
+        PaginarAsync(Conjunto.AsNoTracking().OrderBy(p => p.Nombre), paginacion, cancellationToken);
 
-    public Task<bool> ExistePorCodigoAsync(string codigo, CancellationToken cancellationToken)
-        => context.Paises.AnyAsync(p => p.Codigo == codigo, cancellationToken);
-
-    public Task<bool> ExistePorCodigoAsync(string codigo, int idExcluir, CancellationToken cancellationToken)
-        => context.Paises.AnyAsync(p => p.Codigo == codigo && p.Id != idExcluir, cancellationToken);
-
-    public Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
-        => context.Paises.AnyAsync(p => p.Id == id, cancellationToken);
-
-    public async Task<IResultadoPaginado<Pais>> ObtenerAsync(ContextoOperacion contexto, PaginacionDto paginacion, CancellationToken cancellationToken)
-    {
-        return await context.Paises
-            .AsNoTracking()
-            .OrderBy(p => p.Nombre)
-            .Paginar(paginacion, cancellationToken);
-    }
-
-    public Task<Pais?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
-        => context.Paises.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-
-    public async Task<ICollection<Pais>> ObtenerParaSelectorAsync(CancellationToken cancellationToken)
-    {
-        return await context.Paises.AsNoTracking().ToListAsync(cancellationToken);
-    }
-
+    public async Task<ICollection<Pais>> ObtenerParaSelectorAsync(CancellationToken cancellationToken) =>
+        await Conjunto.AsNoTracking().ToListAsync(cancellationToken);
 }

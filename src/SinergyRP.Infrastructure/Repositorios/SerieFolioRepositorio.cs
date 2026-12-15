@@ -1,57 +1,35 @@
 using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo;
 using SinergyRP.Domain.Enumeraciones;
-using SinergyRP.Infrastructure.Paginacion;
 using SinergyRP.Infrastructure.Persistencia;
+using SinergyRP.Infrastructure.Persistencia.Repositorios;
 
-public class SerieFolioRepositorio(ApplicationDbContext contexto) : ISerieFolioRepositorio
+namespace SinergyRP.Infrastructure.Repositorios;
+
+public class SerieFolioRepositorio(ApplicationDbContext db)
+    : RepositorioBase<SerieFolio>(db), ISerieFolioRepositorio
 {
-    public Task ActualizarAsync(SerieFolio entidad, CancellationToken cancellationToken)
-    {
-        contexto.SeriesFolios.Update(entidad);
-        return Task.CompletedTask;
-    }
+    protected override DbSet<SerieFolio> Conjunto => Db.SeriesFolios;
 
-    public async Task AgregarAsync(SerieFolio entidad, CancellationToken cancellationToken)
-    {
-        await contexto.SeriesFolios.AddAsync(entidad);
-    }
+    public Task<bool> ExisteSeriePorUnidadNegocio(
+        int idUnidadNegocio,
+        string serie,
+        CancellationToken cancellationToken) =>
+        Conjunto.AnyAsync(
+            s => s.IdUnidadNegocio == idUnidadNegocio && s.Serie == serie,
+            cancellationToken);
 
-    public Task EliminarAsync(SerieFolio entidad, CancellationToken cancellationToken)
-    {
-        contexto.SeriesFolios.Remove(entidad);
-        return Task.CompletedTask;
-    }
+    public Task<SerieFolio?> ObtenerPorSerieYTipoDocumento(TipoDocumento tipoDocumento, string serie) =>
+        Conjunto.FirstOrDefaultAsync(s => s.Serie == serie && s.TipoDocumento == tipoDocumento);
 
-    public async Task<bool> ExistePorIdAsync(int id, CancellationToken cancellationToken)
-    {
-        var serie = await contexto.SeriesFolios.FirstOrDefaultAsync(sf => sf.Id == id);
-        return serie != null;
-    }
-
-    public async Task<bool> ExisteSeriePorUnidadNegocio(int idUnidadNegocio, string serie, CancellationToken cancellationToken)
-    {
-        var serieFolio = await contexto.SeriesFolios.FirstOrDefaultAsync(s => s.IdUnidadNegocio == idUnidadNegocio && s.Serie == serie);
-        return serieFolio != null;
-    }
-
-    public async Task<IResultadoPaginado<SerieFolio>> ObtenerAsync(ContextoOperacion ctx, PaginacionDto paginacion, CancellationToken cancellationToken)
-    {
-        var idOrganizacion = ctx.OrganizacionId;
-        return await contexto.SeriesFolios
-            .AsNoTracking()
-            .Include(x => x.UnidadNegocio
-            ).Where(sf => sf.UnidadNegocio.IdOrganizacion == idOrganizacion)
-            .Paginar(paginacion, cancellationToken);
-    }
-
-    public async Task<SerieFolio?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken)
-    {
-        return await contexto.SeriesFolios.Where(x => x.Id == id).FirstOrDefaultAsync();
-    }
-
-    public async Task<SerieFolio?> ObtenerPorSerieYTipoDocumento(TipoDocumento tipoDocumento, string serie)
-    {
-        return await contexto.SeriesFolios.FirstOrDefaultAsync(s => s.Serie == serie && s.TipoDocumento == s.TipoDocumento);
-    }
+    public Task<IResultadoPaginado<SerieFolio>> ObtenerAsync(
+        ContextoOperacion contexto,
+        PaginacionDto paginacion,
+        CancellationToken cancellationToken) =>
+        PaginarAsync(
+            Conjunto.AsNoTracking()
+                .Include(s => s.UnidadNegocio)
+                .Where(s => s.UnidadNegocio.IdOrganizacion == contexto.OrganizacionId),
+            paginacion,
+            cancellationToken);
 }

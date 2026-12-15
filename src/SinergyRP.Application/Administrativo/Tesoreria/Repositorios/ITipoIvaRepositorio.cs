@@ -4,7 +4,7 @@ using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
 namespace SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 
-public interface ITipoIvaRepositorio : IRepositorio<TipoIva>
+public interface ITipoIvaRepositorio : IRepositorio<TipoIva>, IRepositorioPaginado<TipoIva>
 {
     Task<bool> ExistePorCodigo(string codigo, CancellationToken cancellationToken);
     Task<bool> ExistePorCodigoExceptoPropioAsync(int id, string codigo, CancellationToken cancellationToken);

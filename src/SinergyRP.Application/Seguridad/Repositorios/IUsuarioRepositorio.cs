@@ -3,8 +3,9 @@ using SinergyRP.Domain.Entidades.Seguridad;
 
 namespace SinergyRP.Application.Seguridad.Repositorios;
 
-public interface IUsuarioRepositorio : IRepositorio<Usuario>
+public interface IUsuarioRepositorio : IRepositorio
 {
+    Task<Usuario?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken);
     Task<Usuario?> ObtenerPorCodigoAsync(string codigo, CancellationToken cancellationToken);
     Task<bool> PerteneceAOrganizacion(int idOrganizacion, int idUsuario, CancellationToken cancellationToken);
 

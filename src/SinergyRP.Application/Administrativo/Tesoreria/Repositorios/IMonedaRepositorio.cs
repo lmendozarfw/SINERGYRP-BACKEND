@@ -3,7 +3,7 @@ using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 
 namespace SinergyRP.Application.Administrativo.Tesoreria.Repositorios;
 
-public interface IMonedaRepositorio : IRepositorio<Moneda>
+public interface IMonedaRepositorio : IRepositorio<Moneda>, IRepositorioPaginado<Moneda>
 {
     void Agregar(Moneda moneda);
     Task<bool> ExistePorCodigoAsync(string codigo, CancellationToken cancellationToken);
