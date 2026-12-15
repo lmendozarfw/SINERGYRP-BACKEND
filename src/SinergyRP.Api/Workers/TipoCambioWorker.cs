@@ -1,4 +1,5 @@
-﻿using SinergyRP.Application.Administrativo.Tesoreria.Servicios;
+﻿using SinergyRP.Application.Administrativo.Tesoreria.CasosUsos.TiposCambio;
+using SinergyRP.Application.Administrativo.Tesoreria.Servicios;
 using SinergyRP.Application.Mediador;
 
 public class TipoCambioWorker(
@@ -22,14 +23,10 @@ public class TipoCambioWorker(
             await Task.Delay(delay, ct);
             try
             {
-                logger.LogInformation("Lanzando petición para obtener tipo de cambio actual...");
                 using var scope = serviceScopeFactory.CreateScope();
                 var banxicoServicio = scope.ServiceProvider.GetRequiredService<IBanxicoServicio>();
                 var mediador = scope.ServiceProvider.GetRequiredService<IMediador>();
                 var valores = await banxicoServicio.ObtenerTipoCambioActual(ct);
-                logger.LogInformation("VALORES: ##############");
-                logger.LogInformation($"TIPO CAMBIO: {valores.Valor}");
-                logger.LogInformation($"FECHA: {valores.Fecha}");
                 await mediador.Enviar(new CrearTipoCambioDesdeApicomando(
                     valores.Valor,
                     valores.Fecha,
