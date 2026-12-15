@@ -27,6 +27,13 @@ public sealed class MonedasControlador(IMediador mediador) : ControladorAutentic
         return Responder(await mediador.Enviar(new ListarMonedasConsulta(paginacion), ct));
     }
 
+    [HttpGet("selector")]
+    public async Task<IActionResult> ListarSelector(CancellationToken ct)
+    {
+        if (!TryContexto(out var _)) return Unauthorized();
+        return Responder(await mediador.Enviar(new ListarMonedasSelectorConsulta(),ct));
+    }
+
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObtenerMoneda(int id, CancellationToken ct)
     {

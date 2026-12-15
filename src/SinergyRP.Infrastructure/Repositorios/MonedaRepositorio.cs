@@ -28,4 +28,10 @@ public class MonedaRepositorio(ApplicationDbContext db)
         PaginacionDto paginacion,
         CancellationToken cancellationToken) =>
         PaginarAsync(Consulta.AsNoTracking().OrderBy(m => m.Codigo), paginacion, cancellationToken);
+
+    public async Task<ICollection<Moneda>> ObtenerParaSelectorAsync(CancellationToken cancellationToken)
+    {
+        return await Consulta.ToListAsync(cancellationToken);
+    }
+
 }

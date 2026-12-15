@@ -9,4 +9,5 @@ public interface IMonedaRepositorio : IRepositorio<Moneda>, IRepositorioPaginado
     Task<bool> ExistePorCodigoAsync(string codigo, CancellationToken cancellationToken);
     Task<bool> ExistePorCodigoAsync(string codigo, int idExcluir, CancellationToken cancellationToken);
     Task<Moneda?> ObtenerPorCodigoAsync(string codigo, CancellationToken cancellationToken);
+    Task<ICollection<Moneda>> ObtenerParaSelectorAsync(CancellationToken cancellationToken);
 }
