@@ -87,11 +87,12 @@ public sealed class AutenticacionControlador(IMediador mediador) : ControladorAp
         return Responder(resultado);
     }
     
-    [HttpPost("cerrar-todas-las-sesiones")]
-    public async Task<IActionResult> CerrarTodasLasSesiones(CancellationToken ct)
+    [HttpPut("cerrar-todas-las-sesiones")]
+    public async Task<IActionResult> CerrarTodasLasSesiones(CerrarTodasLasSesionsSolicitud solicitud, CancellationToken ct)
     {
         if (!TryContexto(out var ctx)) return Unauthorized();
-        var resultado = await mediador.Enviar(new CerrarTodasLasSesionesComando(), ct);
+        var idUsuario = ctx.UsuarioId;
+        var resultado = await mediador.Enviar(new CerrarTodasLasSesionesComando(solicitud.ExcluyeUsuarioEjecutor ? idUsuario : null), ct);
         return Responder<bool>(resultado);
 
     }

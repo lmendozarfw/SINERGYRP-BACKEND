@@ -139,6 +139,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
+app.UseMiddleware<ValidarSesionMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 
@@ -152,7 +153,7 @@ app.Lifetime.ApplicationStarted.Register(() => {
     muy, muy lejano...
 
     SINERGYRP ESTA LISTO.
-    Que C# te acompañe. ✨
+    Que la fuerza y C# te acompañen. ✨
 
 
 """);

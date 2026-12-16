@@ -21,4 +21,7 @@ public class UsuarioActual(
         int.Parse(Usuario.FindFirstValue("organizacionId")
             ?? throw new UnauthorizedAccessException(
                 "No se pudo identificar la organización activa."));
+    
+    public Guid IdSesion => Guid.Parse(Usuario.FindFirstValue("sesionId") ?? 
+        throw new UnauthorizedAccessException("No se pudo identificar ls sesión activa."));
 }
