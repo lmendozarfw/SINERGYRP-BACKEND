@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SinergyRP.Application.Administrativo;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 using SinergyRP.Infrastructure.Persistencia;
@@ -47,4 +47,11 @@ public class TipoCambioRepositorio(ApplicationDbContext db)
             .Include(tc => tc.MonedaOrigen)
             .Include(tc => tc.MonedaDestino)
             .ToListAsync(cancellationToken);
+
+    public Task<TipoCambio?> ObtenerUltimoPorMonedasAsync(int idMonedaOrigen, int idMonedaDestino, CancellationToken cancellationToken) =>
+        Conjunto.AsNoTracking()
+            .Where(tc => tc.IdMonedaOrigen == idMonedaOrigen && tc.IdMonedaDestino == idMonedaDestino)
+            .OrderByDescending(tc => tc.Fecha)
+            .ThenByDescending(tc => tc.Id)
+            .FirstOrDefaultAsync(cancellationToken);
 }

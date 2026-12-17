@@ -32,4 +32,8 @@ public class SerieFolioRepositorio(ApplicationDbContext db)
                 .Where(s => s.UnidadNegocio.IdOrganizacion == contexto.OrganizacionId),
             paginacion,
             cancellationToken);
+
+    public Task<SerieFolio?> ObtenerPorTipoDocumento(TipoDocumento tipoDocumento) => 
+        Conjunto.FirstOrDefaultAsync(s => s.TipoDocumento == tipoDocumento);
+
 }

@@ -5,4 +5,5 @@ public interface ISerieFolioRepositorio : IRepositorio<SerieFolio>, IRepositorio
 {
     Task<bool> ExisteSeriePorUnidadNegocio(int idUnidadNegocio, string serie, CancellationToken cancellationToken);
     Task<SerieFolio?> ObtenerPorSerieYTipoDocumento(TipoDocumento tipoDocumento, string serie);
+    Task<SerieFolio?> ObtenerPorTipoDocumento(TipoDocumento tipoDocumento);
 }

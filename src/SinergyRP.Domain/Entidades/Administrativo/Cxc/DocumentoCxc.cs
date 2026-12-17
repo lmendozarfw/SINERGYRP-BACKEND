@@ -97,7 +97,7 @@ public class DocumentoCxc : EntidadBase, ICreacionActualizacion, ICreacionActual
     public static DocumentoCxc NuevaCotizacion(int idOrganizacion, int idUnidadNegocio, int idEmisorFiscal, int idCliente, int idConceptoMovimiento, int? creadoPorId = null) =>
         Crear(TipoDocumento.Cotizacion, idOrganizacion, idUnidadNegocio, idEmisorFiscal, idCliente, idConceptoMovimiento, creadoPorId);
 
-    public static DocumentoCxc Crear(
+    private static DocumentoCxc Crear(
         TipoDocumento tipoDocumento,
         int idOrganizacion,
         int idUnidadNegocio,
