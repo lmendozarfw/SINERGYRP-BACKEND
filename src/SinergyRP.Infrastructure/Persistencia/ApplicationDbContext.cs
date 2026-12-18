@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using SinergyRP.Domain.Entidades.Administrativo.Cxc;
 using SinergyRP.Domain.Entidades.Administrativo.Cxp;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
@@ -39,6 +39,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<ConfiguracionCxc> ConfiguracionesCxc => Set<ConfiguracionCxc>();
     public DbSet<ConceptoMovimientoCxc> ConceptosMovimientoCxc => Set<ConceptoMovimientoCxc>();
     public DbSet<ClasificacionCliente> ClasificacionesCliente => Set<ClasificacionCliente>();
+    public DbSet<DocumentoCxcPartidaProductoPunto> DocumentosCxcPartidaProductoPuntos => Set<DocumentoCxcPartidaProductoPunto>();
 
     public DbSet<Moneda> Monedas => Set<Moneda>();
     public DbSet<CuentaBancariaOrganizacion> CuentasBancariasOrganizacion => Set<CuentaBancariaOrganizacion>();
@@ -49,6 +50,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<EmisorFiscal> EmisoresFiscales => Set<EmisorFiscal>();
     public DbSet<FormaPagoSat> FormasPagoSat => Set<FormaPagoSat>();
     public DbSet<MetodoPagoSat> MetodosPagoSat => Set<MetodoPagoSat>();
+    public DbSet<ImpuestoSat> ImpuestosSat => Set<ImpuestoSat>();
+    public DbSet<TipoFactorSat> TiposFactorSat => Set<TipoFactorSat>();
+    public DbSet<TasaCuotaSat> TasasCuotasSat => Set<TasaCuotaSat>();
     public DbSet<UsoCfdiSat> UsosCfdiSat => Set<UsoCfdiSat>();
     public DbSet<UnidadMedidaSat> UnidadesMedidaSat => Set<UnidadMedidaSat>();
     public DbSet<ProductoServicioSat> ProductosServiciosSat => Set<ProductoServicioSat>();

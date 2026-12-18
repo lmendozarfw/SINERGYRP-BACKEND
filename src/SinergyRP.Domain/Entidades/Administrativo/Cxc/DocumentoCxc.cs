@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using SinergyRP.Domain.Entidades.Administrativo.Tesoreria;
 using SinergyRP.Domain.Entidades.Seguridad;
 using SinergyRP.Domain.Enumeraciones;
+using SinergyRP.Domain.Enumeraciones.Administrativo;
 using SinergyRP.Domain.Excepciones;
 using SinergyRP.Domain.Guardias;
 
@@ -62,6 +64,9 @@ public class DocumentoCxc : EntidadBase, ICreacionActualizacion, ICreacionActual
     public bool EsBorrador => EstadoDocumento == EstadoDocumento.Borrador;
     public bool EstaEmitido => EstadoDocumento == EstadoDocumento.Emitido;
     public bool EstaCancelado => EstadoDocumento == EstadoDocumento.Cancelado;
+
+    private readonly Collection<DocumentoCxcPartida> _partidas = new();
+    public IReadOnlyCollection<DocumentoCxcPartida> Partidas => _partidas;
 
     private DocumentoCxc() { }
 
@@ -172,6 +177,99 @@ public class DocumentoCxc : EntidadBase, ICreacionActualizacion, ICreacionActual
         }
     }
 
+    public DocumentoCxcPartida AgregarPartida(
+        string concepto,
+        decimal cantidad,
+        decimal precioUnitario,
+        TipoDescuento tipoDescuento,
+        decimal descuento,
+        int idProductoServicioSat,
+        int idUnidadMedidaSat)
+    {
+        AsegurarEditable();
+        var numeroPartida = _partidas.Count == 0 ? 1 : _partidas.Max(p => p.NumeroPartida) + 1;
+        var partida = DocumentoCxcPartida.Crear(numeroPartida, concepto, cantidad, precioUnitario, tipoDescuento, descuento, idProductoServicioSat, idUnidadMedidaSat);
+        partida.AsignarDocumento(Id);
+        _partidas.Add(partida);
+        RecalcularTotales();
+        return partida;
+    }
+
+    public DocumentoCxcPartida AgregarPartida(DocumentoCxcPartida partida)
+    {
+        AsegurarEditable();
+        if (partida is null)
+        {
+            throw new ExcepcionDominio("La partida es requerida.", TipoErrorDominio.Validacion, nameof(partida));
+        }
+
+        if (_partidas.Any(p => p.NumeroPartida == partida.NumeroPartida))
+        {
+            throw new ExcepcionDominio("El número de partida ya existe en el documento.", TipoErrorDominio.ReglaNegocio, nameof(partida.NumeroPartida));
+        }
+
+        partida.AsignarDocumento(Id);
+        _partidas.Add(partida);
+        RecalcularTotales();
+        return partida;
+    }
+
+    public void QuitarPartida(int numeroPartida)
+    {
+        AsegurarEditable();
+        var partida = ObtenerPartida(numeroPartida);
+        _partidas.Remove(partida);
+        RecalcularTotales();
+    }
+
+    public DocumentoCxcPartida ObtenerPartida(int numeroPartida)
+    {
+        var partida = _partidas.FirstOrDefault(p => p.NumeroPartida == numeroPartida);
+        if (partida is null)
+        {
+            throw new ExcepcionDominio("La partida indicada no existe en el documento.", TipoErrorDominio.ReglaNegocio, nameof(numeroPartida));
+        }
+
+        return partida;
+    }
+
+    public void RecalcularTotales(decimal? factorMonedaBase = null)
+    {
+        AsegurarEditable();
+        if (factorMonedaBase.HasValue && factorMonedaBase.Value <= 0)
+        {
+            throw new ExcepcionDominio("El factor de moneda base debe ser mayor a cero.", TipoErrorDominio.Validacion, nameof(factorMonedaBase));
+        }
+
+        decimal subtotal = 0m;
+        decimal descuento = 0m;
+        decimal impuestosTrasladados = 0m;
+        decimal impuestosRetenidos = 0m;
+
+        foreach (var partida in _partidas)
+        {
+            partida.RecalcularTotales(factorMonedaBase);
+            subtotal += partida.Subtotal;
+            descuento += partida.Descuento;
+            impuestosTrasladados += partida.ImpuestosTrasladado;
+            impuestosRetenidos += partida.ImpuestosRetenidos;
+        }
+
+        Subtotal = decimal.Round(subtotal, 6, MidpointRounding.AwayFromZero);
+        Descuento = decimal.Round(descuento, 6, MidpointRounding.AwayFromZero);
+        ImpuestosTrasladados = decimal.Round(impuestosTrasladados, 6, MidpointRounding.AwayFromZero);
+        ImpuestosRetenidos = decimal.Round(impuestosRetenidos, 6, MidpointRounding.AwayFromZero);
+
+        var total = Subtotal - Descuento + ImpuestosTrasladados - ImpuestosRetenidos;
+        if (total < 0)
+        {
+            throw new ExcepcionDominio("El total del documento no puede ser negativo.", TipoErrorDominio.Validacion, nameof(Total));
+        }
+
+        Total = decimal.Round(total, 6, MidpointRounding.AwayFromZero);
+        TotalMonedaBase = decimal.Round(Total * (factorMonedaBase ?? 1m), 6, MidpointRounding.AwayFromZero);
+    }
+
     public void ActualizarObservaciones(string? observaciones, int actualizadoPorId)
     {
         AsegurarNoCancelado();
@@ -229,6 +327,7 @@ public class DocumentoCxc : EntidadBase, ICreacionActualizacion, ICreacionActual
         if (FechaVencimiento == default) throw new ExcepcionDominio("La fecha de vencimiento es requerida.", TipoErrorDominio.Validacion, nameof(FechaVencimiento));
         if (IdMoneda <= 0) throw new ExcepcionDominio("La moneda es requerida.", TipoErrorDominio.Validacion, nameof(IdMoneda));
         if (IdTipoCambio <= 0) throw new ExcepcionDominio("El tipo de cambio es requerido.", TipoErrorDominio.Validacion, nameof(IdTipoCambio));
+        if (_partidas.Count == 0) throw new ExcepcionDominio("El documento debe contener al menos una partida.", TipoErrorDominio.ReglaNegocio, nameof(Partidas));
         if (Total <= 0) throw new ExcepcionDominio("El total del documento debe ser mayor a cero.", TipoErrorDominio.Validacion, nameof(Total));
 
         if (RequiereDatosFiscales())

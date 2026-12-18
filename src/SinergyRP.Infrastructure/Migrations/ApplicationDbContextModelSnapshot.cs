@@ -1068,6 +1068,47 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("documentos_cobro", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.DocumentoCxcPartidaProductoPunto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("IdArticulo")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_articulo");
+
+                    b.Property<int>("IdDocumentoCxcPartida")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_documento_cxc_partida");
+
+                    b.Property<int>("IdUnidadNegocio")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_unidad_negocio");
+
+                    b.Property<int>("Punto")
+                        .HasColumnType("integer")
+                        .HasColumnName("punto");
+
+                    b.HasKey("Id")
+                        .HasName("pk_documentos_cxc_partida_producto_puntos");
+
+                    b.HasIndex("IdDocumentoCxcPartida")
+                        .HasDatabaseName("ix_documentos_cxc_partida_producto_puntos_id_documento_cxc_par");
+
+                    b.HasIndex("IdUnidadNegocio")
+                        .HasDatabaseName("ix_documentos_cxc_partida_producto_puntos_id_unidad_negocio");
+
+                    b.HasIndex("IdDocumentoCxcPartida", "IdArticulo", "Punto")
+                        .IsUnique()
+                        .HasDatabaseName("ix_documentos_cxc_partida_producto_puntos_id_documento_cxc_par1");
+
+                    b.ToTable("documentos_cxc_partida_producto_puntos", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.DomicilioCliente", b =>
                 {
                     b.Property<int>("Id")
@@ -2606,6 +2647,53 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("estados", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.ImpuestoSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<bool>("AplicaRetencion")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_retencion");
+
+                    b.Property<bool>("AplicaTraslado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_traslado");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("codigo");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_catalogo_impuestos_sat");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_catalogo_impuestos_sat_codigo");
+
+                    b.ToTable("catalogo_impuestos_sat", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.MetodoPagoSat", b =>
                 {
                     b.Property<int>("Id")
@@ -2811,6 +2899,71 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.ToTable("productos_servicios_sat", (string)null);
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TasaCuotaSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<bool>("AplicaRetencion")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_retencion");
+
+                    b.Property<bool>("AplicaTraslado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_traslado");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.Property<int>("ImpuestoSatId")
+                        .HasColumnType("integer")
+                        .HasColumnName("impuesto_sat_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("tipo");
+
+                    b.Property<int>("TipoFactorSatId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tipo_factor_sat_id");
+
+                    b.Property<decimal?>("ValorMaximo")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("valor_maximo");
+
+                    b.Property<decimal?>("ValorMinimo")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("valor_minimo");
+
+                    b.HasKey("Id")
+                        .HasName("pk_catalogo_tasas_cuotas_sat");
+
+                    b.HasIndex("ImpuestoSatId")
+                        .HasDatabaseName("ix_catalogo_tasas_cuotas_sat_impuesto_sat_id");
+
+                    b.HasIndex("TipoFactorSatId")
+                        .HasDatabaseName("ix_catalogo_tasas_cuotas_sat_tipo_factor_sat_id");
+
+                    b.HasIndex("Tipo", "ValorMinimo", "ValorMaximo", "ImpuestoSatId", "TipoFactorSatId", "AplicaTraslado", "AplicaRetencion")
+                        .IsUnique()
+                        .HasDatabaseName("ix_catalogo_tasas_cuotas_sat_tipo_valor_minimo_valor_maximo_im");
+
+                    b.ToTable("catalogo_tasas_cuotas_sat", (string)null);
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoCambio", b =>
                 {
                     b.Property<int>("Id")
@@ -2853,6 +3006,39 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasDatabaseName("ix_tipos_cambio_id_moneda_origen_id_moneda_destino_fecha");
 
                     b.ToTable("tipos_cambio", (string)null);
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoFactorSat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("codigo");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_eliminacion");
+
+                    b.HasKey("Id")
+                        .HasName("pk_catalogo_tipos_factor_sat");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_catalogo_tipos_factor_sat_codigo");
+
+                    b.ToTable("catalogo_tipos_factor_sat", (string)null);
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoRelacionCfdiSat", b =>
@@ -3862,6 +4048,16 @@ namespace SinergyRP.Infrastructure.Migrations
                     b.Navigation("Organizacion");
                 });
 
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.DocumentoCxcPartidaProductoPunto", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Seguridad.UnidadNegocio", null)
+                        .WithMany()
+                        .HasForeignKey("IdUnidadNegocio")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_documentos_cxc_partida_producto_puntos_unidades_negocio_id_");
+                });
+
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Cxc.DomicilioCliente", b =>
                 {
                     b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Cxc.Cliente", "Cliente")
@@ -4340,6 +4536,27 @@ namespace SinergyRP.Infrastructure.Migrations
                         .HasConstraintName("fk_municipios_estados_id_estado");
 
                     b.Navigation("Estado");
+                });
+
+            modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TasaCuotaSat", b =>
+                {
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.ImpuestoSat", "ImpuestoSat")
+                        .WithMany()
+                        .HasForeignKey("ImpuestoSatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_catalogo_tasas_cuotas_sat_catalogo_impuestos_sat_impuesto_s");
+
+                    b.HasOne("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoFactorSat", "TipoFactorSat")
+                        .WithMany()
+                        .HasForeignKey("TipoFactorSatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_catalogo_tasas_cuotas_sat_tipos_factor_sat_tipo_factor_sat_");
+
+                    b.Navigation("ImpuestoSat");
+
+                    b.Navigation("TipoFactorSat");
                 });
 
             modelBuilder.Entity("SinergyRP.Domain.Entidades.Administrativo.Tesoreria.TipoCambio", b =>
